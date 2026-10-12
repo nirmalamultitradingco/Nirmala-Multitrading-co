@@ -70,14 +70,33 @@ export default function PartnersSlider({ partners = [], config = null }) {
         {/* Section Header with Left Content & Right Controls */}
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end home-reveal">
           <div>
-            <p className="eyebrow text-moss">{config?.eyebrow || 'Collaborations'}</p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-              {config?.title || 'Companies we work with'}
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/70">
-              {config?.description ||
-                'We list and represent products from trusted growers, millers, and certified food processing clusters across India.'}
-            </p>
+            {config ? (
+              config.eyebrow && <p className="eyebrow text-moss">{config.eyebrow}</p>
+            ) : (
+              <p className="eyebrow text-moss">Collaborations</p>
+            )}
+            {config ? (
+              config.title && (
+                <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+                  {config.title}
+                </h2>
+              )
+            ) : (
+              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+                Companies we work with
+              </h2>
+            )}
+            {config ? (
+              config.description && (
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/70">
+                  {config.description}
+                </p>
+              )
+            ) : (
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/70">
+                We list and represent products from trusted growers, millers, and certified food processing clusters across India.
+              </p>
+            )}
           </div>
 
           {/* Slider Arrow Controls */}

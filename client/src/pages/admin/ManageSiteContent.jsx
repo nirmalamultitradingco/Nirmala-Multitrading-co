@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import api, { asset } from '../../api/axios.js';
 import ImageUpload from '../../components/admin/ImageUpload.jsx';
 import VideoUpload from '../../components/admin/VideoUpload.jsx';
+import Modal from '../../components/admin/Modal.jsx';
+import UniversalPageSectionsEditor from '../../components/admin/UniversalPageSectionsEditor.jsx';
 import { generateSvgFavicon, createAlignedFavicon } from '../../context/SiteContentContext.jsx';
 
 const defaults = {
@@ -168,18 +170,137 @@ const defaults = {
   homeHowWeWork: { eyebrow: 'How we work', title: 'A single bridge to global buyers', description: '', items: [] },
   aboutApproach: { eyebrow: 'Our approach', title: 'What sets us apart', description: '', items: [] },
   aboutWhyChooseUs: { eyebrow: 'Why choose us', title: 'A practical partner for international food sourcing', description: '', items: [] },
+  aboutSections: [],
+  pageSections: {
+    home: [],
+    about: [],
+    products: [],
+    partners: [],
+    brochures: [],
+    blog: [],
+    inquiry: [],
+    becomePartner: [],
+  },
   testimonials: { eyebrow: 'Client feedback', title: 'What our clients say about us', description: '', items: [] },
   globalMap: {
     eyebrow: 'Global Footprint',
     title: 'Export Corridors We Actively Serve',
     description: 'Reliable maritime & air freight routes delivering export-grade Indian agri commodities, spices, and processed foods worldwide.',
     regions: [
-      { name: 'United States', fullName: 'United States', code: 'USA', badge: 'SCHEDULED EXPORT CORRIDOR', description: 'Active trade bridge serving United States with certified export consignments and scheduled container sailings.', x: 230, y: 195, ports: ['New York / New Jersey', 'Long Beach (Los Angeles)', 'Houston / Savannah'], transitTime: '28 – 40 Days', deliveryRate: '99.4%', volumeGrowth: '+34%', containersServed: '250+ TEU', serviceType: 'FCL & LCL Containerized Service', originsText: 'Origins: Mundra / JNPT Ports', order: 1, isActive: true },
-      { name: 'United Kingdom', fullName: 'United Kingdom', code: 'UK', badge: 'SCHEDULED EXPORT CORRIDOR', description: 'Dedicated trade bridge supplying cash & carry wholesalers and mainstream supermarkets across the UK.', x: 472, y: 145, ports: ['Felixstowe', 'Southampton', 'London Gateway'], transitTime: '18 – 22 Days', deliveryRate: '99.8%', volumeGrowth: '+28%', containersServed: '210+ TEU', serviceType: 'FCL & LCL Containerized Service', originsText: 'Origins: Mundra / JNPT Ports', order: 2, isActive: true },
-      { name: 'European Union', fullName: 'European Union Markets', code: 'Europe', badge: 'SCHEDULED EXPORT CORRIDOR', description: 'Comprehensive compliance with EFSA regulations, heavy-metal testing, and certified temperature logistics.', x: 510, y: 170, ports: ['Rotterdam (Netherlands)', 'Hamburg (Germany)', 'Antwerp (Belgium)'], transitTime: '20 – 24 Days', deliveryRate: '99.2%', volumeGrowth: '+41%', containersServed: '280+ TEU', serviceType: 'FCL & LCL Containerized Service', originsText: 'Origins: Mundra / JNPT Ports', order: 3, isActive: true },
-      { name: 'Norway & Scandinavia', fullName: 'Norway & Scandinavia', code: 'Norway', badge: 'SCHEDULED EXPORT CORRIDOR', description: 'Exporting premium grade, clean-label agricultural goods meeting Norway’s stringent purity standards.', x: 520, y: 110, ports: ['Oslo Port', 'Gothenburg', 'Bergen'], transitTime: '22 – 26 Days', deliveryRate: '99.5%', volumeGrowth: '+19%', containersServed: '85+ TEU', serviceType: 'FCL & LCL Containerized Service', originsText: 'Origins: Mundra / JNPT Ports', order: 4, isActive: true },
-      { name: 'GCC & Middle East', fullName: 'Gulf Cooperation Council (GCC)', code: 'GCC', badge: 'SCHEDULED EXPORT CORRIDOR', description: 'Swift maritime container feeder rotations connecting Mundra directly with Jebel Ali, Dammam, and Jeddah.', x: 615, y: 235, ports: ['Jebel Ali (Dubai)', 'Hamad Port (Qatar)', 'Jeddah Islamic Port (KSA)'], transitTime: '4 – 7 Days', deliveryRate: '99.9%', volumeGrowth: '+52%', containersServed: '420+ TEU', serviceType: 'FCL & LCL Containerized Service', originsText: 'Origins: Mundra / JNPT Ports', order: 5, isActive: true },
-      { name: 'Asian Markets', fullName: 'Southeast Asia & Far East', code: 'Asian', badge: 'SCHEDULED EXPORT CORRIDOR', description: 'Supplying oil mills, spice grinders, and regional food packaging brands across East Asia.', x: 790, y: 280, ports: ['Port of Singapore', 'Port Klang (Malaysia)', 'Tokyo / Yokohama (Japan)'], transitTime: '8 – 14 Days', deliveryRate: '99.6%', volumeGrowth: '+37%', containersServed: '190+ TEU', serviceType: 'FCL & LCL Containerized Service', originsText: 'Origins: Mundra / JNPT Ports', order: 6, isActive: true },
+      {
+        name: 'USA Region',
+        fullName: 'North America Trade Corridor',
+        code: 'USA',
+        flag: '🇺🇸',
+        badge: 'HIGH-VOLUME CORRIDOR',
+        description: 'Direct containerized trade bridge serving supermarket chains and ethnic distributors across USA and Canada.',
+        x: 179,
+        y: 202,
+        ports: ['Port of New York / New Jersey', 'Port of Los Angeles / Long Beach', 'Houston', 'Savannah', 'Port of Vancouver'],
+        transitTime: '22–28 Days Maritime • 3–5 Days Express Air',
+        deliveryRate: '99.6%',
+        volumeGrowth: '+34%',
+        containersServed: '420+ TEU',
+        serviceType: 'Direct FCL & Express Air Freight',
+        originsText: 'Origins: Mundra & JNPT Ports, India',
+        order: 1,
+        isActive: true,
+      },
+      {
+        name: 'Europe Region',
+        fullName: 'European Union & UK Corridors',
+        code: 'EUROPE',
+        flag: '🇪🇺',
+        badge: 'EFSA & BRCGS COMPLIANT',
+        description: 'Dedicated trade bridge supplying cash & carry wholesalers, mainstream supermarkets, and bio-organic brands across Europe.',
+        x: 525,
+        y: 165,
+        ports: ['London Gateway', 'Felixstowe', 'Rotterdam (Netherlands)', 'Hamburg (Germany)', 'Genoa (Italy)', 'Marseille (France)'],
+        transitTime: '18–24 Days Maritime • 2–4 Days Air Freight',
+        deliveryRate: '99.8%',
+        volumeGrowth: '+31%',
+        containersServed: '380+ TEU',
+        serviceType: 'Direct FCL Maritime & Palletized Air Consignments',
+        originsText: 'Origins: Mundra & JNPT Ports, India',
+        order: 2,
+        isActive: true,
+      },
+      {
+        name: 'GCC Region',
+        fullName: 'Gulf Cooperation Council & Middle East',
+        code: 'GCC',
+        flag: '🇦🇪',
+        badge: 'HIGHEST-VOLUME CORRIDOR',
+        description: 'High-frequency shipping corridor with direct Arabian Sea routes and rapid 3-7 day ocean transit from Western India ports.',
+        x: 575,
+        y: 240,
+        ports: ['Jebel Ali (Dubai)', 'Khalifa Port (Abu Dhabi)', 'Jeddah Islamic Port (KSA)', 'King Abdulaziz Port (Dammam)', 'Hamad Port (Qatar)', 'Shuwaikh (Kuwait)', 'Sohar (Oman)'],
+        transitTime: '3–7 Days Fast Maritime • 1–2 Days Direct Air Cargo',
+        deliveryRate: '99.9%',
+        volumeGrowth: '+48%',
+        containersServed: '750+ TEU',
+        serviceType: 'High-Frequency Direct Sea Liners & Same-Day Air Cargo',
+        originsText: 'Origins: Mundra & Hazira Ports (Direct Arabian Sea Route)',
+        order: 3,
+        isActive: true,
+      },
+      {
+        name: 'African Union',
+        fullName: 'African Union & Pan-African Markets',
+        code: 'AFRICA',
+        flag: '🌍',
+        badge: 'EXPANDING MARITIME CORRIDOR',
+        description: 'Dynamic Indian Ocean and Pan-African trade corridor serving fast-growing consumer populations and influential Indian merchant networks.',
+        x: 535,
+        y: 335,
+        ports: ['Port Louis (Mauritius)', 'Durban (South Africa)', 'Mombasa (Kenya)', 'Lagos / Apapa (Nigeria)', 'Dar es Salaam (Tanzania)'],
+        transitTime: '10–18 Days Maritime • 3–5 Days Air Freight',
+        deliveryRate: '99.3%',
+        volumeGrowth: '+42%',
+        containersServed: '320+ TEU',
+        serviceType: 'Direct Container Lines & Breakbulk Agro Consignments',
+        originsText: 'Origins: Mundra & JNPT Ports to East & South African Ports',
+        order: 4,
+        isActive: true,
+      },
+      {
+        name: 'Asian Region',
+        fullName: 'Southeast Asia & East Asian Markets',
+        code: 'ASIA',
+        flag: '🌏',
+        badge: 'ESTABLISHED MARITIME BRIDGE',
+        description: 'Direct maritime corridor through the Malacca Strait serving regional food processing facilities, restaurant chains, and retail networks.',
+        x: 845,
+        y: 275,
+        ports: ['Port Klang (Malaysia)', 'Port of Singapore (PSA)', 'Tanjung Priok (Jakarta)', 'Tokyo / Yokohama (Japan)', 'Bangkok / Laem Chabang (Thailand)'],
+        transitTime: '6–14 Days Maritime • 2–4 Days Express Air',
+        deliveryRate: '99.7%',
+        volumeGrowth: '+38%',
+        containersServed: '460+ TEU',
+        serviceType: 'Rapid Container Feeders & Regional Air Cargo',
+        originsText: 'Origins: Mundra, Nhava Sheva & Chennai Ports',
+        order: 5,
+        isActive: true,
+      },
+      {
+        name: 'Australia Region',
+        fullName: 'Australia & Oceania Trade Corridor',
+        code: 'AUSTRALIA',
+        flag: '🇦🇺',
+        badge: 'BIOSECURITY COMPLIANT',
+        description: 'Rapidly growing trade bridge catering to Australasia’s surging Indian diaspora, mainstream supermarkets, and food service sectors.',
+        x: 865,
+        y: 395,
+        ports: ['Port of Melbourne', 'Port Botany (Sydney)', 'Port of Brisbane', 'Fremantle (Perth)', 'Ports of Auckland (NZ)', 'Port of Suva (Fiji)'],
+        transitTime: '16–22 Days Maritime • 3–5 Days Express Air Cargo',
+        deliveryRate: '99.6%',
+        volumeGrowth: '+45%',
+        containersServed: '290+ TEU',
+        serviceType: 'Direct FCL Shipping Lines & Temperature-Controlled Air Cargo',
+        originsText: 'Origins: Mundra & JNPT Ports to East & West Coast Australia',
+        order: 6,
+        isActive: true,
+      },
     ],
     pillars: [
       { number: '01', title: '6 Global Corridors', text: 'Established logistics networks reaching USA, Europe, UK, Norway, Asia, and GCC ports.', order: 1, isActive: true },
@@ -4746,11 +4867,11 @@ function FooterEditor({ section, setSection }) {
     ...defaults.footer,
     ...(section || {}),
     badges:
-      Array.isArray(section?.badges) && section.badges.length > 0
+      Array.isArray(section?.badges)
         ? section.badges
         : defaults.footer.badges,
     quickLinks:
-      Array.isArray(section?.quickLinks) && section.quickLinks.length > 0
+      Array.isArray(section?.quickLinks)
         ? section.quickLinks
         : defaults.footer.quickLinks,
   };
@@ -5868,6 +5989,1043 @@ function AboutCtaEditor({ section, setSection }) {
   );
 }
 
+const blankCustomSection = {
+  title: '',
+  eyebrow: '',
+  description: '',
+  layout: 'split_right',
+  image: '',
+  badge: '',
+  badges: [],
+  items: [],
+  primaryButtonText: '',
+  primaryButtonLink: '',
+  secondaryButtonText: '',
+  secondaryButtonLink: '',
+  statNumber: '',
+  statLabel: '',
+  backgroundColor: 'default',
+  order: 0,
+  isActive: true,
+};
+
+const ABOUT_SECTION_TEMPLATES = [
+  {
+    name: 'Processing & Sortex Infrastructure',
+    icon: '🏭',
+    section: {
+      title: 'State-of-the-Art Processing & Sortex Cleaning',
+      eyebrow: 'INFRASTRUCTURE & SORTEX',
+      description:
+        'Our certified processing facilities operate high-capacity optical laser sorting lines, automated gravity separators, and multi-deck pre-cleaners to guarantee 99.5%+ export purity.',
+      layout: 'split_right',
+      image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
+      badge: '99.5% PURITY',
+      badges: [
+        '✓ 100% Optical Laser Sorting',
+        '✓ Automated Magnetic Separators',
+        '✓ Temperature-Controlled Warehousing',
+        '✓ Metal Detector Verified',
+      ],
+      statNumber: '15,000 MT',
+      statLabel: 'Annual Cleaned & Packed Capacity',
+      primaryButtonText: 'Inquire for Bulk Consignment',
+      primaryButtonLink: '/inquiry',
+      secondaryButtonText: '',
+      secondaryButtonLink: '',
+      backgroundColor: 'default',
+      items: [],
+      order: 1,
+      isActive: true,
+    },
+  },
+  {
+    name: 'Quality Assurance & In-House Testing',
+    icon: '🔬',
+    section: {
+      title: 'Certified Food Safety & Comprehensive Testing',
+      eyebrow: 'QUALITY & COMPLIANCE',
+      description:
+        'From harvest arrival to container stuffing, our QA protocols ensure total compliance with international maximum residue limits (MRL) and pesticide regulations.',
+      layout: 'cards_grid',
+      image: '',
+      badge: 'ISO 22000 & HACCP',
+      badges: ['✓ Pre-Shipment Assay Reports', '✓ Strict MRL Adherence', '✓ Fumigation & Phytosanitary'],
+      statNumber: '',
+      statLabel: '',
+      primaryButtonText: '',
+      primaryButtonLink: '',
+      secondaryButtonText: '',
+      secondaryButtonLink: '',
+      backgroundColor: 'paper',
+      items: [
+        {
+          icon: '01',
+          title: 'Physical Purity & Sizing',
+          description:
+            'Sieve analysis, moisture measurement under 5%, and optical sorting for uniform visual appearance.',
+          badge: 'PHYSICAL LAB',
+          image: '',
+          order: 1,
+          isActive: true,
+        },
+        {
+          icon: '02',
+          title: 'Chemical & MRL Testing',
+          description:
+            'Assays for pesticide residue, aflatoxins, and heavy metals aligned with EU & US FDA requirements.',
+          badge: 'CHEMICAL LAB',
+          image: '',
+          order: 2,
+          isActive: true,
+        },
+        {
+          icon: '03',
+          title: 'Microbiological Screening',
+          description:
+            'Total plate count (TPC), Salmonella and E. coli negative screening certified by accredited labs.',
+          badge: 'MICROBIOLOGY',
+          image: '',
+          order: 3,
+          isActive: true,
+        },
+      ],
+      order: 2,
+      isActive: true,
+    },
+  },
+  {
+    name: 'Global Container Shipping & Logistics',
+    icon: '🚢',
+    section: {
+      title: 'Direct Ocean Freight from Mundra & JNPT Ports',
+      eyebrow: 'MARITIME LOGISTICS',
+      description:
+        'Operating out of western India’s deepest sea ports, we coordinate direct container sailings, customs documentation, and scheduled feeder rotations to over 40 global destinations.',
+      layout: 'banner',
+      image: '',
+      badge: '',
+      badges: ['✓ Port Direct INMUN1 / INNSA', '✓ Scheduled Maritime Rotations', '✓ Full Container Load (FCL) & LCL'],
+      statNumber: '40+',
+      statLabel: 'Global Destination Ports Connected',
+      primaryButtonText: 'View Export Corridors',
+      primaryButtonLink: '/about',
+      secondaryButtonText: 'Request CIF Freight Quote',
+      secondaryButtonLink: '/inquiry',
+      backgroundColor: 'forest',
+      items: [],
+      order: 3,
+      isActive: true,
+    },
+  },
+  {
+    name: 'Direct Farm-to-Port Sourcing Network',
+    icon: '🌾',
+    section: {
+      title: 'Empowering Indian Growers & Certified Mandis',
+      eyebrow: 'SUSTAINABLE SOURCING',
+      description:
+        'We partner directly with agricultural clusters and producer cooperatives across Gujarat, Rajasthan, and Madhya Pradesh, guaranteeing farm-level traceability and fresh crop availability.',
+      layout: 'split_left',
+      image: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=900&q=80',
+      badge: 'DIRECT FARM PARTNERSHIP',
+      badges: [
+        '✓ Direct Mandi Cluster Procurement',
+        '✓ Fair Price Direct Payment to Farmers',
+        '✓ Crop Season Advance Planning',
+      ],
+      statNumber: '2,500+',
+      statLabel: 'Associated Grower Network',
+      primaryButtonText: 'Learn About Our Sourcing',
+      primaryButtonLink: '/about',
+      secondaryButtonText: '',
+      secondaryButtonLink: '',
+      backgroundColor: 'default',
+      items: [],
+      order: 4,
+      isActive: true,
+    },
+  },
+];
+
+function AboutCustomSectionsEditor({ sections = [], setSections, onSave, isSaving }) {
+  const currentSections = Array.isArray(sections) ? sections : [];
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingIndex, setEditingIndex] = useState(null);
+  const [form, setForm] = useState(blankCustomSection);
+  const [deleteConfirmIndex, setDeleteConfirmIndex] = useState(null);
+  const [badgeInput, setBadgeInput] = useState('');
+  const [activeTab, setActiveTab] = useState('basic');
+
+  const openNew = (template = null) => {
+    setEditingIndex(null);
+    setForm(
+      template
+        ? JSON.parse(JSON.stringify(template))
+        : { ...blankCustomSection, order: currentSections.length + 1 }
+    );
+    setBadgeInput('');
+    setActiveTab('basic');
+    setModalOpen(true);
+  };
+
+  const openEdit = (idx) => {
+    setEditingIndex(idx);
+    setForm(JSON.parse(JSON.stringify(currentSections[idx])));
+    setBadgeInput('');
+    setActiveTab('basic');
+    setModalOpen(true);
+  };
+
+  const saveForm = (e) => {
+    e.preventDefault();
+    if (!form.title.trim()) {
+      alert('Please provide a section title / heading.');
+      return;
+    }
+    const updated = [...currentSections];
+    const itemToSave = {
+      ...form,
+      title: form.title.trim(),
+      eyebrow: form.eyebrow ? form.eyebrow.trim() : '',
+      description: form.description ? form.description.trim() : '',
+      badges: (form.badges || []).filter((b) => b && b.trim()),
+      items: (form.items || []).filter((it) => it.title && it.title.trim()),
+    };
+    if (editingIndex !== null) {
+      updated[editingIndex] = itemToSave;
+    } else {
+      updated.push(itemToSave);
+    }
+    setSections(updated);
+    setModalOpen(false);
+  };
+
+  const deleteSection = (idx) => {
+    const updated = currentSections.filter((_, i) => i !== idx);
+    setSections(updated);
+    setDeleteConfirmIndex(null);
+  };
+
+  const moveSection = (idx, direction) => {
+    const target = idx + direction;
+    if (target < 0 || target >= currentSections.length) return;
+    const updated = [...currentSections];
+    const temp = updated[idx];
+    updated[idx] = updated[target];
+    updated[target] = temp;
+    updated.forEach((s, i) => {
+      s.order = i + 1;
+    });
+    setSections(updated);
+  };
+
+  const toggleActive = (idx) => {
+    const updated = [...currentSections];
+    updated[idx] = { ...updated[idx], isActive: updated[idx].isActive === false ? true : false };
+    setSections(updated);
+  };
+
+  const duplicateSection = (idx) => {
+    const target = currentSections[idx];
+    const clone = {
+      ...JSON.parse(JSON.stringify(target)),
+      _id: undefined,
+      title: `${target.title} (Copy)`,
+      order: currentSections.length + 1,
+    };
+    setSections([...currentSections, clone]);
+  };
+
+  const addBadge = () => {
+    if (!badgeInput.trim()) return;
+    setForm((prev) => ({
+      ...prev,
+      badges: [...(prev.badges || []), badgeInput.trim()],
+    }));
+    setBadgeInput('');
+  };
+
+  const removeBadge = (bIdx) => {
+    setForm((prev) => ({
+      ...prev,
+      badges: (prev.badges || []).filter((_, i) => i !== bIdx),
+    }));
+  };
+
+  const addCardItem = () => {
+    setForm((prev) => ({
+      ...prev,
+      items: [
+        ...(prev.items || []),
+        {
+          title: `Key Capability ${(prev.items || []).length + 1}`,
+          description: 'Detailed description of this feature or capability...',
+          icon: String((prev.items || []).length + 1).padStart(2, '0'),
+          badge: '',
+          image: '',
+          order: (prev.items || []).length + 1,
+          isActive: true,
+        },
+      ],
+    }));
+  };
+
+  const updateCardItem = (itemIdx, field, val) => {
+    setForm((prev) => {
+      const nextItems = [...(prev.items || [])];
+      nextItems[itemIdx] = { ...nextItems[itemIdx], [field]: val };
+      return { ...prev, items: nextItems };
+    });
+  };
+
+  const removeCardItem = (itemIdx) => {
+    setForm((prev) => ({
+      ...prev,
+      items: (prev.items || []).filter((_, i) => i !== itemIdx),
+    }));
+  };
+
+  const getLayoutInfo = (l) => {
+    if (l === 'split_left') return { label: 'Split (Image Left, Text Right)', icon: '🖼️' };
+    if (l === 'cards_grid') return { label: 'Cards Grid (Features/Capabilities)', icon: '🗂️' };
+    if (l === 'centered') return { label: 'Centered Hero Showcase', icon: '🎯' };
+    if (l === 'banner') return { label: 'Highlight Action Banner', icon: '⚡' };
+    return { label: 'Split (Text Left, Image Right)', icon: '🖼️' };
+  };
+
+  return (
+    <section className="rounded-2xl border border-line bg-white p-6 shadow-card space-y-6">
+      {/* SECTION HEADER */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <h2 className="font-display text-xl font-bold text-ink">Custom About Page Sections</h2>
+            <span className="rounded-full bg-forest/10 border border-forest/20 px-2.5 py-0.5 text-xs font-mono font-bold text-forest">
+              {currentSections.length} sections
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-ink/65">
+            Create, edit, reorder and publish dynamic custom sections with photos, badges, cards, or banners on the /about page.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => openNew()}
+            className="btn-primary text-xs flex items-center gap-1.5 shadow-sm"
+          >
+            <span>+</span> Add Custom Section
+          </button>
+          {onSave && (
+            <button
+              type="button"
+              onClick={onSave}
+              disabled={isSaving}
+              className="btn-outline text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            >
+              {isSaving ? 'Saving…' : 'Save All Changes'}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* QUICK PRESET STARTERS */}
+      <div className="rounded-xl border border-line/70 bg-[#fbf9f4] p-4">
+        <span className="text-[11px] font-mono uppercase text-ink/60 font-semibold block mb-2">
+          ⚡ Quick 1-Click Starter Templates:
+        </span>
+        <div className="flex flex-wrap gap-2">
+          {ABOUT_SECTION_TEMPLATES.map((tmpl) => (
+            <button
+              key={tmpl.name}
+              type="button"
+              onClick={() => openNew(tmpl.section)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink/80 hover:border-gold hover:text-forest transition shadow-2xs cursor-pointer"
+            >
+              <span>{tmpl.icon}</span>
+              <span>+ {tmpl.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* SECTIONS LIST */}
+      {currentSections.length === 0 ? (
+        <div className="rounded-xl border-2 border-dashed border-line p-10 text-center space-y-3">
+          <span className="text-3xl block">📋</span>
+          <h3 className="font-display text-base font-bold text-ink">No Custom About Sections Created Yet</h3>
+          <p className="text-xs text-ink/60 max-w-md mx-auto">
+            Add custom sections like your Processing Units, Quality Assurance Labs, Farmer Sourcing Network, or Logistics Corridors.
+          </p>
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={() => openNew()}
+              className="btn-primary text-xs px-5 shadow-sm"
+            >
+              + Create First Custom Section
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {currentSections.map((sec, idx) => {
+            const layoutInfo = getLayoutInfo(sec.layout);
+            const isFirst = idx === 0;
+            const isLast = idx === currentSections.length - 1;
+
+            return (
+              <div
+                key={sec._id || idx}
+                className={`rounded-xl border transition-all p-4 ${
+                  sec.isActive === false
+                    ? 'border-line/60 bg-paper/50 opacity-75'
+                    : 'border-line bg-white shadow-2xs hover:border-gold/50'
+                }`}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  {/* Left: Reorder + Title + Layout Info */}
+                  <div className="flex items-start sm:items-center gap-3 min-w-0">
+                    {/* Reorder arrows */}
+                    <div className="flex flex-col gap-1 shrink-0">
+                      <button
+                        type="button"
+                        disabled={isFirst}
+                        onClick={() => moveSection(idx, -1)}
+                        className="rounded p-1 text-[10px] text-ink/50 hover:bg-forest/10 hover:text-forest disabled:opacity-20 disabled:hover:bg-transparent"
+                        title="Move Up"
+                      >
+                        ▲
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isLast}
+                        onClick={() => moveSection(idx, 1)}
+                        className="rounded p-1 text-[10px] text-ink/50 hover:bg-forest/10 hover:text-forest disabled:opacity-20 disabled:hover:bg-transparent"
+                        title="Move Down"
+                      >
+                        ▼
+                      </button>
+                    </div>
+
+                    {/* Thumbnail if present */}
+                    {sec.image && (
+                      <div className="h-12 w-14 rounded-lg overflow-hidden border border-line shrink-0 bg-forest/5">
+                        <img
+                          src={asset(sec.image)}
+                          alt=""
+                          className="h-full w-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    )}
+
+                    {/* Title & Eyebrow */}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-mono text-xs font-bold text-forest">#{idx + 1}</span>
+                        {sec.eyebrow && (
+                          <span className="text-[10px] font-mono uppercase font-semibold text-gold px-1.5 py-0.5 rounded bg-gold/10 border border-gold/20">
+                            {sec.eyebrow}
+                          </span>
+                        )}
+                        <span className="text-[11px] font-mono text-ink/60 bg-paper px-2 py-0.5 rounded border border-line">
+                          {layoutInfo.icon} {layoutInfo.label}
+                        </span>
+                        {sec.backgroundColor && sec.backgroundColor !== 'default' && (
+                          <span className="text-[10px] font-mono text-moss uppercase px-1.5 py-0.2 rounded bg-forest/5">
+                            theme: {sec.backgroundColor}
+                          </span>
+                        )}
+                      </div>
+                      <h4 className="font-display text-sm font-bold text-ink truncate mt-0.5">
+                        {sec.title}
+                      </h4>
+                      {sec.description && (
+                        <p className="text-xs text-ink/60 line-clamp-1 mt-0.5 max-w-xl">
+                          {sec.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right: Actions */}
+                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                    <button
+                      type="button"
+                      onClick={() => toggleActive(idx)}
+                      className={`text-xs px-2.5 py-1 rounded-lg font-semibold transition cursor-pointer ${
+                        sec.isActive !== false
+                          ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                          : 'bg-paper text-ink/50 border border-line'
+                      }`}
+                    >
+                      {sec.isActive !== false ? '✓ Live' : 'Hidden'}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => openEdit(idx)}
+                      className="rounded-lg border border-line bg-paper px-3 py-1 text-xs font-semibold text-ink hover:border-forest hover:bg-forest hover:text-white transition cursor-pointer"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => duplicateSection(idx)}
+                      className="rounded-lg border border-line bg-paper px-2 py-1 text-xs text-ink/70 hover:text-ink transition cursor-pointer"
+                      title="Duplicate section"
+                    >
+                      📋
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setDeleteConfirmIndex(idx)}
+                      className="rounded-lg border border-red-200 bg-red-50/60 px-2.5 py-1 text-xs font-semibold text-clay hover:bg-red-100 transition cursor-pointer"
+                      title="Delete section"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* CONFIRM DELETE MODAL */}
+      {deleteConfirmIndex !== null && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex items-center gap-3 text-clay">
+              <span className="text-2xl">⚠️</span>
+              <h3 className="font-display text-lg font-bold text-ink">Delete Custom Section?</h3>
+            </div>
+            <p className="text-xs text-ink/70 leading-relaxed">
+              Are you sure you want to permanently delete section{' '}
+              <strong>&quot;{currentSections[deleteConfirmIndex]?.title}&quot;</strong>? This will remove it from the About Us page upon saving.
+            </p>
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                className="btn-outline text-xs cursor-pointer"
+                onClick={() => setDeleteConfirmIndex(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="rounded-xl bg-clay px-4 py-2 text-xs font-bold text-white hover:bg-red-700 transition shadow-sm cursor-pointer"
+                onClick={() => deleteSection(deleteConfirmIndex)}
+              >
+                Yes, Delete Section
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: ADD / EDIT SECTION */}
+      <Modal
+        open={modalOpen}
+        title={editingIndex !== null ? `Edit Section: ${form.title || 'Untitled'}` : 'Add New Custom Section'}
+        onClose={() => setModalOpen(false)}
+        wide
+      >
+        <div className="border-b border-line flex items-center gap-2 mb-4 overflow-x-auto pb-1">
+          <button
+            type="button"
+            onClick={() => setActiveTab('basic')}
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+              activeTab === 'basic' ? 'bg-forest text-white' : 'text-ink/60 hover:text-ink hover:bg-paper'
+            }`}
+          >
+            1. Title & Layout *
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('media')}
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+              activeTab === 'media' ? 'bg-forest text-white' : 'text-ink/60 hover:text-ink hover:bg-paper'
+            }`}
+          >
+            2. Photo & Highlights
+          </button>
+          {form.layout === 'cards_grid' && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('items')}
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
+                activeTab === 'items' ? 'bg-forest text-white' : 'text-ink/60 hover:text-ink hover:bg-paper'
+              }`}
+            >
+              <span>3. Cards / Points</span>
+              {(form.items || []).length > 0 && (
+                <span className="rounded-full bg-white/20 px-1.5 text-[10px]">
+                  {form.items.length}
+                </span>
+              )}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setActiveTab('buttons')}
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+              activeTab === 'buttons' ? 'bg-forest text-white' : 'text-ink/60 hover:text-ink hover:bg-paper'
+            }`}
+          >
+            {form.layout === 'cards_grid' ? '4. Buttons & Stat' : '3. Buttons & Stat'}
+          </button>
+        </div>
+
+        <form onSubmit={saveForm} className="space-y-4">
+          {/* TAB 1: BASIC & LAYOUT */}
+          {activeTab === 'basic' && (
+            <div className="space-y-4 animate-in fade-in">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="label">Section Heading / Title *</label>
+                  <input
+                    className="field"
+                    required
+                    placeholder="e.g. State-of-the-Art Sortex Cleaning Infrastructure"
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <label className="label">Eyebrow / Small Category Tag</label>
+                  <input
+                    className="field"
+                    placeholder="e.g. INFRASTRUCTURE & SORTEX"
+                    value={form.eyebrow}
+                    onChange={(e) => setForm({ ...form, eyebrow: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="label">Description / Paragraph</label>
+                <textarea
+                  className="field"
+                  rows="3"
+                  placeholder="Detailed explanation of this section, capabilities, origin clusters or export logistics…"
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                />
+              </div>
+
+              {/* Layout Picker */}
+              <div>
+                <label className="label">Choose Section Layout Format</label>
+                <div className="grid gap-2.5 sm:grid-cols-3">
+                  {[
+                    { id: 'split_right', label: 'Text Left, Image Right', icon: '🖼️', desc: 'Standard side-by-side with photo on right' },
+                    { id: 'split_left', label: 'Image Left, Text Right', icon: '🖼️', desc: 'Side-by-side with photo on left' },
+                    { id: 'cards_grid', label: 'Cards Grid', icon: '🗂️', desc: 'Header + 3-4 feature cards with icons' },
+                    { id: 'centered', label: 'Centered Showcase', icon: '🎯', desc: 'Centered heading, wide hero media & badges' },
+                    { id: 'banner', label: 'Highlight Action Banner', icon: '⚡', desc: 'Wide callout card with stat & CTA buttons' },
+                  ].map((l) => (
+                    <button
+                      key={l.id}
+                      type="button"
+                      onClick={() => setForm({ ...form, layout: l.id })}
+                      className={`rounded-xl border p-3 text-left transition cursor-pointer flex flex-col justify-between ${
+                        form.layout === l.id
+                          ? 'border-forest bg-forest/5 ring-1 ring-forest'
+                          : 'border-line bg-white hover:border-gold/50'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg">{l.icon}</span>
+                        <span className="text-xs font-bold text-ink">{l.label}</span>
+                      </div>
+                      <span className="text-[11px] text-ink/55 mt-1">{l.desc}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Background Theme */}
+              <div>
+                <label className="label">Section Background Theme</label>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    { id: 'default', label: 'Light / Default Surface' },
+                    { id: 'paper', label: 'Warm Luxury Cream (#fbf9f4)' },
+                    { id: 'forest', label: 'Deep Emerald Gradient (#0f2b20)' },
+                    { id: 'highlight', label: 'Gold Highlight Accent' },
+                  ].map((theme) => (
+                    <button
+                      key={theme.id}
+                      type="button"
+                      onClick={() => setForm({ ...form, backgroundColor: theme.id })}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                        form.backgroundColor === theme.id
+                          ? 'border-forest bg-forest text-white'
+                          : 'border-line bg-paper text-ink/75 hover:border-gold'
+                      }`}
+                    >
+                      {theme.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Visibility */}
+              <div className="rounded-xl border border-line bg-[#fbf9f4] p-3">
+                <label className="flex items-center gap-2 text-xs font-semibold text-ink cursor-pointer">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 rounded border-line text-forest focus:ring-forest cursor-pointer"
+                    checked={form.isActive !== false}
+                    onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
+                  />
+                  <span>Show & Publish this section on the live /about page</span>
+                </label>
+              </div>
+
+              <div className="pt-2 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('media')}
+                  className="text-xs font-bold text-forest hover:underline"
+                >
+                  Continue to Photo & Highlights →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 2: MEDIA & HIGHLIGHTS */}
+          {activeTab === 'media' && (
+            <div className="space-y-4 animate-in fade-in">
+              {/* Image Upload */}
+              <div className="rounded-xl border border-line bg-[#fbf9f4] p-4">
+                <ImageUpload
+                  label="Section Main Photo"
+                  value={form.image}
+                  onChange={(url) => setForm({ ...form, image: url })}
+                />
+              </div>
+
+              <div>
+                <label className="label">Image Badge / Corner Tag (Optional)</label>
+                <input
+                  className="field"
+                  placeholder="e.g. STEP 01 or MUNDRA PORT FACILITY"
+                  value={form.badge}
+                  onChange={(e) => setForm({ ...form, badge: e.target.value })}
+                />
+              </div>
+
+              {/* Badges / Highlights List */}
+              <div className="rounded-xl border border-line bg-[#fbf9f4] p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="label mb-0">Feature Badges / Highlights (Bullet Chips)</label>
+                  <span className="text-[11px] font-mono text-ink/50">{(form.badges || []).length} added</span>
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    className="field text-xs py-1.5 flex-1"
+                    placeholder="e.g. ✓ 100% Optical Laser Sorting"
+                    value={badgeInput}
+                    onChange={(e) => setBadgeInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addBadge();
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={addBadge}
+                    className="rounded-lg bg-forest px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-forest/90 shrink-0 cursor-pointer"
+                  >
+                    + Add Badge
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {(form.badges || []).map((b, bIdx) => (
+                    <span
+                      key={bIdx}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-forest/20 bg-forest/5 px-2.5 py-1 text-xs font-mono font-semibold text-forest"
+                    >
+                      <span>{b}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeBadge(bIdx)}
+                        className="text-clay hover:font-bold cursor-pointer"
+                      >
+                        ✕
+                      </button>
+                    </span>
+                  ))}
+                  {(!form.badges || form.badges.length === 0) && (
+                    <span className="text-xs text-ink/40 italic">
+                      No bullet highlights added yet. Type a bullet point above and click &quot;+ Add Badge&quot;.
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="pt-2 flex justify-between">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('basic')}
+                  className="text-xs font-bold text-ink/60 hover:underline"
+                >
+                  ← Back to Basic & Layout
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab(form.layout === 'cards_grid' ? 'items' : 'buttons')}
+                  className="text-xs font-bold text-forest hover:underline"
+                >
+                  Continue →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: CARDS / SUB-ITEMS (for cards_grid) */}
+          {activeTab === 'items' && form.layout === 'cards_grid' && (
+            <div className="space-y-4 animate-in fade-in">
+              <div className="flex items-center justify-between border-b border-line pb-2">
+                <div>
+                  <h4 className="font-display text-sm font-bold text-ink">Feature Cards / Sub-Items Grid</h4>
+                  <p className="text-xs text-ink/60">
+                    Add the individual cards displayed inside this section (e.g. testing stages or capability pillars).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={addCardItem}
+                  className="btn-primary text-xs py-1.5 flex items-center gap-1 cursor-pointer"
+                >
+                  <span>+</span> Add Card Item
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                {(form.items || []).map((item, itemIdx) => (
+                  <div
+                    key={itemIdx}
+                    className="rounded-xl border border-line bg-[#fbf9f4] p-3.5 space-y-3"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs font-bold text-forest">
+                        Card #{itemIdx + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removeCardItem(itemIdx)}
+                        className="text-xs font-bold text-clay hover:underline cursor-pointer"
+                      >
+                        Remove Card
+                      </button>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <div>
+                        <label className="label">Step Number / Icon</label>
+                        <input
+                          className="field text-xs py-1.5"
+                          placeholder="01 or 02"
+                          value={item.icon || ''}
+                          onChange={(e) => updateCardItem(itemIdx, 'icon', e.target.value)}
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="label">Card Heading *</label>
+                        <input
+                          className="field text-xs py-1.5"
+                          placeholder="e.g. Physical Purity & Sizing"
+                          value={item.title || ''}
+                          onChange={(e) => updateCardItem(itemIdx, 'title', e.target.value)}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="label">Card Description</label>
+                      <textarea
+                        className="field text-xs py-1.5"
+                        rows="2"
+                        placeholder="Detailed description for this card..."
+                        value={item.description || ''}
+                        onChange={(e) => updateCardItem(itemIdx, 'description', e.target.value)}
+                      />
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="label">Badge / Tag (Optional)</label>
+                        <input
+                          className="field text-xs py-1.5"
+                          placeholder="e.g. PHYSICAL LAB"
+                          value={item.badge || ''}
+                          onChange={(e) => updateCardItem(itemIdx, 'badge', e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <ImageUpload
+                          label="Card Photo (Optional)"
+                          value={item.image || ''}
+                          onChange={(url) => updateCardItem(itemIdx, 'image', url)}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                {(!form.items || form.items.length === 0) && (
+                  <div className="text-center py-6 text-xs text-ink/50 italic">
+                    No cards added yet. Click &quot;+ Add Card Item&quot; to build your feature grid.
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-2 flex justify-between">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('media')}
+                  className="text-xs font-bold text-ink/60 hover:underline"
+                >
+                  ← Back to Photo & Highlights
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('buttons')}
+                  className="text-xs font-bold text-forest hover:underline"
+                >
+                  Continue to Buttons & Stats →
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: BUTTONS & STATS */}
+          {activeTab === 'buttons' && (
+            <div className="space-y-4 animate-in fade-in">
+              {/* Stat Counters */}
+              <div className="rounded-xl border border-line bg-[#fbf9f4] p-4 space-y-3">
+                <h4 className="font-display text-sm font-bold text-ink">Stat Counter (Optional)</h4>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="label">Stat Number / Metric</label>
+                    <input
+                      className="field"
+                      placeholder="e.g. 15,000 MT or 40+ or 99.5%"
+                      value={form.statNumber}
+                      onChange={(e) => setForm({ ...form, statNumber: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="label">Stat Label</label>
+                    <input
+                      className="field"
+                      placeholder="e.g. Annual Cleaned & Packed Capacity"
+                      value={form.statLabel}
+                      onChange={(e) => setForm({ ...form, statLabel: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Call to action buttons */}
+              <div className="rounded-xl border border-line bg-[#fbf9f4] p-4 space-y-3">
+                <h4 className="font-display text-sm font-bold text-ink">Call To Action Buttons (Optional)</h4>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="label">Primary Button Text</label>
+                    <input
+                      className="field"
+                      placeholder="e.g. Inquire for Bulk Consignment"
+                      value={form.primaryButtonText}
+                      onChange={(e) => setForm({ ...form, primaryButtonText: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="label">Primary Button Link</label>
+                    <input
+                      className="field"
+                      placeholder="e.g. /inquiry"
+                      value={form.primaryButtonLink}
+                      onChange={(e) => setForm({ ...form, primaryButtonLink: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="label">Secondary Button Text</label>
+                    <input
+                      className="field"
+                      placeholder="e.g. View Products"
+                      value={form.secondaryButtonText}
+                      onChange={(e) => setForm({ ...form, secondaryButtonText: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="label">Secondary Button Link</label>
+                    <input
+                      className="field"
+                      placeholder="e.g. /products"
+                      value={form.secondaryButtonLink}
+                      onChange={(e) => setForm({ ...form, secondaryButtonLink: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-2 flex justify-start">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab(form.layout === 'cards_grid' ? 'items' : 'media')}
+                  className="text-xs font-bold text-ink/60 hover:underline"
+                >
+                  ← Back
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* FORM ACTIONS */}
+          <div className="flex items-center justify-between pt-4 border-t border-line">
+            <span className="text-xs text-ink/50">* Required field</span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                className="btn-outline text-xs cursor-pointer"
+                onClick={() => setModalOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="btn-primary text-xs px-5 shadow-sm font-bold cursor-pointer"
+              >
+                {editingIndex !== null ? 'Update Section' : 'Add Section'}
+              </button>
+            </div>
+          </div>
+        </form>
+      </Modal>
+    </section>
+  );
+}
+
 const BROCHURES_BADGE_COLORS = [
   { id: 'gold', label: 'Gold (Yellow)', bgClass: 'bg-gold', dotColor: '#d4af37' },
   { id: 'emerald', label: 'Emerald (Green)', bgClass: 'bg-emerald-400', dotColor: '#34d399' },
@@ -6107,6 +7265,35 @@ function BrochuresHeroEditor({ section, setSection }) {
             value={current.description || ''}
             onChange={(e) => update('description', e.target.value)}
             placeholder="Download detailed export specifications, packing formats, HS codes..."
+          />
+        </div>
+      </div>
+
+      {/* Featured Media (Hero Image & 4K/HD Video) */}
+      <div className="rounded-2xl border border-line bg-white p-5 shadow-xs space-y-4">
+        <div className="border-b border-line pb-3">
+          <div className="flex items-center gap-2">
+            <span className="text-base">🎬</span>
+            <h4 className="font-display text-base font-bold text-ink">
+              Brochures Hero Featured Media (Image & 4K/HD Video)
+            </h4>
+          </div>
+          <p className="mt-1 text-xs text-ink/65">
+            Set the background video (MP4 / WebM) and poster image displayed full-bleed on the Brochures page hero section (matching the Blog page).
+          </p>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <ImageUpload
+            label="Hero Poster Image"
+            value={current.image || ''}
+            onChange={(url) => update('image', url)}
+          />
+
+          <VideoUpload
+            label="Hero Background Video (MP4 / WebM)"
+            value={current.video || ''}
+            onChange={(url) => update('video', url)}
           />
         </div>
       </div>
@@ -7776,11 +8963,18 @@ export default function ManageSiteContent() {
       icon: '📄',
       items: [
         { id: 'products_page', label: 'Products Page CMS', icon: '🛍️', badge: 'Editable' },
-        { id: 'about', label: 'About Us Page Content', icon: '🏢' },
+        { id: 'about', label: 'About Us Page Content', icon: '🏢', badge: 'Custom Sections' },
         { id: 'inquiry', label: 'Inquiry & Quote Header', icon: '✉️' },
         { id: 'brochures_cms', label: 'Brochures Page Header', icon: '📑', badge: 'Editable' },
         { id: 'partners_page_cms', label: 'Partners Page & CTA', icon: '🤝', badge: 'Editable' },
         { id: 'blog_cms', label: 'Blog / News Header', icon: '📰', badge: 'Editable' },
+      ],
+    },
+    {
+      group: 'Dynamic Page Sections',
+      icon: '✨',
+      items: [
+        { id: 'page_sections_cms', label: 'Universal Page Sections', icon: '🧩', badge: 'All 8 Pages' },
       ],
     },
     {
@@ -8316,6 +9510,21 @@ export default function ManageSiteContent() {
                 />
               </section>
 
+              {/* Dynamic Custom About Sections */}
+              <UniversalPageSectionsEditor
+                pageSections={content.pageSections || { about: content.aboutSections || [] }}
+                setPageSections={(v) => {
+                  setContent((prev) => ({
+                    ...prev,
+                    pageSections: v,
+                    aboutSections: v.about || prev.aboutSections || [],
+                  }));
+                }}
+                onSave={save}
+                isSaving={busy}
+                initialPage="about"
+              />
+
               <section className="rounded-2xl border border-line bg-white p-6 shadow-card">
                 <div className="border-b border-line pb-4 mb-4">
                   <span className="rounded-full bg-gold/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink">
@@ -8451,6 +9660,23 @@ export default function ManageSiteContent() {
                 setSection={(v) => setSection('chatbot', v)}
               />
             </section>
+          )}
+
+          {/* 12. UNIVERSAL DYNAMIC PAGE SECTIONS CMS (ALL 8 PAGES) */}
+          {tab === 'page_sections_cms' && (
+            <UniversalPageSectionsEditor
+              pageSections={content.pageSections || {}}
+              setPageSections={(v) => {
+                setContent((prev) => ({
+                  ...prev,
+                  pageSections: v,
+                  aboutSections: v.about || prev.aboutSections || [],
+                }));
+              }}
+              onSave={save}
+              isSaving={busy}
+              initialPage="home"
+            />
           )}
 
           {/* Bottom Save Action Bar for Site Content CMS */}

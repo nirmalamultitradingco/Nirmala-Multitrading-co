@@ -144,6 +144,16 @@ const COMMAND_ITEMS = [
 
   // ⚙️ WEBSITE CMS & EDITABLE SECTIONS
   {
+    id: 'cms-universal-sections',
+    title: 'Universal Page Sections CMS (All 8 Pages)',
+    category: 'Website Content CMS',
+    icon: '🧩',
+    desc: 'Add & design custom sections on ANY page (Home, About, Products, Partners, Brochures, News, Inquiry, Partner)',
+    to: '/admin/content?tab=page_sections_cms',
+    badge: 'Universal',
+    keywords: ['section', 'custom section', 'page section', 'add section', 'layout', 'design', 'edit page', 'new section'],
+  },
+  {
     id: 'cms-brochures',
     title: 'Brochures Page Header & Video Screen',
     category: 'Website Content CMS',

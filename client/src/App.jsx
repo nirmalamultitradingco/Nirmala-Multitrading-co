@@ -34,6 +34,28 @@ const ManageNews = lazy(() => import('./pages/admin/ManageNews.jsx'));
 const ManageSubscribers = lazy(() => import('./pages/admin/ManageSubscribers.jsx'));
 const Profile = lazy(() => import('./pages/admin/Profile.jsx'));
 
+// Export CRM Portal (Private & Hidden)
+import CrmProtectedRoute from './components/crm/CrmProtectedRoute.jsx';
+import CrmLayout from './components/crm/CrmLayout.jsx';
+
+const CrmLogin = lazy(() => import('./pages/crm/CrmLogin.jsx'));
+const CrmDashboard = lazy(() => import('./pages/crm/CrmDashboard.jsx'));
+const CrmBuyers = lazy(() => import('./pages/crm/CrmBuyers.jsx'));
+const CrmShipments = lazy(() => import('./pages/crm/CrmShipments.jsx'));
+const CrmDocuments = lazy(() => import('./pages/crm/CrmDocuments.jsx'));
+const CrmSettings = lazy(() => import('./pages/crm/CrmSettings.jsx'));
+
+function CrmLoadingFallback() {
+  return (
+    <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center text-slate-100">
+      <div className="w-12 h-12 rounded-full border-4 border-emerald-500/20 border-t-emerald-400 animate-spin mb-3" />
+      <p className="text-xs font-mono uppercase tracking-widest text-slate-400">
+        Loading Trade CRM...
+      </p>
+    </div>
+  );
+}
+
 function AdminLoadingFallback() {
   return (
     <div className="flex h-64 w-full items-center justify-center">
@@ -161,7 +183,32 @@ export default function App() {
         <Route path="profile" element={<Profile />} />
       </Route>
 
-
+      {/* Standalone Export CRM Portal (Private & Hidden) */}
+      <Route
+        path="/crm/login"
+        element={
+          <Suspense fallback={<CrmLoadingFallback />}>
+            <CrmLogin />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/crm"
+        element={
+          <CrmProtectedRoute>
+            <Suspense fallback={<CrmLoadingFallback />}>
+              <CrmLayout />
+            </Suspense>
+          </CrmProtectedRoute>
+        }
+      >
+        <Route index element={<Navigate to="/crm/dashboard" replace />} />
+        <Route path="dashboard" element={<CrmDashboard />} />
+        <Route path="buyers" element={<CrmBuyers />} />
+        <Route path="shipments" element={<CrmShipments />} />
+        <Route path="documents" element={<CrmDocuments />} />
+        <Route path="settings" element={<CrmSettings />} />
+      </Route>
 
       <Route path="*" element={<NotFound />} />
     </Routes>

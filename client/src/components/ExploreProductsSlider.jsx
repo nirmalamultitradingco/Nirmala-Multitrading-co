@@ -68,23 +68,53 @@ export default function ExploreProductsSlider({ segments = [], config = null }) 
         {/* Section Header with Left Content & Right Controls */}
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end home-reveal">
           <div>
-            <p className="eyebrow text-moss">{config?.eyebrow || 'Products'}</p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-              {config?.title || 'Explore our products'}
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/70">
-              {config?.description ||
-                'Source Sortex-cleaned export spices, premium grains, pulses, and value-added agro-commodities directly from trusted producers.'}
-            </p>
+            {config ? (
+              config.eyebrow && <p className="eyebrow text-moss">{config.eyebrow}</p>
+            ) : (
+              <p className="eyebrow text-moss">Products</p>
+            )}
+            {config ? (
+              config.title && (
+                <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+                  {config.title}
+                </h2>
+              )
+            ) : (
+              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+                Explore our products
+              </h2>
+            )}
+            {config ? (
+              config.description && (
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/70">
+                  {config.description}
+                </p>
+              )
+            ) : (
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/70">
+                Source Sortex-cleaned export spices, premium grains, pulses, and value-added agro-commodities directly from trusted producers.
+              </p>
+            )}
           </div>
 
           <div className="flex items-center gap-3">
-            <Link
-              to={config?.linkTo || '/products'}
-              className="text-sm font-semibold text-forest hover:text-ink transition hover:underline"
-            >
-              {config?.linkText || 'All products →'}
-            </Link>
+            {config ? (
+              config.linkText && (
+                <Link
+                  to={config.linkTo || '/products'}
+                  className="text-sm font-semibold text-forest hover:text-ink transition hover:underline"
+                >
+                  {config.linkText}
+                </Link>
+              )
+            ) : (
+              <Link
+                to="/products"
+                className="text-sm font-semibold text-forest hover:text-ink transition hover:underline"
+              >
+                All products →
+              </Link>
+            )}
 
             {maxIndex > 0 && (
               <div className="flex items-center gap-1.5 pl-2 border-l border-line">

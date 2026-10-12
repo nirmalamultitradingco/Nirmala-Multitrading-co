@@ -25,6 +25,7 @@ import uploadRoutes from './src/routes/uploadRoutes.js';
 import siteContentRoutes from './src/routes/siteContentRoutes.js';
 import newsRoutes from './src/routes/newsRoutes.js';
 import subscriberRoutes from './src/routes/subscriberRoutes.js';
+import crmRoutes from './src/routes/crmRoutes.js';
 
 const __dirname = path.dirname(
   fileURLToPath(import.meta.url)
@@ -112,8 +113,22 @@ app.get('/uploads/:filename', serveUploadedMedia);
 app.get('/api/uploads/:filename', serveUploadedMedia);
 
 
+const clientDistCandidates = [
+  path.resolve(__dirname, '../client/dist'),
+  path.resolve(__dirname, 'client/dist'),
+  path.resolve(__dirname, 'dist'),
+];
+const clientDistPath = clientDistCandidates.find((p) => fs.existsSync(p));
+
+if (clientDistPath) {
+  app.use(express.static(clientDistPath));
+}
+
 /* Root & Health checks (available without requiring database connection) */
 app.get('/', (req, res) => {
+  if (clientDistPath) {
+    return res.sendFile(path.join(clientDistPath, 'index.html'));
+  }
   res.json({
     status: 'ok',
     message: 'NMC API server is live',
@@ -196,6 +211,17 @@ app.use('/api/upload', uploadRoutes);
 app.use('/api/site-content', siteContentRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/subscribers', subscriberRoutes);
+app.use('/api/crm', crmRoutes);
+
+/* Catch-all for React Router SPA routes on unified server */
+if (clientDistPath) {
+  app.get('*', (req, res, next) => {
+    if (req.originalUrl.startsWith('/api') || req.originalUrl.startsWith('/uploads')) {
+      return next();
+    }
+    res.sendFile(path.join(clientDistPath, 'index.html'));
+  });
+}
 
 /* Errors */
 app.use(notFound);

@@ -330,20 +330,26 @@ export default function ProductShowcaseArc({
 
       {/* Top Header & Mode Toggle Switch */}
       <div className="relative z-10 mx-auto max-w-3xl text-center">
-        <div className="inline-flex items-center gap-2 mb-2.5">
-          <span className="h-1.5 w-6 rounded-full bg-gold" />
-          <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#16382b] dark:text-gold">
-            {showcaseBadge || t('featuredShowcase') || 'FEATURED FOOD SHOWCASE'}
-          </span>
-          <span className="h-1.5 w-6 rounded-full bg-gold" />
-        </div>
+        {showcaseBadge && (
+          <div className="inline-flex items-center gap-2 mb-2.5">
+            <span className="h-1.5 w-6 rounded-full bg-gold" />
+            <span className="font-mono text-xs font-bold uppercase tracking-widest text-[#16382b] dark:text-gold">
+              {showcaseBadge}
+            </span>
+            <span className="h-1.5 w-6 rounded-full bg-gold" />
+          </div>
+        )}
 
-        <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#16382b] dark:text-paper transition-all duration-500">
-          {title}
-        </h2>
-        <p className="mt-2.5 text-xs sm:text-sm md:text-base text-ink/75 dark:text-paper/75 max-w-xl mx-auto leading-relaxed">
-          {subtitle}
-        </p>
+        {title && (
+          <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#16382b] dark:text-paper transition-all duration-500">
+            {title}
+          </h2>
+        )}
+        {subtitle && (
+          <p className="mt-2.5 text-xs sm:text-sm md:text-base text-ink/75 dark:text-paper/75 max-w-xl mx-auto leading-relaxed">
+            {subtitle}
+          </p>
+        )}
 
         {/* View Switcher: 3D Spin Wheel vs Curved Fan Arc */}
         <div className="mt-5 inline-flex items-center rounded-full bg-white/95 dark:bg-[#132019]/95 p-1 border border-line/70 dark:border-line shadow-sm backdrop-blur">

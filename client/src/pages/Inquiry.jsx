@@ -3,6 +3,7 @@ import { useSearchParams, useParams } from 'react-router-dom';
 import api from '../api/axios.js';
 import { BRAND } from '../config.js';
 import SectionHeading from '../components/SectionHeading.jsx';
+import DynamicPageSection from '../components/DynamicPageSection.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useSiteContent } from '../context/SiteContentContext.jsx';
 
@@ -237,6 +238,15 @@ export default function Inquiry() {
           </form>
         )}
       </div>
+
+      {/* DYNAMIC CUSTOM INQUIRY PAGE SECTIONS */}
+      {Array.isArray(siteContent?.pageSections?.inquiry) &&
+        siteContent.pageSections.inquiry
+          .filter((sec) => sec.isActive !== false)
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .map((sec, idx) => (
+            <DynamicPageSection key={sec._id || idx} section={sec} index={idx} />
+          ))}
     </div>
   );
 }

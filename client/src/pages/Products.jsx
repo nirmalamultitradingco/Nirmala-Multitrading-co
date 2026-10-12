@@ -5,6 +5,7 @@ import CategoryPillBar from '../components/products/CategoryPillBar.jsx';
 import { SplitProductCard, BentoHighlightCard } from '../components/products/SplitProductCard.jsx';
 import Loader from '../components/Loader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import DynamicPageSection from '../components/DynamicPageSection.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useSiteContent } from '../context/SiteContentContext.jsx';
 
@@ -149,22 +150,27 @@ export default function Products() {
     <div className="container-x py-10 md:py-16 space-y-12">
       {/* Page Header (Dynamic from CMS) */}
       <div className="text-center max-w-2xl mx-auto space-y-2">
-        <div className="inline-flex items-center gap-2 mb-1">
-          <span className="h-1.5 w-5 rounded-full bg-gold" />
-          <p className="eyebrow text-moss uppercase tracking-widest font-mono text-xs">
-            {productsPageCms?.hero?.eyebrow || t('products') || 'CERTIFIED INDIAN EXPORTS'}
-          </p>
-          <span className="h-1.5 w-5 rounded-full bg-gold" />
-        </div>
+        {productsPageCms?.hero?.eyebrow && productsPageCms.hero.eyebrow.trim() ? (
+          <div className="inline-flex items-center gap-2 mb-1">
+            <span className="h-1.5 w-5 rounded-full bg-gold" />
+            <p className="eyebrow text-moss uppercase tracking-widest font-mono text-xs">
+              {productsPageCms.hero.eyebrow}
+            </p>
+            <span className="h-1.5 w-5 rounded-full bg-gold" />
+          </div>
+        ) : null}
 
-        <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-ink">
-          {productsPageCms?.hero?.title || t('productDetails') || 'Export Product Catalogue'}
-        </h1>
-        <p className="text-xs sm:text-sm text-ink/75 leading-relaxed max-w-xl mx-auto">
-          {productsPageCms?.hero?.subtitle ||
-            t('productDetailsDesc') ||
-            'Explore Sortex-cleaned export specifications, packaging sizes, origins and HS codes.'}
-        </p>
+        {productsPageCms?.hero?.title && productsPageCms.hero.title.trim() ? (
+          <h1 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-ink">
+            {productsPageCms.hero.title}
+          </h1>
+        ) : null}
+
+        {productsPageCms?.hero?.subtitle && productsPageCms.hero.subtitle.trim() ? (
+          <p className="text-xs sm:text-sm text-ink/75 leading-relaxed max-w-xl mx-auto">
+            {productsPageCms.hero.subtitle}
+          </p>
+        ) : null}
       </div>
 
       {/* Category Pill Bar & Search */}
@@ -332,6 +338,15 @@ export default function Products() {
           </div>
         </section>
       )}
+
+      {/* DYNAMIC CUSTOM PRODUCTS PAGE SECTIONS */}
+      {Array.isArray(siteContent?.pageSections?.products) &&
+        siteContent.pageSections.products
+          .filter((sec) => sec.isActive !== false)
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .map((sec, idx) => (
+            <DynamicPageSection key={sec._id || idx} section={sec} index={idx} />
+          ))}
 
       {/* Container Export Quotation CTA Banner */}
       {ctaBanner?.isActive !== false && (

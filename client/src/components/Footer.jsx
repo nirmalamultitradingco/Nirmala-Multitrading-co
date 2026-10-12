@@ -68,11 +68,11 @@ export default function Footer() {
     }
   };
 
-  const brandFullName = footer?.brandFullName || BRAND.fullName;
-  const brandBlurb = footer?.blurb || BRAND.blurb;
-  const brandEmail = footer?.email || BRAND.email;
-  const brandPhone = footer?.phone || BRAND.phone;
-  const brandAddress = footer?.address || BRAND.address;
+  const brandFullName = footer?.brandFullName !== undefined ? footer.brandFullName : BRAND.fullName;
+  const brandBlurb = footer?.blurb !== undefined ? footer.blurb : BRAND.blurb;
+  const brandEmail = footer?.email !== undefined ? footer.email : BRAND.email;
+  const brandPhone = footer?.phone !== undefined ? footer.phone : BRAND.phone;
+  const brandAddress = footer?.address !== undefined ? footer.address : BRAND.address;
   const isDefaultInquiryCta =
     !footer?.inquiryCtaText ||
     footer.inquiryCtaText.trim() === '' ||
@@ -81,7 +81,7 @@ export default function Footer() {
     footer.inquiryCtaText.trim().toLowerCase() === 'get a quote';
   const inquiryText = (!isDefaultInquiryCta && language === 'en')
     ? footer.inquiryCtaText
-    : (t('getQuote') || footer?.inquiryCtaText || 'Get a quote');
+    : (footer?.inquiryCtaText !== undefined ? footer.inquiryCtaText : (t('getQuote') || 'Get a quote'));
   const inquiryLink = footer?.inquiryCtaLink || '/inquiry';
   const logoSrc = footer?.logo
     ? (footer.logo.startsWith('http') || footer.logo.startsWith('/')
@@ -96,23 +96,23 @@ export default function Footer() {
   const isDefaultBadge = !footer?.newsletterBadge || footer.newsletterBadge.trim() === '' || footer.newsletterBadge === defaultBadgeEn;
   const newsletterBadge = (!isDefaultBadge && language === 'en')
     ? footer.newsletterBadge
-    : (t('newsletterTitle') || footer?.newsletterBadge || defaultBadgeEn);
+    : (footer?.newsletterBadge !== undefined ? footer.newsletterBadge : (t('newsletterTitle') || defaultBadgeEn));
 
   const isDefaultTitle = !footer?.newsletterTitle || footer.newsletterTitle.trim() === '' || footer.newsletterTitle === defaultTitleEn;
   const newsletterTitle = (!isDefaultTitle && language === 'en')
     ? footer.newsletterTitle
-    : (t('stayUpdated') || footer?.newsletterTitle || defaultTitleEn);
+    : (footer?.newsletterTitle !== undefined ? footer.newsletterTitle : (t('stayUpdated') || defaultTitleEn));
 
   const isDefaultDesc = !footer?.newsletterDesc || footer.newsletterDesc.trim() === '' || footer.newsletterDesc === defaultDescEn;
   const newsletterDesc = (!isDefaultDesc && language === 'en')
     ? footer.newsletterDesc
-    : (t('newsletterDesc') || footer?.newsletterDesc || defaultDescEn);
+    : (footer?.newsletterDesc !== undefined ? footer.newsletterDesc : (t('newsletterDesc') || defaultDescEn));
 
-  const badges = Array.isArray(footer?.badges) && footer.badges.length > 0
-    ? footer.badges
+  const badges = Array.isArray(footer?.badges)
+    ? footer.badges.filter(Boolean)
     : ['APEDA REG.', 'SPICE BOARD INDIA', 'FSSAI CERTIFIED', 'MUNDRA PORT (INMUN1)'];
 
-  const quickLinks = (Array.isArray(footer?.quickLinks) && footer.quickLinks.length > 0
+  const quickLinks = (Array.isArray(footer?.quickLinks)
     ? footer.quickLinks.filter((l) => l.isActive !== false)
     : [
         { label: 'Products', to: '/products', order: 1 },
@@ -131,13 +131,13 @@ export default function Footer() {
   const isDefaultCopyright = !footer?.copyrightText || footer.copyrightText.trim() === '' || footer.copyrightText.toLowerCase().includes('all rights reserved');
   const copyrightText = (!isDefaultCopyright && language === 'en')
     ? footer.copyrightText
-    : `${brandFullName}. ${t('allRightsReserved') || 'All rights reserved.'}`;
+    : `${brandFullName}${brandFullName ? '. ' : ''}${t('allRightsReserved') || 'All rights reserved.'}`;
 
   const defaultTaglineEn = 'Certified Indian Agro-Food Exporter';
   const isDefaultTagline = !footer?.bottomTagline || footer.bottomTagline.trim() === '' || footer.bottomTagline === defaultTaglineEn;
   const bottomTagline = (!isDefaultTagline && language === 'en')
     ? footer.bottomTagline
-    : (t('certifiedAgroExporter') || footer?.bottomTagline || defaultTaglineEn);
+    : (footer?.bottomTagline !== undefined ? footer.bottomTagline : (t('certifiedAgroExporter') || defaultTaglineEn));
 
   return (
     <footer className="mt-24 border-t border-line bg-ink text-paper/80">
@@ -146,15 +146,21 @@ export default function Footer() {
         <div className="container-x py-10">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl">
-              <span className="inline-flex items-center gap-2 rounded-full bg-gold/15 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-widest text-gold">
-                <span>✉️</span> {newsletterBadge}
-              </span>
-              <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-white">
-                {newsletterTitle}
-              </h3>
-              <p className="mt-1.5 text-sm text-paper/70 leading-relaxed">
-                {newsletterDesc}
-              </p>
+              {newsletterBadge && (
+                <span className="inline-flex items-center gap-2 rounded-full bg-gold/15 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-widest text-gold">
+                  <span>✉️</span> {newsletterBadge}
+                </span>
+              )}
+              {newsletterTitle && (
+                <h3 className="mt-2 font-display text-2xl font-bold tracking-tight text-white">
+                  {newsletterTitle}
+                </h3>
+              )}
+              {newsletterDesc && (
+                <p className="mt-1.5 text-sm text-paper/70 leading-relaxed">
+                  {newsletterDesc}
+                </p>
+              )}
             </div>
 
             <form onSubmit={handleSubscribe} className="w-full max-w-md">
@@ -221,18 +227,22 @@ export default function Footer() {
                 e.target.src = '/NMC logo.png';
               }}
             />
-            <span className="flex flex-col font-display leading-tight">
-              <strong className="text-lg font-extrabold text-paper">{brandFullName}</strong>
-            </span>
-          </div>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-paper/65">{brandBlurb}</p>
-          <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-mono text-paper/50">
-            {badges.map((badge, idx) => (
-              <span key={idx} className="rounded bg-white/5 px-2 py-0.5 border border-white/10">
-                {badge}
+            {brandFullName && (
+              <span className="flex flex-col font-display leading-tight">
+                <strong className="text-lg font-extrabold text-paper">{brandFullName}</strong>
               </span>
-            ))}
+            )}
           </div>
+          {brandBlurb && <p className="mt-4 max-w-sm text-sm leading-relaxed text-paper/65">{brandBlurb}</p>}
+          {badges.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-mono text-paper/50">
+              {badges.map((badge, idx) => (
+                <span key={idx} className="rounded bg-white/5 px-2 py-0.5 border border-white/10">
+                  {badge}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         <div>
@@ -260,11 +270,13 @@ export default function Footer() {
             )}
             {brandPhone && <li>{brandPhone}</li>}
             {brandAddress && <li>{brandAddress}</li>}
-            <li className="pt-1">
-              <Link to={inquiryLink} className="text-gold font-semibold inline-flex items-center gap-1 select-none transition-colors hover:text-white">
-                <span>{inquiryText}</span>
-              </Link>
-            </li>
+            {inquiryText && (
+              <li className="pt-1">
+                <Link to={inquiryLink} className="text-gold font-semibold inline-flex items-center gap-1 select-none transition-colors hover:text-white">
+                  <span>{inquiryText}</span>
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
       </div>
@@ -279,9 +291,11 @@ export default function Footer() {
           >
             © {BRAND.year} {copyrightText}
           </span>
-          <span className="font-mono text-[11px] text-paper/30">
-            {bottomTagline}
-          </span>
+          <div className="flex items-center gap-4">
+            <span className="font-mono text-[11px] text-paper/30">
+              {bottomTagline}
+            </span>
+          </div>
         </div>
       </div>
     </footer>

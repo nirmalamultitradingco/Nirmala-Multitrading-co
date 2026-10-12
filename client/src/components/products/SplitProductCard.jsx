@@ -108,39 +108,53 @@ export function BentoHighlightCard({
       </span>
 
       <div className="relative z-10 max-w-xl">
-        <span className="inline-block rounded-full bg-gold/20 px-3 py-1 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-gold border border-gold/40">
-          {badge || t('exporterCommitment') || 'EXPORTER COMMITMENT'}
-        </span>
-        <h3 className="mt-2.5 font-display text-xl sm:text-2xl md:text-3xl font-black leading-tight text-white">
-          {title}
-        </h3>
-        <p className="mt-2 text-xs sm:text-sm text-paper/80 leading-relaxed">
-          {subtitle}
-        </p>
+        {badge && (
+          <span className="inline-block rounded-full bg-gold/20 px-3 py-1 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-gold border border-gold/40">
+            {badge}
+          </span>
+        )}
+        {title && (
+          <h3 className="mt-2.5 font-display text-xl sm:text-2xl md:text-3xl font-black leading-tight text-white">
+            {title}
+          </h3>
+        )}
+        {subtitle && (
+          <p className="mt-2 text-xs sm:text-sm text-paper/80 leading-relaxed">
+            {subtitle}
+          </p>
+        )}
 
-        <div className="mt-3.5 space-y-1.5">
-          {bulletList.map((item, idx) => (
-            <p key={idx} className="font-mono text-xs text-gold/90 font-medium flex items-start gap-2">
-              <span className="text-gold font-bold shrink-0 mt-0.5">✓</span>
-              <span>{item}</span>
-            </p>
-          ))}
-        </div>
+        {bulletList.length > 0 && (
+          <div className="mt-3.5 space-y-1.5">
+            {bulletList.map((item, idx) => (
+              <p key={idx} className="font-mono text-xs text-gold/90 font-medium flex items-start gap-2">
+                <span className="text-gold font-bold shrink-0 mt-0.5">✓</span>
+                <span>{item}</span>
+              </p>
+            ))}
+          </div>
+        )}
 
-        <div className="mt-5 sm:mt-6 flex flex-col xs:flex-row flex-wrap gap-2.5 sm:gap-3">
-          <Link
-            to={buttonLink || '/inquiry'}
-            className="rounded-full bg-gold px-4 sm:px-5 py-2.5 text-xs font-bold text-ink shadow-md transition hover:bg-gold/90 text-center"
-          >
-            {buttonText || t('requestContainerQuote') || 'Request Container CIF Quote'} →
-          </Link>
-          <Link
-            to={secondaryButtonLink || '/brochures'}
-            className="rounded-full border border-white/30 bg-white/10 px-4 sm:px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-white/20 text-center"
-          >
-            {secondaryButtonText || t('downloadLineCard') || 'Download Line Card'} 📄
-          </Link>
-        </div>
+        {(buttonText || secondaryButtonText) && (
+          <div className="mt-5 sm:mt-6 flex flex-col xs:flex-row flex-wrap gap-2.5 sm:gap-3">
+            {buttonText && (
+              <Link
+                to={buttonLink || '/inquiry'}
+                className="rounded-full bg-gold px-4 sm:px-5 py-2.5 text-xs font-bold text-ink shadow-md transition hover:bg-gold/90 text-center"
+              >
+                {buttonText} →
+              </Link>
+            )}
+            {secondaryButtonText && (
+              <Link
+                to={secondaryButtonLink || '/brochures'}
+                className="rounded-full border border-white/30 bg-white/10 px-4 sm:px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-white/20 text-center"
+              >
+                {secondaryButtonText} 📄
+              </Link>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

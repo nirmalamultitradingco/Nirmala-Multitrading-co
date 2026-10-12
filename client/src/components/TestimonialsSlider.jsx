@@ -72,14 +72,33 @@ export default function TestimonialsSlider({ testimonials = null }) {
         {/* Section Header with Left Title & Right Controls */}
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="eyebrow text-gold">{testimonials?.eyebrow || 'Client feedback'}</p>
-            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-              {testimonials?.title || 'What our clients say about us'}
-            </h2>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/70">
-              {testimonials?.description ||
-                'Feedback from global buyers and partners who value clear communication, reliable specifications and a well-coordinated export process.'}
-            </p>
+            {testimonials ? (
+              testimonials.eyebrow && <p className="eyebrow text-gold">{testimonials.eyebrow}</p>
+            ) : (
+              <p className="eyebrow text-gold">Client feedback</p>
+            )}
+            {testimonials ? (
+              testimonials.title && (
+                <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+                  {testimonials.title}
+                </h2>
+              )
+            ) : (
+              <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+                What our clients say about us
+              </h2>
+            )}
+            {testimonials ? (
+              testimonials.description && (
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/70">
+                  {testimonials.description}
+                </p>
+              )
+            ) : (
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/70">
+                Feedback from global buyers and partners who value clear communication, reliable specifications and a well-coordinated export process.
+              </p>
+            )}
           </div>
 
           {/* Slider Arrow Controls */}

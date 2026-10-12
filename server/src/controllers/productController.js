@@ -132,8 +132,58 @@ export const getProductBySlug = asyncHandler(async (req, res) => {
 // POST /api/products (admin)
 export const createProduct = asyncHandler(async (req, res) => {
   const productData = { ...req.body };
-  if (!productData.subSegment) delete productData.subSegment;
-  if (!productData.partner) delete productData.partner;
+
+  // Resolve parent segment (supports ObjectId or slug)
+  if (productData.segment) {
+    const isId = mongoose.Types.ObjectId.isValid(productData.segment);
+    const seg = await Segment.findOne(
+      isId ? { $or: [{ _id: productData.segment }, { slug: productData.segment }] } : { slug: productData.segment }
+    );
+    if (!seg) {
+      res.status(400);
+      throw new Error('Selected parent category does not exist.');
+    }
+    productData.segment = seg._id;
+  } else {
+    res.status(400);
+    throw new Error('Parent category is required.');
+  }
+
+  // Resolve subSegment (supports ObjectId or slug, or clean unsetting)
+  if (!productData.subSegment || productData.subSegment === 'none' || productData.subSegment === 'null') {
+    delete productData.subSegment;
+  } else {
+    const isId = mongoose.Types.ObjectId.isValid(productData.subSegment);
+    const sub = await SubSegment.findOne(
+      isId ? { $or: [{ _id: productData.subSegment }, { slug: productData.subSegment }] } : { slug: productData.subSegment }
+    );
+    if (sub) {
+      productData.subSegment = sub._id;
+    } else {
+      delete productData.subSegment;
+    }
+  }
+
+  // Resolve partner (supports ObjectId or slug, or clean unsetting)
+  if (!productData.partner || productData.partner === 'none' || productData.partner === 'null') {
+    delete productData.partner;
+  } else {
+    const isId = mongoose.Types.ObjectId.isValid(productData.partner);
+    const p = await Partner.findOne(
+      isId ? { $or: [{ _id: productData.partner }, { slug: productData.partner }] } : { slug: productData.partner }
+    );
+    if (p) {
+      productData.partner = p._id;
+    } else {
+      delete productData.partner;
+    }
+  }
+
+  // Remove any client-supplied _id or auto-generated fields
+  delete productData._id;
+  delete productData.__v;
+  delete productData.createdAt;
+  delete productData.updatedAt;
 
   const product = await Product.create(productData);
   await product.populate([
@@ -142,9 +192,10 @@ export const createProduct = asyncHandler(async (req, res) => {
     { path: 'partner', select: 'name slug logo' },
   ]);
 
-  // Notify subscribers in background
+  // Notify subscribers in background with complete product item
   notifySubscribers({
     type: 'product',
+    item: product,
     title: product.name,
     slug: product.slug,
     excerpt: product.shortDescription || `New export commodity: ${product.name}`,
@@ -155,15 +206,58 @@ export const createProduct = asyncHandler(async (req, res) => {
 
 // PUT /api/products/:id (admin)
 export const updateProduct = asyncHandler(async (req, res) => {
-  const product = await Product.findById(req.params.id);
+  const param = req.params.id;
+  const isId = mongoose.Types.ObjectId.isValid(param);
+  const product = await Product.findOne(
+    isId ? { $or: [{ _id: param }, { slug: param }] } : { slug: param }
+  );
+
   if (!product) {
     res.status(404);
     throw new Error('Product not found.');
   }
 
   const updateData = { ...req.body };
-  if (!updateData.subSegment) updateData.subSegment = null;
-  if (!updateData.partner) updateData.partner = null;
+  delete updateData._id;
+  delete updateData.__v;
+  delete updateData.createdAt;
+  delete updateData.updatedAt;
+
+  // If name changed, delete updateData.slug so pre-validate hook generates fresh unique slug
+  if (updateData.name && updateData.name.trim() !== product.name) {
+    delete updateData.slug;
+  }
+
+  // Resolve segment
+  if (updateData.segment) {
+    const isSegId = mongoose.Types.ObjectId.isValid(updateData.segment);
+    const seg = await Segment.findOne(
+      isSegId ? { $or: [{ _id: updateData.segment }, { slug: updateData.segment }] } : { slug: updateData.segment }
+    );
+    if (seg) updateData.segment = seg._id;
+  }
+
+  // Resolve subSegment
+  if (!updateData.subSegment || updateData.subSegment === 'none' || updateData.subSegment === 'null') {
+    updateData.subSegment = null;
+  } else {
+    const isSubId = mongoose.Types.ObjectId.isValid(updateData.subSegment);
+    const sub = await SubSegment.findOne(
+      isSubId ? { $or: [{ _id: updateData.subSegment }, { slug: updateData.subSegment }] } : { slug: updateData.subSegment }
+    );
+    updateData.subSegment = sub ? sub._id : null;
+  }
+
+  // Resolve partner
+  if (!updateData.partner || updateData.partner === 'none' || updateData.partner === 'null') {
+    updateData.partner = null;
+  } else {
+    const isPartId = mongoose.Types.ObjectId.isValid(updateData.partner);
+    const part = await Partner.findOne(
+      isPartId ? { $or: [{ _id: updateData.partner }, { slug: updateData.partner }] } : { slug: updateData.partner }
+    );
+    updateData.partner = part ? part._id : null;
+  }
 
   Object.assign(product, updateData);
   await product.save();
@@ -177,32 +271,20 @@ export const updateProduct = asyncHandler(async (req, res) => {
 
 // DELETE /api/products/:id (admin)
 export const deleteProduct = asyncHandler(async (req, res) => {
-  const product = await Product.findById(req.params.id);
+  const param = req.params.id;
+  const isId = mongoose.Types.ObjectId.isValid(param);
+  const product = await Product.findOne(
+    isId ? { $or: [{ _id: param }, { slug: param }] } : { slug: param }
+  );
 
   if (!product) {
     res.status(404);
     throw new Error('Product not found.');
   }
 
-  const subSegmentId = product.subSegment;
   await product.deleteOne();
-
-  let subSegmentDeleted = false;
-
-  // Remove an empty sub-segment automatically after its last product is deleted.
-  if (subSegmentId) {
-    const remainingProducts = await Product.countDocuments({
-      subSegment: subSegmentId,
-    });
-
-    if (remainingProducts === 0) {
-      const deletedSubSegment = await SubSegment.findByIdAndDelete(subSegmentId);
-      subSegmentDeleted = Boolean(deletedSubSegment);
-    }
-  }
 
   res.json({
     message: 'Product deleted.',
-    subSegmentDeleted,
   });
 });

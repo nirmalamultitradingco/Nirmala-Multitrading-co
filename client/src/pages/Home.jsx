@@ -14,6 +14,7 @@ import EngineerTradeSection from '../components/EngineerTradeSection.jsx';
 import PartnersSlider from '../components/PartnersSlider.jsx';
 import GlobalServedMap from '../components/GlobalServedMap.jsx';
 import CertificateSlider from '../components/CertificateSlider.jsx';
+import DynamicPageSection from '../components/DynamicPageSection.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 
 export default function Home() {
@@ -65,6 +66,7 @@ export default function Home() {
         const exploreProductsSection = content?.data?.exploreProductsSection || null;
         const partnersSection = content?.data?.partnersSection || null;
         const homeCta = content?.data?.homeCta || null;
+        const pageSections = Array.isArray(content?.data?.pageSections?.home) ? content.data.pageSections.home : [];
 
         setData({
           segments,
@@ -78,6 +80,7 @@ export default function Home() {
           exploreProductsSection,
           partnersSection,
           homeCta,
+          pageSections,
         });
       } catch (error) {
         console.error('Home page API error:', error);
@@ -175,15 +178,17 @@ export default function Home() {
             <section className="container-x py-16 md:py-20 home-reveal-section">
               <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end home-reveal">
                 <SectionHeading
-                  eyebrow={data.featuredSection?.eyebrow || t('nextShipment') || 'The next shipment'}
-                  title={data.featuredSection?.title || t('featuredProducts') || 'Featured product details'}
+                  eyebrow={data.featuredSection ? data.featuredSection.eyebrow : (t('nextShipment') || 'The next shipment')}
+                  title={data.featuredSection ? data.featuredSection.title : (t('featuredProducts') || 'Featured product details')}
                 />
-                <Link
-                  to={data.featuredSection?.linkTo || '/product-details'}
-                  className="text-sm font-semibold text-forest hover:text-ink transition hover:underline"
-                >
-                  {data.featuredSection?.linkText || t('viewAll') || 'All product details →'}
-                </Link>
+                {(data.featuredSection?.linkText !== '' && (data.featuredSection?.linkText || t('viewAll') || 'All product details →')) && (
+                  <Link
+                    to={data.featuredSection?.linkTo || '/product-details'}
+                    className="text-sm font-semibold text-forest hover:text-ink transition hover:underline"
+                  >
+                    {data.featuredSection ? data.featuredSection.linkText : (t('viewAll') || 'All product details →')}
+                  </Link>
+                )}
               </div>
 
               <FeaturedProductsSlider products={data.featured} />
@@ -196,8 +201,8 @@ export default function Home() {
               <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end home-reveal">
                 <div>
                   <SectionHeading
-                    eyebrow={data.newArrivalsContent?.eyebrow || 'Fresh Season Harvest'}
-                    title={data.newArrivalsContent?.title || 'New Arrival Export Consignments'}
+                    eyebrow={data.newArrivalsContent ? data.newArrivalsContent.eyebrow : 'Fresh Season Harvest'}
+                    title={data.newArrivalsContent ? data.newArrivalsContent.title : 'New Arrival Export Consignments'}
                   />
                   {data.newArrivalsContent?.description && (
                     <p className="mt-2 text-sm text-ink/70 dark:text-paper/70 max-w-2xl">
@@ -247,27 +252,50 @@ export default function Home() {
       {/* 8. CERTIFICATES & ACCREDITATIONS (AUTO-ROTATING CAROUSEL) */}
       <CertificateSlider />
 
+      {/* DYNAMIC CUSTOM HOME PAGE SECTIONS (Managed via Admin Panel) */}
+      {Array.isArray(data.pageSections) &&
+        data.pageSections
+          .filter((sec) => sec.isActive !== false)
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .map((sec, idx) => (
+            <DynamicPageSection key={sec._id || idx} section={sec} index={idx} />
+          ))}
+
       {/* 9. CALL TO ACTION */}
-      {(!data.homeCta || data.homeCta.isActive !== false) && (
-        <section className="container-x py-16 md:py-24 home-reveal-section">
-          <div className="home-reveal overflow-hidden rounded-3xl bg-forest px-8 py-16 text-center text-paper md:px-16 shadow-2xl">
-            <p className="eyebrow text-gold">
-              {(data.homeCta?.eyebrow || t('readyToTalk') || 'Ready to talk?').replace(/\?+$/, '?')}
-            </p>
-            <h2 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-              {data.homeCta?.title || t('buyingPrompt') || "Tell us what you're buying — we'll send samples and pricing."}
-            </h2>
-            {data.homeCta?.description && (
-              <p className="mx-auto mt-3 max-w-xl text-paper/75 text-sm sm:text-base leading-relaxed">
-                {data.homeCta.description}
-              </p>
-            )}
-            <Link to={data.homeCta?.buttonLink || '/inquiry'} className="btn-gold mt-8 inline-block">
-              {data.homeCta?.buttonText || t('sendInquiry') || 'Send an inquiry'}
-            </Link>
-          </div>
-        </section>
-      )}
+      {(!data.homeCta || data.homeCta.isActive !== false) && (() => {
+        const ctaEyebrow = data.homeCta ? data.homeCta.eyebrow : (t('readyToTalk') || 'Ready to talk?');
+        const ctaTitle = data.homeCta ? data.homeCta.title : (t('buyingPrompt') || "Tell us what you're buying — we'll send samples and pricing.");
+        const ctaButtonText = data.homeCta ? data.homeCta.buttonText : (t('sendInquiry') || 'Send an inquiry');
+
+        if (!ctaEyebrow && !ctaTitle && !data.homeCta?.description && !ctaButtonText) return null;
+
+        return (
+          <section className="container-x py-16 md:py-24 home-reveal-section">
+            <div className="home-reveal overflow-hidden rounded-3xl bg-forest px-8 py-16 text-center text-paper md:px-16 shadow-2xl">
+              {ctaEyebrow && (
+                <p className="eyebrow text-gold">
+                  {ctaEyebrow.replace(/\?+$/, '?')}
+                </p>
+              )}
+              {ctaTitle && (
+                <h2 className="mx-auto mt-3 max-w-2xl font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+                  {ctaTitle}
+                </h2>
+              )}
+              {data.homeCta?.description && (
+                <p className="mx-auto mt-3 max-w-xl text-paper/75 text-sm sm:text-base leading-relaxed">
+                  {data.homeCta.description}
+                </p>
+              )}
+              {ctaButtonText && (
+                <Link to={data.homeCta?.buttonLink || '/inquiry'} className="btn-gold mt-8 inline-block">
+                  {ctaButtonText}
+                </Link>
+              )}
+            </div>
+          </section>
+        );
+      })()}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import api, { asset } from '../api/axios.js';
 import Loader from '../components/Loader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import DynamicPageSection from '../components/DynamicPageSection.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useSiteContent } from '../context/SiteContentContext.jsx';
 
@@ -56,14 +57,14 @@ export default function News() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [activeMediaTab, setActiveMediaTab] = useState('video'); // 'video' | 'image'
+  const [isMuted, setIsMuted] = useState(true);
 
   const { t } = useLanguage();
   const { siteContent } = useSiteContent();
   const hero = siteContent?.blogHero || {};
 
   const showBadges = hero.showBadges !== false;
-  const rawBadges = Array.isArray(hero.badges) && hero.badges.length > 0 ? hero.badges : DEFAULT_BLOG_BADGES;
+  const rawBadges = Array.isArray(hero.badges) ? hero.badges : DEFAULT_BLOG_BADGES;
   const badges = rawBadges
     .map((b) => (typeof b === 'string' ? { text: b, color: 'gold', link: '' } : b))
     .filter((b) => b && b.text && b.text.trim().length > 0);
@@ -81,17 +82,6 @@ export default function News() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  // Sync active media tab with hero
-  useEffect(() => {
-    if (hero) {
-      if (hero.video) {
-        setActiveMediaTab('video');
-      } else if (hero.image) {
-        setActiveMediaTab('image');
-      }
-    }
-  }, [hero]);
-
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     if (!q) return items;
@@ -104,216 +94,154 @@ export default function News() {
     );
   }, [items, search]);
 
-  const hasMedia = Boolean(hero.video || hero.image);
+  const videoSrc = hero.video || '/uploads/gemini-generated-video-dcb8c772-1791359223962.mp4';
 
   return (
     <div className="overflow-x-hidden min-h-screen bg-paper text-ink transition-colors">
-      {/* 1. HERO SECTION WITH IMAGE & VIDEO CINEMA SHOWCASE */}
-      <section className="relative overflow-hidden border-b border-line bg-[#0d1e17] py-14 md:py-20 text-paper">
-        {/* Ambient subtle glow */}
+      {/* 1. CINEMATIC FULL-BLEED HERO SECTION (SAME CONCEPT AS HOME PAGE HERO) */}
+      <section className="relative overflow-hidden border-b border-line bg-[#07130e] text-paper min-h-[85vh] sm:min-h-[580px] lg:min-h-[520px] flex items-center select-none">
+        {/* Full-bleed background video covering 100% of the screen (both desktop and small screen) */}
+        <div className="absolute inset-0 w-full h-full bg-black overflow-hidden pointer-events-none">
+          {videoSrc ? (
+            <video
+              key={videoSrc}
+              src={asset(videoSrc)}
+              poster={hero.image ? asset(hero.image) : undefined}
+              autoPlay
+              loop
+              muted={isMuted}
+              playsInline
+              preload="metadata"
+              className="w-full h-full object-cover scale-105"
+            />
+          ) : hero.image ? (
+            <img
+              src={asset(hero.image)}
+              alt={hero.title || 'Global Agro Export Blog & Market Insights'}
+              className="w-full h-full object-cover"
+            />
+          ) : null}
+        </div>
+
+        {/* Multi-layer Luxury Exporter Gradients (optimized so video covers 100% of small screen vibrantly) */}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#07130e] via-[#07130e]/60 to-[#07130e]/25 lg:bg-gradient-to-r lg:from-[#07130e]/92 lg:via-[#07130e]/75 lg:to-transparent pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#07130e] via-transparent to-black/45 pointer-events-none" />
         <div className="pointer-events-none absolute -left-32 -top-32 h-80 w-80 rounded-full bg-forest/30 blur-3xl" />
         <div className="pointer-events-none absolute -right-32 bottom-0 h-80 w-80 rounded-full bg-gold/15 blur-3xl" />
 
-        <div className="container-x relative">
-          <div className="grid gap-10 items-center lg:grid-cols-12">
-            {/* Left Column: Text & Badges */}
-            <div className="lg:col-span-7">
-              <div className="flex items-center gap-2">
-                <span className="eyebrow text-gold">{hero.eyebrow || 'Media & Market Insights'}</span>
-              </div>
+        {/* Foreground Content Container */}
+        <div className="container-x relative z-20 w-full py-10 sm:py-14 lg:py-16">
+          <div className="max-w-3xl space-y-4 sm:space-y-5">
+            {/* Top Eyebrow & Live Video Tag */}
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              {hero.eyebrow && hero.eyebrow.trim() ? (
+                <span className="eyebrow inline-flex items-center gap-1.5 rounded-full bg-gold/15 border border-gold/40 px-3 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-gold backdrop-blur-md shadow-sm">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
+                  {hero.eyebrow}
+                </span>
+              ) : null}
 
-              <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl">
-                {hero.title || 'Global Agro Export Blog & Market Insights'}
-              </h1>
-              <p className="mt-4 text-base leading-relaxed text-paper/75 sm:text-lg">
-                {hero.description ||
-                  'In-depth global market intelligence, harvest cycles, FOB/CIF commodity price trends, and export quality standards from Nirmala Multitrading Co.'}
-              </p>
+              <span className="inline-flex items-center gap-1 rounded-full bg-black/60 border border-white/20 px-2.5 py-0.5 font-mono text-[10px] sm:text-[11px] font-bold text-white/90 backdrop-blur-md shadow-sm">
+                🎬 4K/HD VIDEO
+              </span>
 
-              {/* Trust highlights / Badges */}
-              {showBadges && badges.length > 0 && (
-                <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-mono text-paper/70">
-                  {badges.map((badge, idx) => {
-                    const dotClass = getBadgeDotColor(badge.color);
-                    const content = (
-                      <>
-                        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} />
-                        <span>{badge.text}</span>
-                      </>
-                    );
-
-                    const link = badge.link ? badge.link.trim() : '';
-                    if (link) {
-                      if (link.startsWith('http://') || link.startsWith('https://')) {
-                        return (
-                          <a
-                            key={idx}
-                            href={link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 backdrop-blur border border-white/10 transition-all hover:bg-white/20 hover:border-white/30 hover:scale-105 text-paper/90 hover:text-white"
-                          >
-                            {content}
-                          </a>
-                        );
-                      }
-                      return (
-                        <Link
-                          key={idx}
-                          to={link}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 backdrop-blur border border-white/10 transition-all hover:bg-white/20 hover:border-white/30 hover:scale-105 text-paper/90 hover:text-white"
-                        >
-                          {content}
-                        </Link>
-                      );
-                    }
-
-                    return (
-                      <span
-                        key={idx}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 backdrop-blur border border-white/10"
-                      >
-                        {content}
-                      </span>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Action buttons */}
-              <div className="mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
-                <a
-                  href="#articles-list"
-                  className="btn-primary text-xs py-2.5 px-5 shadow-lg inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <span>Explore Market Reports</span>
-                  <span>↓</span>
-                </a>
-
-                <Link
-                  to="/inquiry?subject=MarketIntelligence"
-                  className="rounded-full border border-white/20 bg-white/5 px-4 py-2.5 text-xs font-semibold text-paper/90 hover:bg-white/15 hover:text-white transition"
-                >
-                  Request Market Advisory ✉️
-                </Link>
-              </div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-0.5 font-mono text-[9px] sm:text-[10px] font-bold text-gold border border-gold/40 backdrop-blur shadow-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                LIVE COMMODITY INTELLIGENCE
+              </span>
             </div>
 
-            {/* Right Column: Hero Cinema Showcase with Ambient Lighting & Strict 16:9 Alignment */}
-            <div className="lg:col-span-5">
-              <div className="relative group">
-                {/* Ambient theater glow reflection */}
-                <div className="absolute -inset-3 rounded-3xl bg-gradient-to-tr from-gold/30 via-emerald-600/25 to-gold/20 blur-2xl opacity-70 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+            {/* Main Heading Title */}
+            {hero.title && hero.title.trim() ? (
+              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-[1.15] drop-shadow-xl">
+                {hero.title}
+              </h1>
+            ) : null}
 
-                {/* Outer Luxury Glass Bezel */}
-                <div className="relative rounded-[26px] bg-gradient-to-b from-white/15 via-white/5 to-white/10 p-2 sm:p-2.5 backdrop-blur-xl border border-white/20 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.7)]">
-                  {hasMedia ? (
-                    <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-[#07130e] border border-gold/30 shadow-inner flex items-center justify-center">
-                      {/* Interactive media switcher pills when both video and image exist */}
-                      {hero.video && hero.image && (
-                        <div className="absolute top-3 left-3 z-30 flex items-center gap-1 rounded-full bg-black/80 p-1 backdrop-blur-md border border-white/20 shadow-lg">
-                          <button
-                            type="button"
-                            onClick={() => setActiveMediaTab('video')}
-                            className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-mono font-bold transition-all cursor-pointer ${
-                              activeMediaTab === 'video'
-                                ? 'bg-gold text-ink shadow-sm'
-                                : 'text-paper/80 hover:text-white hover:bg-white/10'
-                            }`}
-                          >
-                            <span>🎬</span>
-                            <span>Video Tour</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setActiveMediaTab('image')}
-                            className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-mono font-bold transition-all cursor-pointer ${
-                              activeMediaTab === 'image'
-                                ? 'bg-gold text-ink shadow-sm'
-                                : 'text-paper/80 hover:text-white hover:bg-white/10'
-                            }`}
-                          >
-                            <span>🖼️</span>
-                            <span>Photo Showcase</span>
-                          </button>
-                        </div>
-                      )}
+            {/* Subtitle / Description */}
+            {hero.description && hero.description.trim() ? (
+              <p className="text-sm sm:text-base lg:text-lg leading-relaxed text-paper/85 max-w-2xl drop-shadow">
+                {hero.description}
+              </p>
+            ) : null}
 
-                      {/* Video View */}
-                      {((activeMediaTab === 'video' && hero.video) || (!hero.image && hero.video)) ? (
-                        <div className="relative h-full w-full bg-black flex items-center justify-center">
-                          <video
-                            key={hero.video}
-                            src={asset(hero.video)}
-                            poster={hero.image ? asset(hero.image) : undefined}
-                            controls
-                            playsInline
-                            preload="metadata"
-                            className="h-full w-full object-cover"
-                          />
-                          {/* Corner Quality Tag */}
-                          <div className="pointer-events-none absolute top-3 right-3 z-20 flex items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-0.5 font-mono text-[9px] font-bold text-gold border border-gold/40 backdrop-blur shadow-sm">
-                              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                              HD 1080p
-                            </span>
-                          </div>
-                        </div>
-                      ) : (
-                        /* Image View */
-                        <div className="relative h-full w-full bg-[#102018] group/img overflow-hidden">
-                          <img
-                            src={asset(hero.image)}
-                            alt={hero.title || 'Global Agro Export Blog & Market Insights'}
-                            className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover/img:scale-108"
-                            onError={(e) => {
-                              e.currentTarget.onerror = null;
-                              e.currentTarget.src = '/NMC logo.png';
-                              e.currentTarget.className = 'h-full w-full object-contain p-6 bg-[#102018]';
-                            }}
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none" />
+            {/* Trust highlights / Badges */}
+            {showBadges && badges.length > 0 && (
+              <div className="pt-1 flex flex-wrap items-center gap-2 sm:gap-2.5 text-xs font-mono">
+                {badges.map((badge, idx) => {
+                  const dotClass = getBadgeDotColor(badge.color);
+                  const content = (
+                    <>
+                      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} />
+                      <span>{badge.text}</span>
+                    </>
+                  );
 
-                          {/* Image Overlays */}
-                          <div className="absolute top-3 right-3 z-20">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-0.5 font-mono text-[9px] font-bold text-gold border border-gold/40 backdrop-blur shadow-sm">
-                              Trade Intelligence
-                            </span>
-                          </div>
+                  const link = badge.link ? badge.link.trim() : '';
+                  if (link) {
+                    if (link.startsWith('http://') || link.startsWith('https://')) {
+                      return (
+                        <a
+                          key={idx}
+                          href={link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 backdrop-blur border border-white/15 transition-all hover:bg-black/80 hover:border-gold/40 hover:scale-105 text-paper/90 hover:text-white shadow-sm"
+                        >
+                          {content}
+                        </a>
+                      );
+                    }
+                    return (
+                      <Link
+                        key={idx}
+                        to={link}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 backdrop-blur border border-white/15 transition-all hover:bg-black/80 hover:border-gold/40 hover:scale-105 text-paper/90 hover:text-white shadow-sm"
+                      >
+                        {content}
+                      </Link>
+                    );
+                  }
 
-                          <div className="absolute bottom-3 left-4 right-4 z-20 flex items-center justify-between text-[11px] font-mono text-paper/90 pointer-events-none">
-                            <span className="font-bold text-white drop-shadow">Harvest & Sourcing Insights</span>
-                            <span className="rounded-full bg-gold/90 text-ink px-2 py-0.5 text-[9px] font-extrabold uppercase">
-                              Verified
-                            </span>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    /* Default Branded Frame when no media is uploaded yet */
-                    <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden bg-gradient-to-br from-[#12241b] via-[#0d1e17] to-[#1a382c] border border-gold/30 p-6 flex flex-col justify-between text-paper">
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-gold/20 px-3 py-1 font-mono text-[10px] font-bold text-gold border border-gold/40">
-                          ★ MARKET INSIGHTS & REPORTS
-                        </span>
-                        <span className="font-mono text-[10px] text-paper/60">Live Updates</span>
-                      </div>
-                      <div className="text-center my-auto py-2">
-                        <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-2xl bg-gold/15 text-gold border border-gold/30 text-2xl">
-                          📰
-                        </div>
-                        <h4 className="font-display text-lg font-bold text-white">NMC Global Agro Commodities</h4>
-                        <p className="mt-1 text-xs text-paper/70 font-mono">Market Intelligence • Container Freight Trends</p>
-                      </div>
-                      <div className="flex items-center justify-between pt-3 border-t border-white/10 text-[10px] font-mono text-paper/60">
-                        <span>APEDA / SPICE BOARD / FSSAI</span>
-                        <span className="text-gold">International Export Standards</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                  return (
+                    <span
+                      key={idx}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 backdrop-blur border border-white/15 text-paper/90 shadow-sm"
+                    >
+                      {content}
+                    </span>
+                  );
+                })}
               </div>
+            )}
+
+            {/* Action buttons & Sound Toggle */}
+            <div className="pt-3 flex flex-wrap items-center gap-3 sm:gap-4">
+              <a
+                href="#articles-list"
+                className="btn-primary text-xs py-2.5 px-5 shadow-xl inline-flex items-center gap-2 cursor-pointer font-bold rounded-xl"
+              >
+                <span>Explore Market Reports ↓</span>
+              </a>
+
+              <Link
+                to="/inquiry?subject=MarketIntelligence"
+                className="rounded-xl border border-white/30 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-md hover:bg-white/20 transition shadow-lg inline-flex items-center gap-2"
+              >
+                <span>Request Market Advisory ✉️</span>
+              </Link>
+
+              {/* Sound Toggle Button */}
+              {videoSrc && (
+                <button
+                  type="button"
+                  onClick={() => setIsMuted(!isMuted)}
+                  className="rounded-xl border border-white/20 bg-black/60 px-3 py-2.5 text-xs font-bold text-gold backdrop-blur-md hover:bg-black/80 transition shadow-lg cursor-pointer flex items-center gap-1.5"
+                  title={isMuted ? 'Turn on audio' : 'Mute audio'}
+                >
+                  <span>{isMuted ? '🔇 Sound Off' : '🔊 Sound On'}</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -485,6 +413,15 @@ export default function News() {
           )}
         </div>
       </section>
+
+      {/* DYNAMIC CUSTOM BLOG / NEWS PAGE SECTIONS */}
+      {Array.isArray(siteContent?.pageSections?.blog) &&
+        siteContent.pageSections.blog
+          .filter((sec) => sec.isActive !== false)
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .map((sec, idx) => (
+            <DynamicPageSection key={sec._id || idx} section={sec} index={idx} />
+          ))}
     </div>
   );
 }

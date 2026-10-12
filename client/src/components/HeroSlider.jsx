@@ -130,13 +130,13 @@ export default function HeroSlider({ heroContent }) {
   const parseHeroData = (data) => {
     if (!data) return;
     setHeroConfig((prev) => ({
-      primaryButtonText: data.primaryButtonText || prev.primaryButtonText,
-      primaryButtonLink: data.primaryButtonLink || prev.primaryButtonLink,
-      secondaryButtonText: data.secondaryButtonText || prev.secondaryButtonText,
-      secondaryButtonLink: data.secondaryButtonLink || prev.secondaryButtonLink,
-      livePortLabel: data.livePortLabel || prev.livePortLabel,
-      apedaRegText: data.apedaRegText || prev.apedaRegText,
-      spicesBoardText: data.spicesBoardText || prev.spicesBoardText,
+      primaryButtonText: data.primaryButtonText !== undefined ? data.primaryButtonText : prev.primaryButtonText,
+      primaryButtonLink: data.primaryButtonLink !== undefined ? data.primaryButtonLink : prev.primaryButtonLink,
+      secondaryButtonText: data.secondaryButtonText !== undefined ? data.secondaryButtonText : prev.secondaryButtonText,
+      secondaryButtonLink: data.secondaryButtonLink !== undefined ? data.secondaryButtonLink : prev.secondaryButtonLink,
+      livePortLabel: data.livePortLabel !== undefined ? data.livePortLabel : prev.livePortLabel,
+      apedaRegText: data.apedaRegText !== undefined ? data.apedaRegText : prev.apedaRegText,
+      spicesBoardText: data.spicesBoardText !== undefined ? data.spicesBoardText : prev.spicesBoardText,
     }));
 
     const incoming = data.items;
@@ -283,7 +283,7 @@ export default function HeroSlider({ heroContent }) {
         <div className="absolute inset-0 bg-gradient-to-t from-[#07130e] via-transparent to-black/50" />
       </div>
 
-      {/* TOP: Live Export Port Beacon Bar (Image 2) */}
+      {/* TOP: Live Export Port Beacon Bar */}
       <div className="relative z-10 border-b border-white/10 bg-black/40 backdrop-blur-md">
         <div className="container-x flex items-center justify-between py-2 text-[11px] font-mono tracking-wider text-paper/70">
           <div className="flex items-center gap-2">
@@ -291,15 +291,27 @@ export default function HeroSlider({ heroContent }) {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
-            <span className="text-emerald-400 font-bold uppercase">{heroConfig.livePortLabel || t('liveExportPort') || 'LIVE EXPORT PORT'}</span>
-            <span className="hidden sm:inline text-paper/40">|</span>
-            <span className="hidden sm:inline">{current.eyebrow}</span>
+            {heroConfig.livePortLabel ? (
+              <span className="text-emerald-400 font-bold uppercase">{heroConfig.livePortLabel}</span>
+            ) : null}
+            {heroConfig.livePortLabel && current.eyebrow ? (
+              <span className="hidden sm:inline text-paper/40">|</span>
+            ) : null}
+            {current.eyebrow ? (
+              <span className="hidden sm:inline">{current.eyebrow}</span>
+            ) : null}
           </div>
 
           <div className="flex items-center gap-4 text-xs font-mono">
-            <span className="text-gold font-semibold">{heroConfig.apedaRegText || 'APEDA REG: 218903'}</span>
-            <span className="hidden md:inline text-paper/40">|</span>
-            <span className="hidden md:inline text-paper/60">{heroConfig.spicesBoardText || 'SPICES BOARD OF INDIA'}</span>
+            {heroConfig.apedaRegText ? (
+              <span className="text-gold font-semibold">{heroConfig.apedaRegText}</span>
+            ) : null}
+            {heroConfig.apedaRegText && heroConfig.spicesBoardText ? (
+              <span className="hidden md:inline text-paper/40">|</span>
+            ) : null}
+            {heroConfig.spicesBoardText ? (
+              <span className="hidden md:inline text-paper/60">{heroConfig.spicesBoardText}</span>
+            ) : null}
           </div>
         </div>
       </div>
@@ -308,20 +320,26 @@ export default function HeroSlider({ heroContent }) {
       <div className="container-x relative z-10 my-auto py-10 lg:py-16 grid gap-10 lg:grid-cols-12 items-center">
         {/* Left Column: Bold Typography & Exporter Chips (7 Cols) */}
         <div className="lg:col-span-7 space-y-6">
-          {/* Commercial Badge Pill (Image 4) */}
-          <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/15 px-3.5 py-1 text-xs font-mono font-bold tracking-wider text-gold shadow-sm backdrop-blur">
-            <span>🎬</span> {current.badge || 'SPICES & AGRO COMMODITIES AD'}
-          </div>
+          {/* Commercial Badge Pill */}
+          {current.badge && current.badge.trim() ? (
+            <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/15 px-3.5 py-1 text-xs font-mono font-bold tracking-wider text-gold shadow-sm backdrop-blur">
+              <span>🎬</span> {current.badge}
+            </div>
+          ) : null}
 
-          <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12]">
-            {current.title}
-          </h1>
+          {current.title && current.title.trim() ? (
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12]">
+              {current.title}
+            </h1>
+          ) : null}
 
-          <p className="max-w-2xl text-base sm:text-lg text-paper/85 leading-relaxed font-light">
-            {current.description}
-          </p>
+          {current.description && current.description.trim() ? (
+            <p className="max-w-2xl text-base sm:text-lg text-paper/85 leading-relaxed font-light">
+              {current.description}
+            </p>
+          ) : null}
 
-          {/* Exporter Chips (Image 2) */}
+          {/* Exporter Chips */}
           {Array.isArray(current.chips) && current.chips.length > 0 && (
             <div className="flex flex-wrap gap-2.5 pt-2">
               {current.chips.map((chip, i) => (
@@ -335,23 +353,29 @@ export default function HeroSlider({ heroContent }) {
             </div>
           )}
 
-          {/* Action Buttons (Image 1) */}
-          <div className="flex flex-wrap items-center gap-4 pt-4">
-            <Link
-              to={current.primaryButtonLink || heroConfig.primaryButtonLink || '/products'}
-              className="inline-flex items-center gap-2 rounded-xl bg-gold px-6 py-3.5 text-sm font-extrabold text-ink shadow-lg shadow-gold/20 transition-colors hover:bg-gold/90"
-            >
-              <span>{current.primaryButtonText || heroConfig.primaryButtonText || t('browseProducts') || 'Browse products'}</span>
-              <span>→</span>
-            </Link>
-            <Link
-              to={current.secondaryButtonLink || heroConfig.secondaryButtonLink || '/inquiry'}
-              className="group inline-flex items-center gap-2 rounded-xl border border-white/35 bg-white/15 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-gold hover:bg-forest/60 hover:text-gold hover:shadow-[0_8px_22px_rgba(198,145,46,0.22)] select-none"
-            >
-              <span>{current.secondaryButtonText || heroConfig.secondaryButtonText || t('getQuote') || 'Get a quote'}</span>
-              <span className="text-gold transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
-            </Link>
-          </div>
+          {/* Action Buttons */}
+          {(current.primaryButtonText || heroConfig.primaryButtonText || current.secondaryButtonText || heroConfig.secondaryButtonText) && (
+            <div className="flex flex-wrap items-center gap-4 pt-4">
+              {(current.primaryButtonText || heroConfig.primaryButtonText) ? (
+                <Link
+                  to={current.primaryButtonLink || heroConfig.primaryButtonLink || '/products'}
+                  className="inline-flex items-center gap-2 rounded-xl bg-gold px-6 py-3.5 text-sm font-extrabold text-ink shadow-lg shadow-gold/20 transition-colors hover:bg-gold/90"
+                >
+                  <span>{current.primaryButtonText || heroConfig.primaryButtonText}</span>
+                  <span>→</span>
+                </Link>
+              ) : null}
+              {(current.secondaryButtonText || heroConfig.secondaryButtonText) ? (
+                <Link
+                  to={current.secondaryButtonLink || heroConfig.secondaryButtonLink || '/inquiry'}
+                  className="group inline-flex items-center gap-2 rounded-xl border border-white/35 bg-white/15 px-6 py-3.5 text-sm font-bold text-white backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-gold hover:bg-forest/60 hover:text-gold hover:shadow-[0_8px_22px_rgba(198,145,46,0.22)] select-none"
+                >
+                  <span>{current.secondaryButtonText || heroConfig.secondaryButtonText}</span>
+                  <span className="text-gold transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
+                </Link>
+              ) : null}
+            </div>
+          )}
         </div>
 
         {/* Right Column: 3D Product Video Ad Portal Stage (5 Cols) */}

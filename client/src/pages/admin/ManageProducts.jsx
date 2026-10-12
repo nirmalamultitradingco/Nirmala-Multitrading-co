@@ -251,8 +251,9 @@ export default function ManageProducts() {
     setBusy(true);
     setError('');
 
+    const { _id, slug, createdAt, updatedAt, __v, ...cleanForm } = form;
     const payload = {
-      ...form,
+      ...cleanForm,
       name: form.name.trim(),
       partner: form.partner || undefined,
       subSegment: form.subSegment || undefined,
@@ -300,9 +301,11 @@ export default function ManageProducts() {
   };
 
   const confirmDelete = async () => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || busy) return;
+    setBusy(true);
     try {
       await api.delete(`/products/${deleteTarget._id}`);
+      setItems((prev) => prev.filter((item) => item._id !== deleteTarget._id));
       setBannerSuccess(`✓ Product "${deleteTarget.name}" deleted successfully!`);
       setTimeout(() => setBannerSuccess(''), 5000);
       setDeleteTarget(null);
@@ -311,6 +314,8 @@ export default function ManageProducts() {
       const msg = err.response?.data?.message || err.message || 'Failed to delete product.';
       setBannerError('✗ Error: ' + msg);
       setTimeout(() => setBannerError(''), 7000);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -846,16 +851,18 @@ export default function ManageProducts() {
               <button
                 type="button"
                 className="btn-outline text-xs cursor-pointer"
+                disabled={busy}
                 onClick={() => setDeleteTarget(null)}
               >
                 Cancel
               </button>
               <button
                 type="button"
-                className="rounded-xl bg-clay px-4 py-2 text-xs font-bold text-white hover:bg-red-700 transition shadow-sm cursor-pointer"
+                className="rounded-xl bg-clay px-4 py-2 text-xs font-bold text-white hover:bg-red-700 transition shadow-sm cursor-pointer disabled:opacity-50"
+                disabled={busy}
                 onClick={confirmDelete}
               >
-                Yes, Delete Product
+                {busy ? 'Deleting…' : 'Yes, Delete Product'}
               </button>
             </div>
           </div>

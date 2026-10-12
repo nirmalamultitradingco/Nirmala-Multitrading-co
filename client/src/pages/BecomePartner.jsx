@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import api from '../api/axios.js';
 import { BRAND } from '../config.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { useSiteContent } from '../context/SiteContentContext.jsx';
+import DynamicPageSection from '../components/DynamicPageSection.jsx';
 
 const DEFAULT_CATEGORIES = [
   'Whole Spices (Cumin, Coriander, Fennel, Mustard)',
@@ -31,6 +33,7 @@ const emptyForm = {
 
 export default function BecomePartner() {
   const { t } = useLanguage();
+  const { siteContent } = useSiteContent();
   const [form, setForm] = useState(emptyForm);
   const [categoriesList, setCategoriesList] = useState(DEFAULT_CATEGORIES);
   const [submitting, setSubmitting] = useState(false);
@@ -411,6 +414,15 @@ export default function BecomePartner() {
           )}
         </div>
       </div>
+
+      {/* DYNAMIC CUSTOM BECOME A PARTNER PAGE SECTIONS */}
+      {Array.isArray(siteContent?.pageSections?.becomePartner) &&
+        siteContent.pageSections.becomePartner
+          .filter((sec) => sec.isActive !== false)
+          .sort((a, b) => (a.order || 0) - (b.order || 0))
+          .map((sec, idx) => (
+            <DynamicPageSection key={sec._id || idx} section={sec} index={idx} />
+          ))}
     </div>
   );
 }

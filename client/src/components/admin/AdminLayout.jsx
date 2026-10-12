@@ -31,9 +31,16 @@ const menuGroups = [
     ],
   },
   {
+    group: 'Export & Trade CRM',
+    items: [
+      { to: '/crm/dashboard', label: 'Export CRM & Documents', icon: '🚢', badge: 'Private', desc: 'Buyers, shipping bills, BLs & Google Drive' },
+    ],
+  },
+  {
     group: 'Design & Settings',
     items: [
       { to: '/admin/content', label: 'Site Content CMS', icon: '⚙️', badge: 'Editable', desc: 'Homepage, loader, footer & headers' },
+      { to: '/admin/content?tab=page_sections_cms', label: 'Universal Page Sections', icon: '🧩', badge: 'All Pages', desc: 'Add & design custom sections on any website page' },
       { to: '/admin/profile', label: 'Admin Profile', icon: '👤', desc: 'Email, phone & password credentials' },
     ],
   },

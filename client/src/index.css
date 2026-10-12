@@ -1210,11 +1210,15 @@ body {
     box-shadow: 0 0 24px rgba(198, 145, 46, 0.35), inset 0 0 12px rgba(198, 145, 46, 0.12);
   }
 
-  /* Admin and admin login deliberately use the normal browser cursor. */
+  /* Admin, admin login, and CRM portal deliberately use the normal browser cursor. */
   .admin-panel,
   .admin-panel *,
   .admin-panel *::before,
-  .admin-panel *::after {
+  .admin-panel *::after,
+  .crm-portal,
+  .crm-portal *,
+  .crm-portal *::before,
+  .crm-portal *::after {
     cursor: auto !important;
   }
 
@@ -1224,13 +1228,24 @@ body {
   .admin-panel select,
   .admin-panel input[type="checkbox"],
   .admin-panel input[type="radio"],
-  .admin-panel input[type="file"] {
+  .admin-panel input[type="file"],
+  .crm-portal a,
+  .crm-portal button,
+  .crm-portal [role="button"],
+  .crm-portal select,
+  .crm-portal input[type="checkbox"],
+  .crm-portal input[type="radio"],
+  .crm-portal input[type="file"],
+  .crm-portal .cursor-pointer {
     cursor: pointer !important;
   }
 
   .admin-panel input,
-  .admin-panel textarea {
+  .admin-panel textarea,
+  .crm-portal input,
+  .crm-portal textarea {
     cursor: text !important;
+    caret-color: #10b981 !important;
   }
 }
 

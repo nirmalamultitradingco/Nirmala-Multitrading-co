@@ -113,15 +113,30 @@ const productSchema = new mongoose.Schema(
   }
 );
 
-productSchema.pre('validate', function (next) {
+productSchema.pre('validate', async function () {
   if (this.isModified('name') || !this.slug) {
-    this.slug = slugify(this.name, {
+    let base = slugify(this.name || '', {
       lower: true,
       strict: true,
+      trim: true,
     });
-  }
 
-  next();
+    if (!base) {
+      base = `product-${Date.now().toString(36)}`;
+    }
+
+    let candidate = base;
+    let counter = 1;
+    const ProductModel = this.constructor;
+
+    // Ensure uniqueness across products so saving/cloning never throws E11000 duplicate key error
+    while (await ProductModel.exists({ slug: candidate, _id: { $ne: this._id } })) {
+      candidate = `${base}-${counter}`;
+      counter++;
+    }
+
+    this.slug = candidate;
+  }
 });
 
 productSchema.index({
