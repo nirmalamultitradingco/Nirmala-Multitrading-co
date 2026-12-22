@@ -3,6 +3,7 @@ import { useSearchParams, Link } from 'react-router-dom';
 import api, { asset } from '../../api/axios.js';
 import Modal from '../../components/admin/Modal.jsx';
 import ImageUpload from '../../components/admin/ImageUpload.jsx';
+import { broadcastSync } from '../../utils/liveSync.js';
 
 const blank = {
   name: '',
@@ -273,6 +274,7 @@ export default function ManageProducts() {
       }
 
       setOpen(false);
+      broadcastSync('products');
       setTimeout(() => setBannerSuccess(''), 5000);
       load();
     } catch (err) {
@@ -293,6 +295,7 @@ export default function ManageProducts() {
         prev.map((item) => (item._id === p._id ? { ...item, [field]: updatedVal } : item))
       );
       setBannerSuccess(`✓ Product "${p.name}" updated!`);
+      broadcastSync('products');
       setTimeout(() => setBannerSuccess(''), 3000);
     } catch {
       setBannerError('✗ Failed to update product status');
@@ -307,6 +310,7 @@ export default function ManageProducts() {
       await api.delete(`/products/${deleteTarget._id}`);
       setItems((prev) => prev.filter((item) => item._id !== deleteTarget._id));
       setBannerSuccess(`✓ Product "${deleteTarget.name}" deleted successfully!`);
+      broadcastSync('products');
       setTimeout(() => setBannerSuccess(''), 5000);
       setDeleteTarget(null);
       load();
@@ -388,7 +392,7 @@ export default function ManageProducts() {
 
         <button
           type="button"
-          className="btn-primary h-9.5 px-4 text-xs font-bold inline-flex items-center gap-2 shadow-sm shrink-0 self-start sm:self-auto cursor-pointer"
+          className="btn-primary h-10 px-4 text-xs font-bold inline-flex items-center gap-2 shadow-sm shrink-0 self-start sm:self-auto cursor-pointer"
           onClick={openNew}
         >
           <span className="text-base leading-none">+</span>
@@ -433,7 +437,7 @@ export default function ManageProducts() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by product name, HS code, origin, packaging, MOQ…"
-              className="w-full h-9.5 rounded-xl border border-line bg-[#fbf9f4] px-3.5 pl-9 text-xs text-ink placeholder-ink/40 focus:border-gold focus:bg-white focus:outline-hidden transition"
+              className="w-full h-10 rounded-xl border border-line bg-[#fbf9f4] px-3.5 pl-9 text-xs text-ink placeholder-ink/40 focus:border-gold focus:bg-white focus:outline-none transition"
             />
             <span className="absolute left-3 top-2.5 text-xs text-ink/40 pointer-events-none">🔍</span>
             {search && (
@@ -456,7 +460,7 @@ export default function ManageProducts() {
                 setFilterSegment(e.target.value);
                 setFilterSubSegment(''); // Reset subsegment filter on category change
               }}
-              className="h-9.5 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs font-semibold text-ink focus:border-gold focus:bg-white focus:outline-hidden cursor-pointer"
+              className="h-10 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs font-semibold text-ink focus:border-gold focus:bg-white focus:outline-none cursor-pointer"
               title="Filter by Category"
             >
               <option value="">All Categories ({segments.length})</option>
@@ -472,7 +476,7 @@ export default function ManageProducts() {
               value={filterSubSegment}
               onChange={(e) => setFilterSubSegment(e.target.value)}
               disabled={toolbarSubsegments.length === 0}
-              className="h-9.5 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs font-semibold text-ink focus:border-gold focus:bg-white focus:outline-hidden disabled:opacity-50 cursor-pointer"
+              className="h-10 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs font-semibold text-ink focus:border-gold focus:bg-white focus:outline-none disabled:opacity-50 cursor-pointer"
               title="Filter by Sub-Category"
             >
               <option value="">All Sub-Categories ({toolbarSubsegments.length})</option>
@@ -487,7 +491,7 @@ export default function ManageProducts() {
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="h-9.5 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs font-semibold text-ink focus:border-gold focus:bg-white focus:outline-hidden cursor-pointer"
+              className="h-10 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs font-semibold text-ink focus:border-gold focus:bg-white focus:outline-none cursor-pointer"
             >
               <option value="all">All Status</option>
               <option value="active">Active Only</option>
@@ -499,7 +503,7 @@ export default function ManageProducts() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="h-9.5 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs font-semibold text-ink focus:border-gold focus:bg-white focus:outline-hidden cursor-pointer"
+              className="h-10 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs font-semibold text-ink focus:border-gold focus:bg-white focus:outline-none cursor-pointer"
             >
               <option value="default">Sort: Default</option>
               <option value="name">Sort: Name (A-Z)</option>
@@ -508,7 +512,7 @@ export default function ManageProducts() {
             </select>
 
             {/* View Mode Toggle: Table vs Grid */}
-            <div className="h-9.5 inline-flex items-center rounded-xl border border-line bg-paper p-0.5">
+            <div className="h-10 inline-flex items-center rounded-xl border border-line bg-paper p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}

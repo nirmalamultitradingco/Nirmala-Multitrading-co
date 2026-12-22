@@ -8,6 +8,7 @@ import Loader from '../components/Loader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useSiteContent } from '../context/SiteContentContext.jsx';
+import { onLiveSync } from '../utils/liveSync.js';
 
 export default function Segments() {
   const { t } = useLanguage();
@@ -28,32 +29,53 @@ export default function Segments() {
     if (contextSiteContent) setSiteContent(contextSiteContent);
   }, [contextSiteContent]);
 
-  // Load segments and site content on mount
+  // Load segments and featured products on mount + live sync
   useEffect(() => {
-    api.get('/segments').then((r) => setSegments(r.data || [])).catch(() => {});
-    api.get('/products', { params: { limit: 10, featured: true } })
-      .then((r) => setFeaturedProducts(r.data.products || []))
-      .catch(() => {});
-    if (!contextSiteContent) {
-      api.get('/site-content')
-        .then((r) => setSiteContent(r.data))
+    const loadMeta = () => {
+      api.get('/segments', { params: { _t: Date.now() } }).then((r) => setSegments(r.data || [])).catch(() => {});
+      api.get('/products', { params: { limit: 10, featured: true, _t: Date.now() } })
+        .then((r) => setFeaturedProducts(r.data.products || []))
         .catch(() => {});
-    }
-  }, [contextSiteContent]);
+    };
+    loadMeta();
+    return onLiveSync(['segments', 'products'], loadMeta);
+  }, []);
 
-  // Fetch products whenever segment or search query changes
+  // Fetch products whenever segment or search query changes (guarded against race conditions)
   useEffect(() => {
-    setLoading(true);
-    api.get('/products', {
-      params: {
-        segment: explicitSegmentSlug || undefined,
-        search: searchQuery || undefined,
-        limit: 36,
-      },
-    })
-      .then((r) => setProductsData(r.data))
-      .catch(() => setProductsData({ products: [], total: 0 }))
-      .finally(() => setLoading(false));
+    let active = true;
+    const loadList = () => {
+      setLoading(true);
+      api
+        .get('/products', {
+          params: {
+            segment: explicitSegmentSlug || undefined,
+            search: searchQuery || undefined,
+            limit: 36,
+            _t: Date.now(),
+          },
+        })
+        .then((r) => {
+          if (!active) return;
+          const payload = r.data || {};
+          setProductsData({
+            products: Array.isArray(payload.products) ? payload.products : [],
+            total: Number(payload.total) || 0,
+          });
+        })
+        .catch(() => {
+          if (active) setProductsData({ products: [], total: 0 });
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    };
+    loadList();
+    const unsub = onLiveSync(['products', 'segments'], loadList);
+    return () => {
+      active = false;
+      unsub();
+    };
   }, [explicitSegmentSlug, searchQuery]);
 
   // Resolve effective segment: auto-detect segment when a product is searched

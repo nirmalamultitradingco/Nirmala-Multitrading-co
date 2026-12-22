@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios.js';
 import SectionHeading from '../components/SectionHeading.jsx';
@@ -8,55 +8,62 @@ import EmptyState from '../components/EmptyState.jsx';
 import DynamicPageSection from '../components/DynamicPageSection.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useSiteContent } from '../context/SiteContentContext.jsx';
-import { BRAND } from '../config.js';
+import { onLiveSync } from '../utils/liveSync.js';
 
 export default function Partners() {
   const [partners, setPartners] = useState([]);
   const [loading, setLoading] = useState(true);
   const { t } = useLanguage();
-  const { header, siteContent } = useSiteContent();
+  const { siteContent } = useSiteContent();
   const pageConfig = siteContent?.partnersPage || {};
 
-  const brandName = header?.brandName || BRAND.name;
-  const brandFullName = header?.brandFullName || BRAND.fullName;
-
-  useEffect(() => {
-    api
-      .get('/partners')
-      .then((r) => setPartners(r.data))
+  const loadPartners = useCallback(() => {
+    return api
+      .get('/partners', { params: { _t: Date.now() } })
+      .then((r) => setPartners(Array.isArray(r.data) ? r.data : []))
+      .catch(() => setPartners([]))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    loadPartners();
+    return onLiveSync(['partners', 'site-content'], (topic) => {
+      if (topic === 'partners') loadPartners();
+    });
+  }, [loadPartners]);
 
   return (
     <div className="container-x py-14 md:py-20 space-y-16">
       {/* 1. SECTION HEADER WITH BECOME A PARTNER ACTION BUTTON */}
       <section>
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-          <SectionHeading
-            eyebrow={pageConfig.eyebrow}
-            title={pageConfig.title}
-          >
-            {pageConfig.description}
-          </SectionHeading>
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 border-b border-line/60 pb-6">
+          <div className="max-w-2xl">
+            <SectionHeading
+              eyebrow={pageConfig.eyebrow || 'Collaborations'}
+              title={pageConfig.title || 'Our Partners'}
+            >
+              {pageConfig.description || 'Trusted Indian growers, processors, and certified manufacturers supplying global export consignments.'}
+            </SectionHeading>
+          </div>
 
           <Link
             to="/become-a-partner"
-            className="btn-primary shrink-0 text-sm font-bold shadow-md hover:shadow-lg flex items-center gap-2 self-start sm:self-end"
+            className="btn-primary shrink-0 text-sm font-bold shadow-md hover:shadow-lg inline-flex items-center gap-2 self-start sm:self-end"
           >
             <span>🤝</span>
             <span>Become a Partner →</span>
           </Link>
         </div>
 
-        {/* Partners Grid */}
+        {/* Partners Grid — Equal Height & Properly Aligned */}
         {loading ? (
-          <Loader />
+          <div className="py-16"><Loader /></div>
         ) : partners.length === 0 ? (
           <div className="mt-10">
             <EmptyState title={t('noPartners')} hint={t('addPartners')} />
           </div>
         ) : (
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
             {partners.map((p) => (
               <PartnerCard key={p._id} partner={p} />
             ))}
@@ -82,7 +89,7 @@ export default function Partners() {
           <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-2xl">
               {pageConfig.bannerEyebrow && (
-                <span className="rounded-full bg-gold/20 px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-widest text-gold border border-gold/30">
+                <span className="inline-block rounded-full bg-gold/20 px-3.5 py-1 font-mono text-xs font-bold uppercase tracking-widest text-gold border border-gold/30">
                   {pageConfig.bannerEyebrow}
                 </span>
               )}
@@ -97,21 +104,21 @@ export default function Partners() {
                 </p>
               )}
 
-              <div className="mt-6 flex flex-wrap gap-4 text-xs font-medium text-paper/90">
+              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2.5 text-xs font-medium text-paper/90">
                 <span className="flex items-center gap-1.5">
                   <span className="text-gold">✓</span> Direct Overseas Supermarket Placement
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="text-gold">✓</span> Transparent Export Pricing & Assured Payments
+                  <span className="text-gold">✓</span> Transparent Export Pricing &amp; Assured Payments
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="text-gold">✓</span> Export Compliance & Lab Assay Support
+                  <span className="text-gold">✓</span> Export Compliance &amp; Lab Assay Support
                 </span>
               </div>
             </div>
 
             {(pageConfig.bannerButtonText || pageConfig.bannerSecondaryText) && (
-              <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-3">
+              <div className="shrink-0 flex flex-col sm:flex-row lg:flex-col gap-3 min-w-[220px]">
                 {pageConfig.bannerButtonText && (
                   <Link
                     to={pageConfig.bannerButtonLink || '/become-a-partner'}

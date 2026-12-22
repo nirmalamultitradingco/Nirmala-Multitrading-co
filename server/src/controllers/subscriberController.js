@@ -1,6 +1,35 @@
 import Subscriber from '../models/Subscriber.js';
 import BroadcastLog from '../models/BroadcastLog.js';
-import { sendEmail, getSmtpConfigInfo } from '../utils/sendEmail.js';
+import { sendEmail, sendBulkEmails, getSmtpConfigInfo } from '../utils/sendEmail.js';
+
+const getMailBaseUrl = (clientUrl) =>
+  (process.env.PUBLIC_URL || clientUrl || process.env.CLIENT_URL || 'http://localhost:5173')
+    .trim()
+    .replace(/\/+$/, '');
+
+const getUnsubscribePageUrl = (email, clientUrl) => {
+  const base = getMailBaseUrl(clientUrl);
+  return email
+    ? `${base}/unsubscribe?email=${encodeURIComponent(email)}`
+    : `${base}/unsubscribe`;
+};
+
+const getOneClickUnsubscribeUrl = (email, clientUrl) => {
+  const apiBase = (process.env.PUBLIC_API_URL || process.env.PUBLIC_URL || clientUrl || process.env.CLIENT_URL || 'http://localhost:5173')
+    .trim()
+    .replace(/\/+$/, '');
+  const prefix = apiBase.endsWith('/api') ? apiBase : `${apiBase}/api`;
+  return email
+    ? `${prefix}/subscribers/unsubscribe?email=${encodeURIComponent(email)}`
+    : `${prefix}/subscribers/unsubscribe`;
+};
+
+const stripSpammySubject = (subject = '') =>
+  String(subject)
+    .replace(/[🌟📰🔔🎉🔥💰🚀]/gu, '')
+    .replace(/!{2,}/g, '!')
+    .replace(/\s+/g, ' ')
+    .trim();
 
 // Resolve asset URL to a complete, absolute URL for email clients
 export function resolveEmailAssetUrl(src, clientUrl = process.env.CLIENT_URL || 'http://localhost:5173') {
@@ -83,7 +112,7 @@ export function buildBlogEmailTemplate({
     <body>
       <div class="wrapper">
         <div class="header">
-          <span class="badge">📰 EXPORT INTELLIGENCE & MARKET NEWS</span>
+          <span class="badge">Export Intelligence &amp; Market News</span>
           <h1 class="title">${blogTitle}</h1>
           <div class="meta">Published ${formattedDate} • Nirmala Multi Trading Co.</div>
         </div>
@@ -137,7 +166,7 @@ export function buildBlogEmailTemplate({
 
         <div class="footer">
           <div style="margin-bottom: 12px; font-size: 11px; color: #c89b3c; font-family: monospace; letter-spacing: 1.5px;">APEDA REG. • SPICE BOARD INDIA • FSSAI CERTIFIED</div>
-          <p style="margin: 4px 0;">© ${new Date().getFullYear()} Nirmala Multi Trading Co. All rights reserved.</p>
+          <p style="margin: 4px 0;">© ${new Date().getFullYear()} Nirmala Multi Trading Co., Surat, Gujarat, India. All rights reserved.</p>
           <p style="margin: 4px 0;">Direct Mundra Port (INMUN1) Shipments & Global Ocean Freight Logistics.</p>
           <p style="margin: 14px 0 0; font-size: 11px; color: #69786f;">
             You received this newsletter because you subscribed at <a href="${clientUrl}">nirmalamultitrading.com</a>.
@@ -266,7 +295,7 @@ export function buildProductArrivalEmailTemplate({
     <body>
       <div class="wrapper">
         <div class="header">
-          <span class="badge">🌟 FRESH ARRIVAL • IMMEDIATE CONTAINER BOOKING</span>
+          <span class="badge">Fresh Arrival • Export Catalogue</span>
           <h1 class="title">${emailTitle}</h1>
           <div class="meta">Direct Farm Mandi Sourcing • Sortex Laser Graded</div>
         </div>
@@ -279,7 +308,7 @@ export function buildProductArrivalEmailTemplate({
 
         <div class="footer">
           <div style="margin-bottom: 12px; font-size: 11px; color: #c89b3c; font-family: monospace; letter-spacing: 1.5px;">APEDA REG. • SPICE BOARD INDIA • FSSAI CERTIFIED</div>
-          <p style="margin: 4px 0;">© ${new Date().getFullYear()} Nirmala Multi Trading Co. All rights reserved.</p>
+          <p style="margin: 4px 0;">© ${new Date().getFullYear()} Nirmala Multi Trading Co., Surat, Gujarat, India. All rights reserved.</p>
           <p style="margin: 4px 0;">Port-Direct Container Stuffing: Mundra Port (INMUN1) & JNPT Nhava Sheva.</p>
           <p style="margin: 14px 0 0; font-size: 11px; color: #69786f;">
             You received this notification because you are registered for harvest alerts at <a href="${clientUrl}">nirmalamultitrading.com</a>.
@@ -348,7 +377,7 @@ export function buildEmailTemplate({
           </div>
           <div class="footer">
             <div class="badges-row">APEDA REG. • SPICE BOARD INDIA • FSSAI CERTIFIED</div>
-            <p>© ${new Date().getFullYear()} Nirmala Multi Trading Co. All rights reserved.</p>
+            <p>© ${new Date().getFullYear()} Nirmala Multi Trading Co., Surat, Gujarat, India. All rights reserved.</p>
             <p>Mundra Port Ocean Freight & Global Containerized Logistics.</p>
             <p>Official Contact: <a href="mailto:nirmalamultitradingco@gmail.com">nirmalamultitradingco@gmail.com</a> | +91 7069826082</p>
             <p style="margin-top: 14px; font-size: 11px; color: #69786f;">
@@ -439,7 +468,7 @@ export function buildEmailTemplate({
         </div>
         <div class="footer">
           <div class="badges-row">APEDA REG. • SPICE BOARD INDIA • FSSAI CERTIFIED</div>
-          <p>© ${new Date().getFullYear()} Nirmala Multi Trading Co. All rights reserved.</p>
+          <p>© ${new Date().getFullYear()} Nirmala Multi Trading Co., Surat, Gujarat, India. All rights reserved.</p>
           <p>Mundra Port Ocean Freight & Global Containerized Logistics.</p>
           <p>Official Contact: <a href="mailto:nirmalamultitradingco@gmail.com">nirmalamultitradingco@gmail.com</a> | +91 7069826082</p>
           <p style="margin-top: 14px; font-size: 11px; color: #69786f;">
@@ -498,11 +527,13 @@ export async function subscribe(req, res) {
 
     const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
 
-    // 1. Send welcome confirmation email to subscriber
+    // 1. Send welcome confirmation email to subscriber (with proper anti-spam headers)
+    const cleanWelcomeSubject = isReactivation
+      ? 'Subscription Reactivated - Nirmala Multi Trading Co.'
+      : 'Welcome to Nirmala Multi Trading Co. Market Updates';
     const welcomeHtml = buildEmailTemplate({
-      subject: isReactivation
-        ? 'Subscription Reactivated: Nirmala Multi Trading Co. Market Updates'
-        : 'Welcome to Nirmala Multi Trading Co. Exporter Intelligence',
+      subject: cleanWelcomeSubject,
+      badge: 'Nirmala Multi Trading Co.',
       message: isReactivation
         ? `Welcome back!\n\nYour subscription to Nirmala Multi Trading Co. export updates has been successfully reactivated.\n\nYou will receive timely notifications on fresh crop arrivals, Sortex grading, and ocean freight vessel openings.`
         : `Thank you for subscribing to Nirmala Multi Trading Co. export market intelligence.\n\nYou will now receive direct notifications on fresh seasonal crop arrivals, Sortex laser grading reports, lab purity certifications, and container availability from Mundra & JNPT ports.`,
@@ -516,10 +547,10 @@ export async function subscribe(req, res) {
     try {
       emailResult = await sendEmail({
         to: cleanEmail,
-        subject: isReactivation
-          ? 'Subscription Reactivated — Nirmala Multi Trading Co.'
-          : 'Welcome to Nirmala Multi Trading Co. Export Market Updates',
+        subject: cleanWelcomeSubject,
         html: welcomeHtml,
+        unsubscribeUrl: getOneClickUnsubscribeUrl(cleanEmail, clientUrl),
+        isBulk: true,
       });
     } catch (mailErr) {
       console.error('[Welcome Email Error]:', mailErr.message);
@@ -530,7 +561,7 @@ export async function subscribe(req, res) {
     if (adminNotifyEmail) {
       sendEmail({
         to: adminNotifyEmail,
-        subject: `🔔 New Subscriber Joined: ${cleanEmail}`,
+        subject: `New Subscriber Joined: ${cleanEmail}`,
         html: `
           <div style="font-family: Arial, sans-serif; padding: 20px; color: #1a2e22;">
             <h2 style="color: #0f2b20;">New Newsletter / Market Subscriber</h2>
@@ -563,15 +594,19 @@ export async function subscribe(req, res) {
  */
 export async function unsubscribe(req, res) {
   try {
-    const rawEmail = req.body?.email || req.query?.email;
-    if (!rawEmail || !rawEmail.trim()) {
+    const rawEmail = req.query?.email || req.body?.email;
+    if (!rawEmail || !String(rawEmail).trim()) {
       return res.status(400).json({ message: 'Email address is required to unsubscribe.' });
     }
 
-    const cleanEmail = rawEmail.trim().toLowerCase();
+    const cleanEmail = String(rawEmail).trim().toLowerCase();
     const subscriber = await Subscriber.findOne({ email: cleanEmail });
 
+    // For RFC 8058 one-click unsubscribe POST requests, return 200 idempotently
     if (!subscriber) {
+      if (req.body?.['List-Unsubscribe'] === 'One-Click') {
+        return res.status(200).json({ message: 'Unsubscribed.' });
+      }
       return res.status(404).json({ message: 'Email address not found in our subscriber directory.' });
     }
 
@@ -579,7 +614,7 @@ export async function unsubscribe(req, res) {
     subscriber.unsubscribedAt = new Date();
     await subscriber.save();
 
-    res.json({
+    res.status(200).json({
       message: `The email address "${cleanEmail}" has been successfully unsubscribed from NMC export notifications.`,
       subscriber,
     });
@@ -677,19 +712,20 @@ export async function broadcastMessage(req, res) {
       });
     }
 
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const clientUrl = getMailBaseUrl(process.env.CLIENT_URL);
+    const cleanSubject = stripSpammySubject(subject);
     let successfulCount = 0;
     let failedCount = 0;
     const failedEmails = [];
     let samplePreviewUrl = '';
     let deliveryMode = 'live_smtp';
 
-    // Dispatch emails to each active subscriber with personal unsubscribe link
-    const dispatchPromises = recipientEmails.map(async (email) => {
+    // Build personalized, RFC-compliant email jobs and send with throttled pacing
+    const jobs = recipientEmails.map((email) => {
       const personalHtml = buildEmailTemplate({
-        subject: subject.trim(),
-        heading: heading ? heading.trim() : subject.trim(),
-        badge: badge ? badge.trim() : undefined,
+        subject: cleanSubject,
+        heading: heading ? heading.trim() : cleanSubject,
+        badge: badge ? badge.trim() : 'Nirmala Multi Trading Co.',
         message: message ? message.trim() : '',
         link: link ? link.trim() : '',
         buttonText: buttonText ? buttonText.trim() : 'View On Website →',
@@ -701,33 +737,31 @@ export async function broadcastMessage(req, res) {
         clientUrl,
       });
 
-      try {
-        const sendResult = await sendEmail({
-          to: email,
-          subject: subject.trim(),
-          html: personalHtml,
-        });
-
-        if (sendResult?.sent) {
-          successfulCount++;
-          if (sendResult.mode === 'test_preview') {
-            deliveryMode = 'test_preview';
-            if (!samplePreviewUrl && sendResult.previewUrl) {
-              samplePreviewUrl = sendResult.previewUrl;
-            }
-          }
-        } else {
-          failedCount++;
-          failedEmails.push(email);
-        }
-      } catch (err) {
-        failedCount++;
-        failedEmails.push(email);
-        console.error(`[Broadcast Error] Failed dispatch to ${email}:`, err.message);
-      }
+      return {
+        to: email,
+        subject: cleanSubject,
+        html: personalHtml,
+        unsubscribeUrl: getOneClickUnsubscribeUrl(email, clientUrl),
+        isBulk: true,
+      };
     });
 
-    await Promise.all(dispatchPromises);
+    const results = await sendBulkEmails(jobs, { delayMs: 180 });
+    results.forEach(({ email, ok, res: sendResult, error }) => {
+      if (ok) {
+        successfulCount++;
+        if (sendResult?.mode === 'test_preview') {
+          deliveryMode = 'test_preview';
+          if (!samplePreviewUrl && sendResult.previewUrl) {
+            samplePreviewUrl = sendResult.previewUrl;
+          }
+        }
+      } else {
+        failedCount++;
+        failedEmails.push(email);
+        if (error) console.error(`[Broadcast Error] Failed dispatch to ${email}:`, error);
+      }
+    });
 
     const overallStatus = failedCount === 0 ? 'sent' : successfulCount > 0 ? 'partial' : 'failed';
 
@@ -815,8 +849,10 @@ export async function testBroadcastEmail(req, res) {
 
     const result = await sendEmail({
       to: email,
-      subject: `[TEST] ${subject.trim()}`,
+      subject: `[TEST] ${stripSpammySubject(subject)}`,
       html,
+      unsubscribeUrl: getOneClickUnsubscribeUrl(email, clientUrl),
+      isBulk: true,
     });
 
     const messageText =
@@ -892,19 +928,20 @@ export async function notifySubscribers({
 
     let emailSubject = title;
     if (!emailSubject) {
-      if (type === 'blog') emailSubject = `📰 ${item?.title || 'New Export Intelligence Article'}`;
-      else if (type === 'product') emailSubject = `🌟 New Product Arrival: ${item?.name || 'Export Commodity'}`;
-      else if (type === 'arrivals_all') emailSubject = `🌟 New Seasonal Export Product Arrivals 2026`;
-      else emailSubject = 'NMC Exporter Intelligence Update';
+      if (type === 'blog') emailSubject = `${item?.title || 'New Export Intelligence Article'}`;
+      else if (type === 'product') emailSubject = `New Product Arrival: ${item?.name || 'Export Commodity'}`;
+      else if (type === 'arrivals_all') emailSubject = `New Seasonal Export Product Arrivals`;
+      else emailSubject = 'NMC Export Market Update';
     }
+    emailSubject = stripSpammySubject(emailSubject);
 
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const clientUrl = getMailBaseUrl(process.env.CLIENT_URL);
     let samplePreviewUrl = '';
     let deliveryMode = 'live_smtp';
     let successfulCount = 0;
     let failedCount = 0;
 
-    const promises = recipientEmails.map(async (email) => {
+    const jobs = recipientEmails.map((email) => {
       let html = '';
       if (type === 'blog') {
         html = buildBlogEmailTemplate({
@@ -940,30 +977,30 @@ export async function notifySubscribers({
         });
       }
 
-      try {
-        const sendResult = await sendEmail({
-          to: email,
-          subject: testEmail ? `[TEST] ${emailSubject}` : emailSubject,
-          html,
-        });
-        if (sendResult?.sent) {
-          successfulCount++;
-          if (sendResult.mode === 'test_preview') {
-            deliveryMode = 'test_preview';
-            if (!samplePreviewUrl && sendResult.previewUrl) {
-              samplePreviewUrl = sendResult.previewUrl;
-            }
-          }
-        } else {
-          failedCount++;
-        }
-      } catch (e) {
-        failedCount++;
-        console.log(`Notification email to ${email} error:`, e.message);
-      }
+      return {
+        to: email,
+        subject: testEmail ? `[TEST] ${emailSubject}` : emailSubject,
+        html,
+        unsubscribeUrl: getOneClickUnsubscribeUrl(email, clientUrl),
+        isBulk: !testEmail,
+      };
     });
 
-    await Promise.all(promises);
+    const results = await sendBulkEmails(jobs, { delayMs: 180 });
+    results.forEach(({ email, ok, res: sendResult, error }) => {
+      if (ok) {
+        successfulCount++;
+        if (sendResult?.mode === 'test_preview') {
+          deliveryMode = 'test_preview';
+          if (!samplePreviewUrl && sendResult.previewUrl) {
+            samplePreviewUrl = sendResult.previewUrl;
+          }
+        }
+      } else {
+        failedCount++;
+        if (error) console.log(`Notification email to ${email} error:`, error);
+      }
+    });
 
     const log = await BroadcastLog.create({
       type,
@@ -997,7 +1034,9 @@ export async function broadcastArrival(req, res) {
   try {
     const { product, products, subject, message, testEmail } = req.body;
     const isSingle = Boolean(product);
-    const title = subject || (isSingle ? `🌟 New Product Arrival: ${product.name}` : '🌟 New Seasonal Export Product Arrivals');
+    const title = stripSpammySubject(
+      subject || (isSingle ? `New Product Arrival: ${product.name}` : 'New Seasonal Export Product Arrivals')
+    );
 
     const log = await notifySubscribers({
       type: isSingle ? 'product' : 'arrivals_all',

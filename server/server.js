@@ -59,8 +59,8 @@ app.use(
 );
 
 /* Body parsers */
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '5mb' }));
+app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 
 /* Development logging */
 if (process.env.NODE_ENV !== 'production') {
@@ -69,28 +69,40 @@ if (process.env.NODE_ENV !== 'production') {
 
 /* Uploaded files - support local directory and MongoDB Atlas Media streaming on both /uploads and /api/uploads */
 const uploadsDir = path.join(__dirname, 'uploads');
-app.use('/uploads', express.static(uploadsDir));
-app.use('/api/uploads', express.static(uploadsDir));
+const staticMediaOpts = {
+  maxAge: '30d',
+  acceptRanges: true,
+  setHeaders: (res) => {
+    res.set('Access-Control-Allow-Origin', '*');
+    res.set('Cross-Origin-Resource-Policy', 'cross-origin');
+  },
+};
+app.use('/uploads', express.static(uploadsDir, staticMediaOpts));
+app.use('/api/uploads', express.static(uploadsDir, staticMediaOpts));
 
 const serveUploadedMedia = async (req, res, next) => {
   try {
-    const filename = req.params.filename;
+    const filename = path.basename(String(req.params.filename || ''));
+    if (!filename || filename === '.' || filename === '..') {
+      return res.status(400).json({ message: 'Invalid filename' });
+    }
 
     // Enable cross-origin resource sharing so browser canvas and admin previews can load media
     res.set('Access-Control-Allow-Origin', '*');
     res.set('Cross-Origin-Resource-Policy', 'cross-origin');
 
-    // 1. Check local disk first (if present)
+    // 1. Check local disk first (res.sendFile automatically handles HTTP Range / 206 video streaming)
     const localPath = path.join(uploadsDir, filename);
     if (fs.existsSync(localPath)) {
+      res.set('Cache-Control', 'public, max-age=2592000');
       return res.sendFile(localPath);
     }
 
-    // 2. Fetch directly from MongoDB Atlas Media collection
+    // 2. Fetch directly from MongoDB Atlas Media collection (with HTTP Range support for fast video playback)
     await connectDB();
     const media = await Media.findOne({ filename });
     if (media && media.data) {
-      // Cache to local disk folder for fast subsequent serving
+      // Cache to local disk folder for ultra-fast subsequent Range streaming
       try {
         if (!fs.existsSync(uploadsDir)) {
           fs.mkdirSync(uploadsDir, { recursive: true });
@@ -98,8 +110,28 @@ const serveUploadedMedia = async (req, res, next) => {
         fs.writeFileSync(localPath, media.data);
       } catch (_) {}
 
-      res.set('Content-Type', media.contentType || 'application/octet-stream');
+      const contentType = media.contentType || 'application/octet-stream';
+      const totalSize = media.data.length;
+      const range = req.headers.range;
+
+      res.set('Accept-Ranges', 'bytes');
+      res.set('Content-Type', contentType);
       res.set('Cache-Control', 'public, max-age=31536000, immutable');
+
+      if (range) {
+        const parts = range.replace(/bytes=/, '').split('-');
+        const start = parseInt(parts[0], 10);
+        const end = parts[1] ? parseInt(parts[1], 10) : totalSize - 1;
+        if (!isNaN(start) && !isNaN(end) && start <= end && end < totalSize) {
+          const chunk = media.data.subarray(start, end + 1);
+          res.status(206);
+          res.set('Content-Range', `bytes ${start}-${end}/${totalSize}`);
+          res.set('Content-Length', String(chunk.length));
+          return res.send(chunk);
+        }
+      }
+
+      res.set('Content-Length', String(totalSize));
       return res.send(media.data);
     }
 
@@ -184,9 +216,14 @@ app.get('/api/health/db', async (req, res) => {
 });
 
 /*
- * Connect MongoDB before API requests.
+ * Connect MongoDB before API requests & disable stale caching on dynamic JSON APIs.
  */
 app.use('/api', async (req, res, next) => {
+  if (!req.path.startsWith('/uploads')) {
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+  }
   try {
     await connectDB();
     next();
@@ -234,6 +271,15 @@ const PORT = process.env.PORT || 5000;
 const isDirectRun =
   process.argv[1] &&
   (process.argv[1].endsWith('server.js') || process.argv[1].endsWith('server'));
+
+/* Process-level safety logs so unexpected transient errors are visible */
+process.on('unhandledRejection', (reason) => {
+  console.error('[Unhandled Rejection]:', reason);
+});
+
+process.on('uncaughtException', (err) => {
+  console.error('[Uncaught Exception]:', err);
+});
 
 if (isDirectRun && !process.env.VERCEL) {
   app.listen(PORT, () => {

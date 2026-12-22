@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../api/axios.js';
+import { useSiteContent } from '../context/SiteContentContext.jsx';
 
 export const DEFAULT_REGIONS = [
   {
@@ -425,11 +425,12 @@ export default function GlobalServedMap() {
     pillars: DEFAULT_PILLARS,
   });
 
+  const { siteContent } = useSiteContent();
+
   useEffect(() => {
-    api.get('/site-content').then((res) => {
-      const incoming = res.data?.globalMap;
-      if (incoming) {
-        setMapConfig((prev) => ({
+    const incoming = siteContent?.globalMap;
+    if (incoming) {
+      setMapConfig((prev) => ({
           eyebrow: incoming.eyebrow || prev.eyebrow,
           title: incoming.title || prev.title,
           description: incoming.description || prev.description,
@@ -490,8 +491,7 @@ export default function GlobalServedMap() {
             : prev.regions,
         }));
       }
-    }).catch(() => {});
-  }, []);
+  }, [siteContent]);
 
   const regions = mapConfig.regions || DEFAULT_REGIONS;
 
@@ -576,7 +576,7 @@ export default function GlobalServedMap() {
                 <span className="text-sm">{region.flag}</span>
                 <span className="select-none">{region.name}</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] ${
+                  className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] ${
                     isSelected ? 'bg-ink/20 text-ink font-bold' : 'bg-white/10 text-gold'
                   }`}
                 >

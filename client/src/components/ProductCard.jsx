@@ -93,14 +93,27 @@ export default function ProductCard({ product, disableLink = false }) {
   );
 
   const cardClasses =
-    'group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-line/80 dark:border-line bg-white dark:bg-[#132019] shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-[0_16px_32px_rgba(22,56,43,0.12)]';
+    'group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-line/80 dark:border-line bg-white dark:bg-[#132019] shadow-card will-change-transform transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-gold/75 hover:shadow-[0_20px_40px_rgba(22,56,43,0.14),0_0_0_1px_rgba(198,145,46,0.32)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold';
+
+  const sheen = (
+    <span
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent skew-x-[-20deg] transition-transform duration-700 ease-out group-hover:translate-x-[180%] z-20"
+    />
+  );
 
   if (disableLink) {
-    return <article className={cardClasses}>{content}</article>;
+    return (
+      <article className={cardClasses}>
+        {sheen}
+        {content}
+      </article>
+    );
   }
 
   return (
     <Link to={`/product-details/${product.slug}`} className={cardClasses}>
+      {sheen}
       {content}
     </Link>
   );

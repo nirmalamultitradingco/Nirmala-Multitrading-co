@@ -127,7 +127,7 @@ export default function Dashboard() {
           <div className="flex items-center gap-2 flex-wrap">
             <Link
               to="/admin/products?action=new"
-              className="btn-primary h-10 px-4 text-xs shadow-md inline-flex items-center gap-2 font-bold cursor-pointer transition hover:scale-102"
+              className="btn-primary h-10 px-4 text-xs shadow-md inline-flex items-center gap-2 font-bold cursor-pointer transition hover:scale-[1.02]"
               title="Add a new product with images and specs"
             >
               <span className="text-gold font-bold text-base leading-none">+</span>
@@ -420,12 +420,12 @@ export default function Dashboard() {
                         </p>
                         <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                           {p.origin && (
-                            <span className="rounded bg-paper px-1.5 py-0.2 font-mono text-[9px] text-ink/70 border border-line">
+                            <span className="rounded bg-paper px-1.5 py-0.5 font-mono text-[9px] text-ink/70 border border-line">
                               {p.origin}
                             </span>
                           )}
                           {p.moq && (
-                            <span className="rounded bg-paper px-1.5 py-0.2 font-mono text-[9px] text-ink/70 border border-line">
+                            <span className="rounded bg-paper px-1.5 py-0.5 font-mono text-[9px] text-ink/70 border border-line">
                               MOQ: {p.moq}
                             </span>
                           )}

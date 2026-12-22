@@ -268,7 +268,7 @@ Website: https://nirmalamultitrading.com`;
                 id="segmentFilter"
                 value={segmentFilter}
                 onChange={(e) => setSegmentFilter(e.target.value)}
-                className="h-9 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs text-ink font-semibold focus:border-gold focus:outline-hidden cursor-pointer"
+                className="h-9 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs text-ink font-semibold focus:border-gold focus:outline-none cursor-pointer"
               >
                 <option value="">All Categories</option>
                 {segments.map((s) => (
@@ -286,7 +286,7 @@ Website: https://nirmalamultitrading.com`;
                 placeholder="Search inquiries…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="h-9 w-44 sm:w-56 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs text-ink placeholder:text-ink/40 focus:border-gold focus:outline-hidden"
+                className="h-9 w-44 sm:w-56 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs text-ink placeholder:text-ink/40 focus:border-gold focus:outline-none"
               />
               <button type="submit" className="btn-primary h-9 px-3.5 text-xs font-bold inline-flex items-center cursor-pointer">
                 Search

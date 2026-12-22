@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import api, { asset } from '../../api/axios.js';
 import Modal from '../../components/admin/Modal.jsx';
 import ImageUpload from '../../components/admin/ImageUpload.jsx';
+import { broadcastSync } from '../../utils/liveSync.js';
 
 const blank = { name: '', country: '', description: '', website: '', logo: '', isActive: true };
 
@@ -87,6 +88,7 @@ export default function ManagePartners() {
         setBannerSuccess('✓ Data is successfully added in MongoDB!');
       }
       setOpen(false);
+      broadcastSync('partners');
       setTimeout(() => setBannerSuccess(''), 6000);
       loadPartners();
     } catch (err) {
@@ -103,6 +105,7 @@ export default function ManagePartners() {
     if (!confirm(`Delete partner "${p.name}"? Products will be unlinked from it.`)) return;
     try {
       await api.delete(`/partners/${p._id}`);
+      broadcastSync('partners');
       setBannerSuccess('✓ Data is successfully deleted from MongoDB!');
       setTimeout(() => setBannerSuccess(''), 6000);
       loadPartners();
@@ -175,7 +178,7 @@ export default function ManagePartners() {
         {activeTab === 'partners' && (
           <button
             type="button"
-            className="btn-primary h-9.5 px-4 text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
+            className="btn-primary h-10 px-4 text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
             onClick={openNew}
           >
             <span className="text-base leading-none">+</span>
@@ -215,7 +218,7 @@ export default function ManagePartners() {
         <button
           type="button"
           onClick={() => setActiveTab('partners')}
-          className={`h-9.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition inline-flex items-center gap-2 cursor-pointer ${
+          className={`h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold transition inline-flex items-center gap-2 cursor-pointer ${
             activeTab === 'partners'
               ? 'bg-forest text-white shadow-sm font-bold'
               : 'bg-white border border-line text-ink/75 hover:bg-black/5'
@@ -227,7 +230,7 @@ export default function ManagePartners() {
         <button
           type="button"
           onClick={() => setActiveTab('applications')}
-          className={`relative h-9.5 px-4 rounded-xl text-xs sm:text-sm font-semibold transition inline-flex items-center gap-2 cursor-pointer ${
+          className={`relative h-10 px-4 rounded-xl text-xs sm:text-sm font-semibold transition inline-flex items-center gap-2 cursor-pointer ${
             activeTab === 'applications'
               ? 'bg-forest text-white shadow-sm font-bold'
               : 'bg-white border border-line text-ink/75 hover:bg-black/5'
@@ -314,7 +317,7 @@ export default function ManagePartners() {
               <input
                 type="text"
                 placeholder="Search by company, person, email, city..."
-                className="w-full h-9.5 rounded-xl border border-line bg-[#fbf9f4] px-3.5 pl-9 text-xs text-ink placeholder-ink/40 focus:border-gold focus:bg-white focus:outline-hidden"
+                className="w-full h-10 rounded-xl border border-line bg-[#fbf9f4] px-3.5 pl-9 text-xs text-ink placeholder-ink/40 focus:border-gold focus:bg-white focus:outline-none"
                 value={regSearch}
                 onChange={(e) => setRegSearch(e.target.value)}
               />
@@ -332,7 +335,7 @@ export default function ManagePartners() {
             <div className="flex items-center gap-2">
               <span className="text-xs text-ink/50 font-medium">Filter:</span>
               <select
-                className="h-9.5 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs font-semibold text-ink focus:border-gold focus:outline-hidden cursor-pointer"
+                className="h-10 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs font-semibold text-ink focus:border-gold focus:outline-none cursor-pointer"
                 value={regStatusFilter}
                 onChange={(e) => setRegStatusFilter(e.target.value)}
               >

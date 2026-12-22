@@ -126,9 +126,39 @@ const getOrCreate = async () => {
   return content;
 };
 
+const LEGACY_VIDEO_PATTERNS = [
+  'w3schools.com/html/mov_bbb',
+  'w3schools.com/tags/movie',
+  'interactive-examples.mdn.mozilla.net/media/cc0-videos',
+  'media.w3.org/2010/05/sintel',
+];
+
+const isLegacyVideoUrl = (url) => {
+  if (!url || typeof url !== 'string') return false;
+  const lower = url.toLowerCase();
+  return LEGACY_VIDEO_PATTERNS.some((p) => lower.includes(p));
+};
+
+const stripLegacyVideos = (doc) => {
+  const obj = doc && typeof doc.toObject === 'function' ? doc.toObject() : { ...(doc || {}) };
+  if (Array.isArray(obj?.homeHero?.items)) {
+    obj.homeHero.items = obj.homeHero.items.map((item) => ({
+      ...item,
+      video: isLegacyVideoUrl(item.video) ? '' : item.video,
+    }));
+  }
+  if (obj?.brochuresHero && isLegacyVideoUrl(obj.brochuresHero.video)) {
+    obj.brochuresHero.video = '';
+  }
+  if (obj?.blogHero && isLegacyVideoUrl(obj.blogHero.video)) {
+    obj.blogHero.video = '';
+  }
+  return obj;
+};
+
 export const getSiteContent = asyncHandler(async (req, res) => {
   const content = await getOrCreate();
-  res.json(content);
+  res.json(stripLegacyVideos(content));
 });
 
 export const updateSiteContent = asyncHandler(async (req, res) => {

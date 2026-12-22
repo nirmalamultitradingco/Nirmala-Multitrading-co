@@ -1,25 +1,26 @@
 import { Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
 import Layout from './components/Layout.jsx';
 import ProtectedRoute from './components/admin/ProtectedRoute.jsx';
 import AdminLayout from './components/admin/AdminLayout.jsx';
 
 import Home from './pages/Home.jsx';
-import Segments from './pages/Segments.jsx';
-import SegmentDetail from './pages/SegmentDetail.jsx';
-import Products from './pages/Products.jsx';
-import ProductDetail from './pages/ProductDetail.jsx';
-import Partners from './pages/Partners.jsx';
-import BecomePartner from './pages/BecomePartner.jsx';
-import Brochures from './pages/Brochures.jsx';
-import SegmentBrochures from './pages/SegmentBrochures.jsx';
-import About from './pages/About.jsx';
-import Inquiry from './pages/Inquiry.jsx';
-import News from './pages/News.jsx';
-import NewsDetail from './pages/NewsDetail.jsx';
-import Unsubscribe from './pages/Unsubscribe.jsx';
-import NotFound from './pages/NotFound.jsx';
 
-import { lazy, Suspense } from 'react';
+// Lazy-load secondary public pages so initial Home page opens fast
+const Segments = lazy(() => import('./pages/Segments.jsx'));
+const SegmentDetail = lazy(() => import('./pages/SegmentDetail.jsx'));
+const Products = lazy(() => import('./pages/Products.jsx'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail.jsx'));
+const Partners = lazy(() => import('./pages/Partners.jsx'));
+const BecomePartner = lazy(() => import('./pages/BecomePartner.jsx'));
+const Brochures = lazy(() => import('./pages/Brochures.jsx'));
+const SegmentBrochures = lazy(() => import('./pages/SegmentBrochures.jsx'));
+const About = lazy(() => import('./pages/About.jsx'));
+const Inquiry = lazy(() => import('./pages/Inquiry.jsx'));
+const News = lazy(() => import('./pages/News.jsx'));
+const NewsDetail = lazy(() => import('./pages/NewsDetail.jsx'));
+const Unsubscribe = lazy(() => import('./pages/Unsubscribe.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 const Login = lazy(() => import('./pages/admin/Login.jsx'));
 const Dashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));

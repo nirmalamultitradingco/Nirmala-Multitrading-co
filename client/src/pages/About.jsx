@@ -31,8 +31,7 @@ const defaultAboutApproach = {
       title: 'The beginning',
       description:
         'We started with a simple idea: make quality Indian food products easier for international buyers to source with confidence.',
-      image:
-        'https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=80',
+      image: '',
     },
     {
       side: 'right',
@@ -40,8 +39,7 @@ const defaultAboutApproach = {
       title: 'Built around quality',
       description:
         'Every product opportunity is supported with clear specifications, packaging details, certifications and practical export documentation.',
-      image:
-        'https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=900&q=80',
+      image: '',
     },
     {
       side: 'left',
@@ -49,8 +47,7 @@ const defaultAboutApproach = {
       title: 'Ready for global buyers',
       description:
         'From product selection and samples to pricing and shipment coordination, we keep the process organised around the buyer and destination market.',
-      image:
-        'https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=80',
+      image: '',
     },
   ],
 };
@@ -94,8 +91,7 @@ const defaultTestimonials = {
         'Clear communication, practical product information and a smooth process from inquiry to shipment.',
       name: 'Amanda Smith',
       role: 'Import Buyer',
-      avatar:
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=180&q=80',
+      avatar: '',
       order: 1,
     },
     {
@@ -104,8 +100,7 @@ const defaultTestimonials = {
         'The team understood our market requirements and helped us coordinate samples, specifications and pricing efficiently.',
       name: 'Mark Wilson',
       role: 'Procurement Manager',
-      avatar:
-        'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=180&q=80',
+      avatar: '',
       order: 2,
     },
     {
@@ -114,8 +109,7 @@ const defaultTestimonials = {
         'A dependable point of contact for Indian food products, export documentation and shipment coordination.',
       name: 'Jessica Smith',
       role: 'Category Manager',
-      avatar:
-        'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=180&q=80',
+      avatar: '',
       order: 3,
     },
   ],
@@ -274,11 +268,11 @@ export default function About() {
                     key={item._id || index}
                     className="group relative rounded-3xl border border-line/80 bg-white/95 dark:bg-white/[0.03] p-6 sm:p-8 lg:p-10 shadow-sm hover:shadow-xl hover:border-gold/50 transition-all duration-300 backdrop-blur-sm"
                   >
-                    <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 items-start">
-                      {/* Media Column (6 cols) - Exact 16:9 Aspect Ratio matching images with zero cropping */}
-                      <div className="lg:col-span-6">
+                    <div className="grid gap-8 lg:gap-12 lg:grid-cols-12 items-center">
+                      {/* Media Column (6 cols) - Centered 16:9 Frame */}
+                      <div className="lg:col-span-6 flex items-center justify-center">
                         <div
-                          className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#08150f] border border-line/80 dark:border-white/10 shadow-md group-hover:shadow-2xl group-hover:border-gold/50 transition-all duration-300 cursor-pointer"
+                          className="relative aspect-[16/9] w-full overflow-hidden rounded-2xl bg-[#08150f] border border-line/80 dark:border-white/10 shadow-md group-hover:shadow-2xl group-hover:border-gold/50 transition-all duration-300 cursor-pointer flex items-center justify-center"
                           onClick={() => {
                             if (item.image) {
                               setLightboxImage({
@@ -296,11 +290,11 @@ export default function About() {
                               src={asset(item.image)}
                               alt={item.title || 'Our approach'}
                               loading="lazy"
-                              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                              className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                               onError={(e) => {
                                 e.currentTarget.onerror = null;
                                 e.currentTarget.src = '/NMC logo.png';
-                                e.currentTarget.className = 'h-full w-full object-contain p-8 bg-[#08150f]';
+                                e.currentTarget.className = 'h-full w-full object-contain object-center p-8 bg-[#08150f]';
                               }}
                             />
                           ) : (

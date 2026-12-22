@@ -197,21 +197,25 @@ export default function CertificateSlider() {
                 key={cert._id || cert.id || index}
                 className="w-full flex-shrink-0 px-2.5 sm:w-1/2 lg:w-1/3"
               >
-                <div className="group relative flex h-full flex-col justify-between rounded-xl border border-line bg-white p-5 sm:p-5.5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-forest/30 hover:shadow-lg">
+                <div className="group relative flex h-full flex-col justify-between rounded-xl border border-line bg-white p-5 sm:p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-forest/30 hover:shadow-lg">
                   {/* Top Bar: Authentic Original Logo Image & Tag */}
                   <div>
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex h-12 w-20 items-center justify-center rounded-lg border border-line/60 bg-paper/60 p-1.5 shadow-sm transition group-hover:scale-105 group-hover:shadow-md">
+                      <div className="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg border border-line/60 bg-paper/60 p-1.5 shadow-sm transition group-hover:scale-105 group-hover:shadow-md">
                         {cert.image ? (
                           <img
                             src={asset(cert.image)}
                             alt={cert.name}
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-contain"
                           />
                         ) : (
                           <img
                             src={`/certificates/${cert.code || 'fssai'}.png`}
                             alt={cert.name}
+                            loading="lazy"
+                            decoding="async"
                             className="h-full w-full object-contain"
                             onError={(e) => {
                               e.currentTarget.onerror = null;

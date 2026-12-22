@@ -6,6 +6,8 @@ import EmptyState from '../components/EmptyState.jsx';
 import DynamicPageSection from '../components/DynamicPageSection.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useSiteContent } from '../context/SiteContentContext.jsx';
+import { cleanVideoUrl, cleanImageUrl } from '../utils/mediaFilter.js';
+import { onLiveSync } from '../utils/liveSync.js';
 
 const DEFAULT_BLOG_BADGES = [
   { text: 'Market Trade Intelligence', color: 'gold', link: '' },
@@ -80,6 +82,7 @@ export default function News() {
   useEffect(() => {
     loadPosts();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    return onLiveSync('news', loadPosts);
   }, []);
 
   const filteredItems = useMemo(() => {
@@ -94,7 +97,8 @@ export default function News() {
     );
   }, [items, search]);
 
-  const videoSrc = hero.video || '/uploads/gemini-generated-video-dcb8c772-1791359223962.mp4';
+  const videoSrc = cleanVideoUrl(hero.video);
+  const heroImageSrc = cleanImageUrl(hero.image);
 
   return (
     <div className="overflow-x-hidden min-h-screen bg-paper text-ink transition-colors">
@@ -106,7 +110,7 @@ export default function News() {
             <video
               key={videoSrc}
               src={asset(videoSrc)}
-              poster={hero.image ? asset(hero.image) : undefined}
+              poster={heroImageSrc ? asset(heroImageSrc) : undefined}
               autoPlay
               loop
               muted={isMuted}
@@ -114,13 +118,21 @@ export default function News() {
               preload="metadata"
               className="w-full h-full object-cover scale-105"
             />
-          ) : hero.image ? (
+          ) : heroImageSrc ? (
             <img
-              src={asset(hero.image)}
+              src={asset(heroImageSrc)}
               alt={hero.title || 'Global Agro Export Blog & Market Insights'}
               className="w-full h-full object-cover"
             />
-          ) : null}
+          ) : (
+            <div
+              className="w-full h-full"
+              style={{
+                background:
+                  'radial-gradient(circle at 20% 30%, rgba(35, 92, 62, 0.65) 0%, transparent 55%), radial-gradient(circle at 80% 70%, rgba(198, 145, 46, 0.25) 0%, transparent 45%), linear-gradient(135deg, #07130e 0%, #102a1f 55%, #07130e 100%)',
+              }}
+            />
+          )}
         </div>
 
         {/* Multi-layer Luxury Exporter Gradients (optimized so video covers 100% of small screen vibrantly) */}

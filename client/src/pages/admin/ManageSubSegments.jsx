@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
+import { broadcastSync } from '../../utils/liveSync.js';
 import { useSearchParams } from 'react-router-dom';
 import api, { asset } from '../../api/axios.js';
 import Modal from '../../components/admin/Modal.jsx';
@@ -105,6 +106,7 @@ export default function ManageSubSegments() {
         setBannerSuccess(`✓ Sub-category "${form.name}" created successfully!`);
       }
       setOpen(false);
+      broadcastSync('subsegments');
       setTimeout(() => setBannerSuccess(''), 5000);
       load();
     } catch (err) {
@@ -123,6 +125,7 @@ export default function ManageSubSegments() {
       await api.put(`/subsegments/${item._id}`, updated);
       setItems((prev) => prev.map((s) => (s._id === item._id ? updated : s)));
       setBannerSuccess(`✓ Visibility updated!`);
+      broadcastSync('subsegments');
       setTimeout(() => setBannerSuccess(''), 3000);
     } catch {
       setBannerError('Failed to update status.');
@@ -134,6 +137,7 @@ export default function ManageSubSegments() {
     try {
       await api.delete(`/subsegments/${deleteTarget._id}`);
       setBannerSuccess(`✓ Sub-category "${deleteTarget.name}" deleted successfully!`);
+      broadcastSync('subsegments');
       setTimeout(() => setBannerSuccess(''), 5000);
       setDeleteTarget(null);
       load();
@@ -191,7 +195,7 @@ export default function ManageSubSegments() {
 
         <button
           type="button"
-          className="btn-primary h-9.5 px-4 text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
+          className="btn-primary h-10 px-4 text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
           onClick={openNew}
         >
           <span className="text-base leading-none">+</span>
@@ -233,7 +237,7 @@ export default function ManageSubSegments() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search sub-categories by name…"
-            className="w-full h-9.5 rounded-xl border border-line bg-[#fbf9f4] px-3.5 pl-9 text-xs text-ink placeholder-ink/40 focus:border-gold focus:bg-white focus:outline-hidden"
+            className="w-full h-10 rounded-xl border border-line bg-[#fbf9f4] px-3.5 pl-9 text-xs text-ink placeholder-ink/40 focus:border-gold focus:bg-white focus:outline-none"
           />
           <span className="absolute left-3 top-2.5 text-xs text-ink/40 pointer-events-none">🔍</span>
           {search && (
@@ -251,7 +255,7 @@ export default function ManageSubSegments() {
           <select
             value={filterSegment}
             onChange={(e) => setFilterSegment(e.target.value)}
-            className="h-9.5 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs font-semibold text-ink focus:border-gold focus:bg-white focus:outline-hidden cursor-pointer"
+            className="h-10 rounded-xl border border-line bg-[#fbf9f4] px-3 text-xs font-semibold text-ink focus:border-gold focus:bg-white focus:outline-none cursor-pointer"
           >
             <option value="">All Parent Categories ({segments.length})</option>
             {segments.map((s) => (

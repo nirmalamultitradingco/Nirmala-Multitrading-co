@@ -1,62 +1,67 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import api, { asset } from '../api/axios.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { cleanVideoUrl, cleanImageUrl } from '../utils/mediaFilter.js';
 
-const defaultVideoSlides = [
+const defaultHeroSlides = [
   {
     eyebrow: '⚓ MUNDRA & JNPT PORTS • 40+ COUNTRIES',
     title: 'India’s Finest Agro Harvests. Delivered to the World.',
-    description: 'Premier Indian merchant food exporter delivering Sortex-cleaned spices, grains, oil seeds, and snacks directly from certified farm clusters to international shelves.',
+    description:
+      'Premier Indian merchant food exporter delivering Sortex-cleaned spices, grains, oil seeds, and snacks directly from certified farm clusters to international shelves.',
     chips: ['🚢 FCL & LCL Container Consolidation', '🔬 Lab MRL < 0.01 Tested', '🏷️ Custom Private Label (OEM)'],
-    video: 'https://www.w3schools.com/html/mov_bbb.mp4',
-    image: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1200&q=80',
-    badge: 'SPICES & AGRO COMMODITIES AD',
+    video: '',
+    image: '',
+    badge: 'SPICES & AGRO COMMODITIES',
     stat: '28+ MT',
     statLabel: 'Max 40ft HC Capacity',
-    adTag: 'Ad 01: Spices',
+    adTag: '01: Spices & Agro',
   },
   {
     eyebrow: '🏷️ PRIVATE LABELING & PACKAGING',
     title: 'Authentic Roasted Namkeen & Savory Snack Foods.',
-    description: 'Crispy Farali Chiwda, Roasted Makhana, Banana Wafers, and traditional Indian snacks packaged in multi-barrier nitrogen standup pouches.',
+    description:
+      'Crispy Farali Chiwda, Roasted Makhana, Banana Wafers, and traditional Indian snacks packaged in multi-barrier nitrogen standup pouches.',
     chips: ['✨ Nitrogen Flush Freshness', '📦 Standup Barrier Pouches', '🌱 100% Non-GMO Purity'],
-    video: 'https://www.w3schools.com/tags/movie.mp4',
-    image: 'https://images.unsplash.com/photo-1621996346565-e3d5d6281084?auto=format&fit=crop&w=1200&q=80',
-    badge: 'FARALI & SNACK FOODS AD',
+    video: '',
+    image: '',
+    badge: 'FARALI & SNACK FOODS',
     stat: '100%',
     statLabel: 'Retail Pouch Customization',
-    adTag: 'Ad 02: Savories',
+    adTag: '02: Savories',
   },
   {
     eyebrow: '🍃 ESTATE SOURCING & HARVESTS',
     title: 'Premium Estate Teas & Aromatic Coffee Beans.',
-    description: 'Direct sourcing of single-origin Assam & Darjeeling teas, Arabica & Robusta coffee beans, and natural botanical infusions for global distributors.',
+    description:
+      'Direct sourcing of single-origin Assam & Darjeeling teas, Arabica & Robusta coffee beans, and natural botanical infusions for global distributors.',
     chips: ['☕ Single-Origin Arabica', '🍃 Estate Grown CTC Tea', '📦 Vacuum Foil Barrier Packs'],
-    video: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
-    image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=80',
-    badge: 'TEA & BEVERAGES HARVEST AD',
+    video: '',
+    image: '',
+    badge: 'TEA & BEVERAGES',
     stat: '48h',
     statLabel: 'Direct Mill Packaging',
-    adTag: 'Ad 03: Beverages',
+    adTag: '03: Beverages',
   },
   {
     eyebrow: '🌐 GLOBAL CIF / FOB LOGISTICS',
     title: 'Precision Port Logistics with Zero Documentation Hassle.',
-    description: 'Direct ocean container bookings with complete customs phytosanitary clearance, fumigation certifications, and audit-ready Certificate of Origin.',
+    description:
+      'Direct ocean container bookings with complete customs phytosanitary clearance, fumigation certifications, and audit-ready Certificate of Origin.',
     chips: ['⚓ Mundra Port (INMUN1) Direct', '📜 APEDA & Spice Board Reg.', '⚖️ Flexible FOB / CIF / CFR Terms'],
-    video: 'https://media.w3.org/2010/05/sintel/trailer.mp4',
-    image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80',
-    badge: 'PORT LOGISTICS & SHIPPING AD',
-    stat: '48h',
-    statLabel: 'Port Turnaround Time',
-    adTag: 'Ad 04: Port Logistics',
+    video: '',
+    image: '',
+    badge: 'PORT LOGISTICS & SHIPPING',
+    stat: '40+',
+    statLabel: 'Global Destination Ports',
+    adTag: '04: Port Logistics',
   },
 ];
 
 export default function HeroSlider({ heroContent }) {
   const { t } = useLanguage();
-  const [slides, setSlides] = useState(defaultVideoSlides);
+  const [slides, setSlides] = useState(defaultHeroSlides);
   const [heroConfig, setHeroConfig] = useState({
     primaryButtonText: 'Browse products',
     primaryButtonLink: '/products',
@@ -70,49 +75,65 @@ export default function HeroSlider({ heroContent }) {
   const [isPaused, setIsPaused] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [progress, setProgress] = useState(0);
-  const videoRef = useRef(null);
+  const [mediaErrors, setMediaErrors] = useState({});
+  const videoRefs = useRef([]);
+  const bgVideoRefs = useRef([]);
   const heroRef = useRef(null);
 
-  // Sync video muted state directly to DOM element
+  // Sync muted state & play/pause active foreground + background videos cleanly without remounting
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.muted = isMuted;
-    }
-  }, [isMuted]);
+    videoRefs.current.forEach((vid, idx) => {
+      if (!vid) return;
+      if (idx === activeSlide) {
+        vid.muted = isMuted;
+        const p = vid.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } else {
+        vid.pause();
+        vid.muted = true;
+      }
+    });
+    bgVideoRefs.current.forEach((vid, idx) => {
+      if (!vid) return;
+      if (idx === activeSlide) {
+        vid.muted = true;
+        const p = vid.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      } else {
+        vid.pause();
+      }
+    });
+  }, [activeSlide, isMuted, slides.length]);
 
   // Turn off sound automatically when user scrolls away from the hero section
   useEffect(() => {
+    const muteVideo = () => {
+      setIsMuted(true);
+      videoRefs.current.forEach((vid) => {
+        if (vid) vid.muted = true;
+      });
+    };
+
     const handleScroll = () => {
       if (heroRef.current) {
         const rect = heroRef.current.getBoundingClientRect();
-        // If hero section is scrolled past (bottom leaves view or scrolled down)
         if (rect.bottom < 150 || rect.top < -rect.height * 0.6) {
-          setIsMuted(true);
-          if (videoRef.current) {
-            videoRef.current.muted = true;
-          }
+          muteVideo();
         }
       } else if (window.scrollY > 250) {
-        setIsMuted(true);
-        if (videoRef.current) {
-          videoRef.current.muted = true;
-        }
+        muteVideo();
       }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
 
-    // IntersectionObserver to auto-mute video when hero is scrolled out of viewport
     let observer;
     if (heroRef.current && window.IntersectionObserver) {
       observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             if (!entry.isIntersecting || entry.intersectionRatio < 0.25) {
-              setIsMuted(true);
-              if (videoRef.current) {
-                videoRef.current.muted = true;
-              }
+              muteVideo();
             }
           });
         },
@@ -140,40 +161,48 @@ export default function HeroSlider({ heroContent }) {
     }));
 
     const incoming = data.items;
-    if (incoming && incoming.length > 0) {
+    if (Array.isArray(incoming) && incoming.length > 0) {
       const activeIncoming = incoming
-        .filter((item) => item.isActive !== false)
+        .filter((item) => item && item.isActive !== false)
         .sort((a, b) => (a.order || 0) - (b.order || 0))
         .map((item, idx) => {
-          const def = defaultVideoSlides[idx % defaultVideoSlides.length] || defaultVideoSlides[0];
+          const def = defaultHeroSlides[idx % defaultHeroSlides.length] || defaultHeroSlides[0];
 
           let parsedChips = def.chips;
           if (Array.isArray(item.chips) && item.chips.length > 0) {
             parsedChips = item.chips.filter(Boolean);
           } else if (typeof item.chips === 'string' && item.chips.trim()) {
-            parsedChips = item.chips.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+            parsedChips = item.chips
+              .split(/[\n,]+/)
+              .map((s) => s.trim())
+              .filter(Boolean);
           }
+
+          // Strip out legacy/stock demo videos and placeholder images
+          const safeVideo = cleanVideoUrl(item.video);
+          const safeImage = cleanImageUrl(item.image);
 
           return {
             ...def,
             eyebrow: item.eyebrow || def.eyebrow,
             title: item.title || def.title,
             description: item.description || def.description,
-            badge: item.badge || def.badge,
+            badge: (item.badge || def.badge).replace(/\s+AD$/i, ''),
             chips: parsedChips,
-            adTag: item.adTag || def.adTag,
+            adTag: (item.adTag || def.adTag).replace(/^Ad\s+/i, ''),
             stat: item.stat || def.stat,
             statLabel: item.statLabel || def.statLabel,
             primaryButtonText: item.primaryButtonText || '',
             primaryButtonLink: item.primaryButtonLink || '',
             secondaryButtonText: item.secondaryButtonText || '',
             secondaryButtonLink: item.secondaryButtonLink || '',
-            image: item.image ? asset(item.image) : def.image,
-            video: item.video ? asset(item.video) : def.video,
+            image: safeImage ? asset(safeImage) : '',
+            video: safeVideo ? asset(safeVideo) : '',
           };
         });
       if (activeIncoming.length) {
         setSlides(activeIncoming);
+        setActiveSlide((prev) => (prev >= activeIncoming.length ? 0 : prev));
       }
     }
   };
@@ -184,33 +213,38 @@ export default function HeroSlider({ heroContent }) {
     }
   }, [heroContent]);
 
-  // Load custom homeHero items if defined in site content
   useEffect(() => {
+    let mounted = true;
     const fetchContent = () => {
       api
         .get('/site-content')
         .then((res) => {
-          if (res.data?.homeHero) {
+          if (mounted && res.data?.homeHero) {
             parseHeroData(res.data.homeHero);
           }
         })
         .catch(() => {});
     };
 
-    fetchContent();
+    if (!heroContent) {
+      fetchContent();
+    }
 
     const handleUpdate = () => fetchContent();
     window.addEventListener('site-content-updated', handleUpdate);
-    return () => window.removeEventListener('site-content-updated', handleUpdate);
-  }, []);
+    return () => {
+      mounted = false;
+      window.removeEventListener('site-content-updated', handleUpdate);
+    };
+  }, [heroContent]);
 
   const total = slides.length;
 
   // Auto slide rotation timer
   useEffect(() => {
-    if (isPaused || total <= 1) return;
-    const stepDuration = 50; // ms
-    const totalDuration = 7000; // 7s per video ad slide
+    if (isPaused || total <= 1) return undefined;
+    const stepDuration = 100; // ms (fewer state updates = much smoother & lighter!)
+    const totalDuration = 7000;
 
     const interval = setInterval(() => {
       setProgress((prev) => {
@@ -223,7 +257,7 @@ export default function HeroSlider({ heroContent }) {
     }, stepDuration);
 
     return () => clearInterval(interval);
-  }, [isPaused, total, activeSlide]);
+  }, [isPaused, total]);
 
   const changeSlide = (index) => {
     setActiveSlide(index);
@@ -234,75 +268,150 @@ export default function HeroSlider({ heroContent }) {
   const prevSlide = () => changeSlide((activeSlide - 1 + total) % total);
 
   const current = slides[activeSlide] || slides[0];
+  const activeHasVideo = Boolean(current.video) && !mediaErrors[`v-${activeSlide}`];
+  const activeHasImage = Boolean(current.image) && !mediaErrors[`i-${activeSlide}`];
 
-  // Sync video element playback when active slide changes
+  // Reset active foreground + background video to start when user switches slides
+  const prevSlideRef = useRef(activeSlide);
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.currentTime = 0;
-      videoRef.current.play().catch(() => {});
+    if (prevSlideRef.current !== activeSlide) {
+      prevSlideRef.current = activeSlide;
+      const vid = videoRefs.current[activeSlide];
+      if (vid) {
+        try {
+          vid.currentTime = 0;
+        } catch (_) {}
+        const p = vid.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
+      const bgVid = bgVideoRefs.current[activeSlide];
+      if (bgVid) {
+        try {
+          bgVid.currentTime = 0;
+        } catch (_) {}
+        const p = bgVid.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+      }
     }
   }, [activeSlide]);
+
+  // Preload helper: active & next/prev slides use preload="auto" for instant slide switching
+  const getPreloadMode = (idx) => {
+    if (total <= 1) return 'auto';
+    const nextIdx = (activeSlide + 1) % total;
+    const prevIdx = (activeSlide - 1 + total) % total;
+    if (idx === activeSlide || idx === nextIdx || idx === prevIdx) return 'auto';
+    return 'metadata';
+  };
+
+  const handleMediaError = (key) => {
+    setMediaErrors((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+  };
+
+  const highlightStats = useMemo(
+    () => [
+      { value: current.stat || '28+ MT', label: current.statLabel || 'Container Load' },
+      { value: '99.5%', label: 'Sortex Purity' },
+      { value: 'FOB / CIF', label: 'Flexible Incoterms' },
+    ],
+    [current.stat, current.statLabel]
+  );
 
   return (
     <section
       ref={heroRef}
-      className="relative overflow-hidden bg-[#0a1812] text-paper min-h-[600px] lg:min-h-[680px] flex flex-col justify-between select-none"
+      className="relative overflow-hidden bg-[#0a1812] text-paper min-h-[560px] lg:min-h-[640px] flex flex-col justify-between select-none"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      aria-label="Merchant Exporter Video Ad Hero"
+      aria-label="Nirmala Multi Trading Co. Hero Showcase"
     >
-      {/* BACKGROUND VIDEO & POSTER LAYER */}
+      {/* BACKGROUND AMBIENT LAYER (No stock/standard videos on load) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        {slides.map((s, idx) => (
-          <div
-            key={idx}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-              idx === activeSlide ? 'opacity-35 scale-105 transition-transform duration-[8000ms]' : 'opacity-0 scale-100'
-            }`}
-          >
-            {s.video ? (
-              <video
-                src={s.video}
-                poster={s.image}
-                autoPlay
-                muted
-                loop
-                playsInline
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div
-                className="h-full w-full bg-cover bg-center"
-                style={{ backgroundImage: `url("${s.image}")` }}
-              />
-            )}
-          </div>
-        ))}
-        {/* Luxury Exporter Gradients */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#07130e] via-[#07130e]/85 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#07130e] via-transparent to-black/50" />
+        {/* Clean Luxury Forest-Gold Mesh Gradient */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(circle at 18% 25%, rgba(35, 92, 62, 0.55) 0%, transparent 50%), radial-gradient(circle at 82% 70%, rgba(198, 145, 46, 0.22) 0%, transparent 45%), linear-gradient(135deg, #07130e 0%, #0d2118 55%, #07130e 100%)',
+          }}
+        />
+        {/* Subtle Precision Grid Texture */}
+        <div
+          className="absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(212,175,55,0.4) 1px, transparent 1px), linear-gradient(to bottom, rgba(212,175,55,0.4) 1px, transparent 1px)',
+            backgroundSize: '56px 56px',
+          }}
+        />
+
+        {/* Synced Background Video Layer (shows the same video as the small card when present) */}
+        {slides.map((s, idx) => {
+          const hasVid = Boolean(s.video) && !mediaErrors[`bg-v-${idx}`];
+          const hasImg = Boolean(s.image) && !mediaErrors[`bg-i-${idx}`];
+          if (!hasVid && !hasImg) return null;
+          const isActive = idx === activeSlide;
+          return (
+            <div
+              key={`bg-${idx}-${s.video || s.image}`}
+              className={`absolute inset-0 transition-opacity duration-500 ease-out ${
+                isActive ? (hasVid ? 'opacity-35' : 'opacity-25') : 'opacity-0'
+              }`}
+            >
+              {hasVid ? (
+                <video
+                  ref={(el) => {
+                    bgVideoRefs.current[idx] = el;
+                  }}
+                  src={s.video}
+                  poster={hasImg ? s.image : undefined}
+                  autoPlay={isActive}
+                  muted
+                  loop
+                  playsInline
+                  preload={getPreloadMode(idx)}
+                  aria-hidden="true"
+                  onError={() => handleMediaError(`bg-v-${idx}`)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <img
+                  src={s.image}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-full w-full object-cover"
+                  onError={() => handleMediaError(`bg-i-${idx}`)}
+                />
+              )}
+            </div>
+          );
+        })}
+
+        {/* Luxury Gradients for consistent legibility */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#07130e] via-[#07130e]/80 to-[#07130e]/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#07130e] via-transparent to-black/40" />
       </div>
 
       {/* TOP: Live Export Port Beacon Bar */}
       <div className="relative z-10 border-b border-white/10 bg-black/40 backdrop-blur-md">
         <div className="container-x flex items-center justify-between py-2 text-[11px] font-mono tracking-wider text-paper/70">
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="relative flex h-2 w-2 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
             </span>
             {heroConfig.livePortLabel ? (
-              <span className="text-emerald-400 font-bold uppercase">{heroConfig.livePortLabel}</span>
+              <span className="text-emerald-400 font-bold uppercase shrink-0">{heroConfig.livePortLabel}</span>
             ) : null}
             {heroConfig.livePortLabel && current.eyebrow ? (
               <span className="hidden sm:inline text-paper/40">|</span>
             ) : null}
             {current.eyebrow ? (
-              <span className="hidden sm:inline">{current.eyebrow}</span>
+              <span className="hidden sm:inline truncate">{current.eyebrow}</span>
             ) : null}
           </div>
 
-          <div className="flex items-center gap-4 text-xs font-mono">
+          <div className="flex items-center gap-4 text-xs font-mono shrink-0">
             {heroConfig.apedaRegText ? (
               <span className="text-gold font-semibold">{heroConfig.apedaRegText}</span>
             ) : null}
@@ -316,19 +425,19 @@ export default function HeroSlider({ heroContent }) {
         </div>
       </div>
 
-      {/* CENTER: Split 3D Stage (Text & Product Video Commercial Stage) */}
+      {/* CENTER: Split Showcase Stage */}
       <div className="container-x relative z-10 my-auto py-10 lg:py-16 grid gap-10 lg:grid-cols-12 items-center">
-        {/* Left Column: Bold Typography & Exporter Chips (7 Cols) */}
+        {/* Left Column: Bold Typography & Exporter Chips */}
         <div className="lg:col-span-7 space-y-6">
-          {/* Commercial Badge Pill */}
           {current.badge && current.badge.trim() ? (
             <div className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/15 px-3.5 py-1 text-xs font-mono font-bold tracking-wider text-gold shadow-sm backdrop-blur">
-              <span>🎬</span> {current.badge}
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+              <span>{current.badge}</span>
             </div>
           ) : null}
 
           {current.title && current.title.trim() ? (
-            <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12]">
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.12] transition-opacity duration-500">
               {current.title}
             </h1>
           ) : null}
@@ -339,13 +448,12 @@ export default function HeroSlider({ heroContent }) {
             </p>
           ) : null}
 
-          {/* Exporter Chips */}
           {Array.isArray(current.chips) && current.chips.length > 0 && (
             <div className="flex flex-wrap gap-2.5 pt-2">
               {current.chips.map((chip, i) => (
                 <span
                   key={i}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-paper/90 backdrop-blur shadow-sm hover:border-gold/50 transition"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-paper/90 backdrop-blur shadow-sm transition-colors hover:border-gold/50"
                 >
                   {chip}
                 </span>
@@ -353,13 +461,12 @@ export default function HeroSlider({ heroContent }) {
             </div>
           )}
 
-          {/* Action Buttons */}
           {(current.primaryButtonText || heroConfig.primaryButtonText || current.secondaryButtonText || heroConfig.secondaryButtonText) && (
             <div className="flex flex-wrap items-center gap-4 pt-4">
               {(current.primaryButtonText || heroConfig.primaryButtonText) ? (
                 <Link
                   to={current.primaryButtonLink || heroConfig.primaryButtonLink || '/products'}
-                  className="inline-flex items-center gap-2 rounded-xl bg-gold px-6 py-3.5 text-sm font-extrabold text-ink shadow-lg shadow-gold/20 transition-colors hover:bg-gold/90"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gold px-6 py-3.5 text-sm font-extrabold text-ink shadow-lg shadow-gold/20 transition-all duration-300 hover:-translate-y-0.5 hover:bg-gold/90"
                 >
                   <span>{current.primaryButtonText || heroConfig.primaryButtonText}</span>
                   <span>→</span>
@@ -378,73 +485,137 @@ export default function HeroSlider({ heroContent }) {
           )}
         </div>
 
-        {/* Right Column: 3D Product Video Ad Portal Stage (5 Cols) */}
+        {/* Right Column: Brand Emblem & Metrics Panel (or custom uploaded media) */}
         <div className="lg:col-span-5 flex justify-center">
           <div className="relative w-full max-w-sm sm:max-w-md">
-            {/* Glowing Backdrop Aura */}
-            <div className="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-gold/20 via-emerald-500/20 to-transparent blur-2xl opacity-70" />
+            <div className="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-gold/25 via-emerald-500/20 to-transparent blur-2xl opacity-70 pointer-events-none" />
 
-            {/* Glass Video Card Stage */}
-            <div className="relative overflow-hidden rounded-3xl border border-white/25 bg-black/60 p-3 shadow-2xl backdrop-blur-xl">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-black">
-                {current.video ? (
-                  <video
-                    ref={videoRef}
-                    key={current.video}
-                    src={current.video}
-                    poster={current.image}
-                    autoPlay
-                    muted={isMuted}
-                    loop
-                    playsInline
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
+            <div className="relative overflow-hidden rounded-3xl border border-white/20 bg-black/50 p-3 shadow-2xl backdrop-blur-xl">
+              {slides.some((s, i) => Boolean(s.video) && !mediaErrors[`v-${i}`]) && (
+                <div
+                  className={`relative aspect-[4/3] overflow-hidden rounded-2xl bg-black ${
+                    activeHasVideo ? 'block' : 'hidden'
+                  }`}
+                >
+                  {slides.map((s, idx) => {
+                    const hasVid = Boolean(s.video) && !mediaErrors[`v-${idx}`];
+                    if (!hasVid) return null;
+                    const isActive = idx === activeSlide;
+                    return (
+                      <video
+                        key={`${idx}-${s.video}`}
+                        ref={(el) => {
+                          videoRefs.current[idx] = el;
+                        }}
+                        src={s.video}
+                        poster={s.image && !mediaErrors[`i-${idx}`] ? s.image : undefined}
+                        autoPlay={isActive}
+                        muted={isActive ? isMuted : true}
+                        loop
+                        playsInline
+                        preload={getPreloadMode(idx)}
+                        onError={() => handleMediaError(`v-${idx}`)}
+                        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ease-out ${
+                          isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                        }`}
+                      />
+                    );
+                  })}
+                  <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between">
+                    <span className="rounded-full bg-black/70 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-gold border border-gold/30 backdrop-blur">
+                      ● {current.badge || 'EXPORT SHOWCASE'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsMuted(!isMuted);
+                      }}
+                      className="rounded-full bg-black/70 p-2 text-xs text-white hover:bg-gold hover:text-ink transition border border-white/20 backdrop-blur"
+                      aria-label={isMuted ? 'Unmute video audio' : 'Mute video audio'}
+                    >
+                      {isMuted ? '🔇' : '🔊'}
+                    </button>
+                  </div>
+                  <div className="absolute bottom-3 left-3 right-3 z-20 flex items-center justify-between rounded-xl border border-white/20 bg-black/70 px-3.5 py-2 backdrop-blur">
+                    <div>
+                      <span className="block font-display text-lg font-black text-gold">{current.stat}</span>
+                      <span className="text-[10px] font-mono text-paper/70 uppercase">{current.statLabel}</span>
+                    </div>
+                    <span className="rounded-full bg-emerald-500/20 px-2.5 py-1 text-[11px] font-mono font-bold text-emerald-400 border border-emerald-500/30">
+                      FOB / CIF READY
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {!activeHasVideo && activeHasImage ? (
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[#0d2118]">
                   <img
                     src={current.image}
                     alt={current.title}
+                    onError={() => handleMediaError(`i-${activeSlide}`)}
                     className="h-full w-full object-cover"
                   />
-                )}
-
-                {/* Video Commercial Badge & Sound Toggle Overlay */}
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
-                  <span className="rounded-full bg-black/70 px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-gold border border-gold/30 backdrop-blur">
-                    ● PRODUCT AD VIDEO
-                  </span>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setIsMuted(!isMuted);
-                    }}
-                    className="rounded-full bg-black/70 p-2 text-xs text-white hover:bg-gold hover:text-ink transition border border-white/20 backdrop-blur"
-                    aria-label={isMuted ? 'Unmute video audio' : 'Mute video audio'}
-                  >
-                    {isMuted ? '🔇' : '🔊'}
-                  </button>
-                </div>
-
-                {/* Floating Metric Pill inside bottom of video */}
-                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-xl border border-white/20 bg-black/70 px-3.5 py-2 backdrop-blur">
-                  <div>
-                    <span className="block font-display text-lg font-black text-gold">{current.stat}</span>
-                    <span className="text-[10px] font-mono text-paper/70 uppercase">{current.statLabel}</span>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/25 pointer-events-none" />
+                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between rounded-xl border border-white/20 bg-black/70 px-3.5 py-2 backdrop-blur">
+                    <div>
+                      <span className="block font-display text-lg font-black text-gold">{current.stat}</span>
+                      <span className="text-[10px] font-mono text-paper/70 uppercase">{current.statLabel}</span>
+                    </div>
+                    <span className="rounded-full bg-emerald-500/20 px-2.5 py-1 text-[11px] font-mono font-bold text-emerald-400 border border-emerald-500/30">
+                      FOB / CIF READY
+                    </span>
                   </div>
-                  <span className="rounded-full bg-emerald-500/20 px-2.5 py-1 text-[11px] font-mono font-bold text-emerald-400 border border-emerald-500/30">
-                    FOB / CIF READY
-                  </span>
                 </div>
-              </div>
+              ) : !activeHasVideo ? (
+                /* Stable, Fast, Zero-Video Brand Emblem Showcase */
+                <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-gradient-to-br from-[#0f2b20] via-[#133527] to-[#081711] p-5 flex flex-col items-center justify-between border border-gold/20">
+                  <div className="w-full flex items-center justify-between">
+                    <span className="rounded-full bg-gold/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-gold border border-gold/30">
+                      ● VERIFIED EXPORTER
+                    </span>
+                    <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-mono font-bold text-emerald-300 border border-emerald-500/30">
+                      FOB / CIF
+                    </span>
+                  </div>
+
+                  <div className="relative flex items-center justify-center my-auto">
+                    <div className="absolute h-36 w-36 rounded-full border border-dashed border-gold/35 animate-[spin_36s_linear_infinite] pointer-events-none" />
+                    <div className="h-28 w-28 sm:h-32 sm:w-32 rounded-full bg-white p-2 shadow-[0_12px_40px_rgba(0,0,0,0.45)] ring-4 ring-gold/25 overflow-hidden">
+                      <img
+                        src="/NMC logo.png"
+                        alt="Nirmala Multi Trading Co. Logo"
+                        className="h-full w-full object-contain"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="w-full grid grid-cols-3 gap-2 pt-2">
+                    {highlightStats.map((st, i) => (
+                      <div
+                        key={i}
+                        className="rounded-xl border border-white/15 bg-black/40 px-2 py-2 text-center backdrop-blur-sm"
+                      >
+                        <span className="block font-display text-sm sm:text-base font-black text-gold leading-tight">
+                          {st.value}
+                        </span>
+                        <span className="block text-[9px] font-mono text-paper/70 uppercase truncate mt-0.5">
+                          {st.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
           </div>
         </div>
       </div>
 
-      {/* BOTTOM: Luxury Glass Control Dock with 4 Video Ad Thumbnails & Timer */}
+      {/* BOTTOM: Clean Control Dock */}
       <div className="relative z-10 border-t border-white/10 bg-black/50 backdrop-blur-md">
         <div className="container-x py-3 flex flex-col sm:flex-row items-center justify-between gap-4">
-          {/* Thumbnails of the 4 video ads */}
           <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto scrollbar-none">
             {slides.map((s, idx) => (
               <button
@@ -458,7 +629,7 @@ export default function HeroSlider({ heroContent }) {
                 }`}
               >
                 <span className="font-mono text-[10px] text-gold">0{idx + 1}</span>
-                <span>{s.adTag || `Ad 0${idx + 1}`}</span>
+                <span>{s.adTag || `Highlight 0${idx + 1}`}</span>
                 {idx === activeSlide && (
                   <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-gold rounded-full" />
                 )}
@@ -466,13 +637,11 @@ export default function HeroSlider({ heroContent }) {
             ))}
           </div>
 
-          {/* Controls: Prev / Pause / Next & Progress Bar */}
           <div className="flex items-center gap-3 shrink-0">
-            {/* Linear Progress Bar */}
             <div className="w-24 h-1.5 rounded-full bg-white/15 overflow-hidden">
               <div
-                className="h-full bg-gold transition-all duration-75"
-                style={{ width: `${progress}%` }}
+                className="h-full bg-gold transition-all duration-100 ease-linear"
+                style={{ width: `${Math.min(100, progress)}%` }}
               />
             </div>
 

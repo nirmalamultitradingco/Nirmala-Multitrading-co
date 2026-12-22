@@ -131,7 +131,7 @@ export default function PartnersSlider({ partners = [], config = null }) {
           onTouchEnd={handleTouchEnd}
         >
           <div
-            className="flex transition-transform duration-500 ease-out"
+            className="flex items-stretch transition-transform duration-500 ease-out"
             style={{
               transform: `translateX(-${currentIndex * cardWidthPercent}%)`,
             }}
@@ -139,10 +139,10 @@ export default function PartnersSlider({ partners = [], config = null }) {
             {items.map((partner, idx) => (
               <div
                 key={`${partner._id || partner.name}-${idx}`}
-                className="shrink-0 px-3 transition-all duration-300"
+                className="shrink-0 px-3 flex flex-col transition-all duration-300"
                 style={{ width: `${cardWidthPercent}%` }}
               >
-                <div className="h-full [&>div]:h-full [&>div]:justify-between">
+                <div className="h-full flex-1">
                   <PartnerCard partner={partner} />
                 </div>
               </div>

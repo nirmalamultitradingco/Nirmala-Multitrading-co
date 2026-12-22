@@ -13,9 +13,14 @@ export function SplitProductCard({ product }) {
   return (
     <Link
       to={`/product-details/${product.slug}`}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#e8e2d5] dark:border-line bg-[#faf8f4] dark:bg-[#132019] p-5 sm:p-7 shadow-[0_4px_20px_rgb(0,0,0,0.03)] transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_16px_35px_rgb(22,56,43,0.08)] hover:border-gold/60"
+      className="group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-[#e8e2d5] dark:border-line bg-[#faf8f4] dark:bg-[#132019] p-5 sm:p-7 shadow-[0_4px_20px_rgba(0,0,0,0.03)] will-change-transform transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-gold/75 hover:bg-white dark:hover:bg-[#16271f] hover:shadow-[0_20px_42px_rgba(22,56,43,0.12),0_0_0_1px_rgba(198,145,46,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
     >
-      <div className="flex items-start justify-between gap-4 flex-1">
+      {/* Subtle Light Sheen Sweep on Hover */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/45 to-transparent skew-x-[-20deg] transition-transform duration-700 ease-out group-hover:translate-x-[180%] z-10"
+      />
+      <div className="relative z-0 flex items-start justify-between gap-4 flex-1">
         {/* Left Column: Bold Multi-Line Typography & Specs */}
         <div className="flex flex-1 flex-col justify-between min-w-0">
           <div>

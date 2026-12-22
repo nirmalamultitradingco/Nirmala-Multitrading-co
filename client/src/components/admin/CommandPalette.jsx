@@ -456,7 +456,7 @@ export default function CommandPalette({ isOpen, onClose }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Type a page, command, or feature (e.g. products, video, brochure, inquiries)..."
-            className="flex-1 bg-transparent text-sm sm:text-base font-semibold text-ink placeholder-ink/40 outline-hidden"
+            className="flex-1 bg-transparent text-sm sm:text-base font-semibold text-ink placeholder-ink/40 outline-none"
           />
           {query && (
             <button

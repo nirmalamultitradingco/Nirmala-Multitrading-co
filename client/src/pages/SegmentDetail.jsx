@@ -6,33 +6,46 @@ import SubSegmentCard from '../components/SubSegmentCard.jsx';
 import Loader from '../components/Loader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { useSiteContent } from '../context/SiteContentContext.jsx';
+import { onLiveSync } from '../utils/liveSync.js';
 
 export default function SegmentDetail() {
   const { slug, subsegmentSlug } = useParams();
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const { siteContent } = useSiteContent();
   const [data, setData] = useState(null);
-  const [siteContent, setSiteContent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
-    api.get('/site-content').then((r) => setSiteContent(r.data)).catch(() => {});
-  }, []);
+    let active = true;
+    const loadDetail = () => {
+      setLoading(true);
+      setError('');
+      const query = { _t: Date.now(), ...(subsegmentSlug ? { subsegment: subsegmentSlug } : {}) };
 
-  useEffect(() => {
-    setLoading(true);
-    setError('');
-    const query = subsegmentSlug ? { subsegment: subsegmentSlug } : undefined;
-
-    api
-      .get(`/segments/${slug}`, { params: query })
-      .then((r) => setData(r.data))
-      .catch((e) => {
-        setData(null);
-        setError(e.message);
-      })
-      .finally(() => setLoading(false));
+      api
+        .get(`/segments/${slug}`, { params: query })
+        .then((r) => {
+          if (active) setData(r.data);
+        })
+        .catch((e) => {
+          if (active) {
+            setData(null);
+            setError(e.message);
+          }
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    };
+    loadDetail();
+    const unsub = onLiveSync(['segments', 'subsegments', 'products'], loadDetail);
+    return () => {
+      active = false;
+      unsub();
+    };
   }, [slug, subsegmentSlug]);
 
   const selected = data?.selectedSubsegment;

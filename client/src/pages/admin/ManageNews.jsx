@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { broadcastSync } from '../../utils/liveSync.js';
 import { useSearchParams } from 'react-router-dom';
 import api, { asset } from '../../api/axios.js';
 import Modal from '../../components/admin/Modal.jsx';
@@ -215,6 +216,7 @@ export default function ManageNews() {
       }
 
       setOpen(false);
+      broadcastSync('news');
       setTimeout(() => setBannerSuccess(''), 6000);
       await load();
     } catch (err) {
@@ -232,6 +234,7 @@ export default function ManageNews() {
     try {
       await api.delete(`/news/${item._id}`);
       setBannerSuccess('✓ Post deleted successfully from MongoDB!');
+      broadcastSync('news');
       setTimeout(() => setBannerSuccess(''), 6000);
       await load();
     } catch (err) {
@@ -252,7 +255,7 @@ export default function ManageNews() {
         </div>
         <button
           type="button"
-          className="btn-primary h-9.5 px-4 text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
+          className="btn-primary h-10 px-4 text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
           onClick={openNew}
         >
           <span className="text-base leading-none">+</span>

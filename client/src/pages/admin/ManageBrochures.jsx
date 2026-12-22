@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
+import { broadcastSync } from '../../utils/liveSync.js';
 import { Link, useSearchParams } from 'react-router-dom';
 import api, { asset } from '../../api/axios.js';
 import Modal from '../../components/admin/Modal.jsx';
@@ -129,6 +130,7 @@ export default function ManageBrochures() {
       }
 
       setOpen(false);
+      broadcastSync('brochures');
       setTimeout(() => setBannerSuccess(''), 5000);
       load();
     } catch (err) {
@@ -147,6 +149,7 @@ export default function ManageBrochures() {
     try {
       await api.delete(`/brochures/${deleteTarget._id}`);
       setBannerSuccess(`✓ Brochure "${deleteTarget.title}" deleted successfully!`);
+      broadcastSync('brochures');
       setTimeout(() => setBannerSuccess(''), 5000);
       setDeleteTarget(null);
       load();
@@ -212,7 +215,7 @@ export default function ManageBrochures() {
             to="/brochures"
             target="_blank"
             rel="noreferrer"
-            className="btn-outline h-9.5 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className="btn-outline h-10 px-3.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             title="Preview public brochures page in new tab"
           >
             <span>View Public Page</span>
@@ -221,7 +224,7 @@ export default function ManageBrochures() {
 
           <button
             type="button"
-            className="btn-primary h-9.5 px-4 text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
+            className="btn-primary h-10 px-4 text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
             onClick={() => openNew()}
           >
             <span className="text-base leading-none">+</span>
@@ -449,7 +452,7 @@ export default function ManageBrochures() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search brochures by title, description or category…"
-              className="w-full h-9.5 rounded-xl border border-line bg-[#fbf9f4] px-3.5 pl-9 text-xs text-ink placeholder-ink/40 focus:border-gold focus:bg-white focus:outline-hidden"
+              className="w-full h-10 rounded-xl border border-line bg-[#fbf9f4] px-3.5 pl-9 text-xs text-ink placeholder-ink/40 focus:border-gold focus:bg-white focus:outline-none"
             />
             <span className="absolute left-3 top-2.5 text-xs text-ink/40 pointer-events-none">🔍</span>
             {search && (

@@ -473,7 +473,7 @@ export default function ManageSubscribers() {
             type="button"
             onClick={exportCSV}
             disabled={!subscribers.length}
-            className="h-9.5 px-3.5 rounded-xl border border-line bg-white text-xs font-semibold text-ink shadow-sm transition hover:bg-line/20 disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
+            className="h-10 px-3.5 rounded-xl border border-line bg-white text-xs font-semibold text-ink shadow-sm transition hover:bg-line/20 disabled:opacity-50 inline-flex items-center gap-1.5 cursor-pointer"
           >
             <span>📥</span> Export CSV
           </button>
@@ -482,7 +482,7 @@ export default function ManageSubscribers() {
             <button
               type="button"
               onClick={() => openBroadcastStudio('selected')}
-              className="h-9.5 px-4 rounded-xl bg-gold text-xs font-bold text-[#0b1a13] shadow-md transition hover:bg-gold/90 inline-flex items-center gap-1.5 animate-pulse cursor-pointer"
+              className="h-10 px-4 rounded-xl bg-gold text-xs font-bold text-[#0b1a13] shadow-md transition hover:bg-gold/90 inline-flex items-center gap-1.5 animate-pulse cursor-pointer"
             >
               <span>✉️</span> Mail Selected ({selectedSubscribers.length})
             </button>
@@ -491,7 +491,7 @@ export default function ManageSubscribers() {
           <button
             type="button"
             onClick={() => openBroadcastStudio('all')}
-            className="btn-primary h-9.5 px-4 text-xs font-bold shadow-md inline-flex items-center gap-1.5 cursor-pointer"
+            className="btn-primary h-10 px-4 text-xs font-bold shadow-md inline-flex items-center gap-1.5 cursor-pointer"
           >
             <span>📢</span> Compose Broadcast Email
           </button>

@@ -13,25 +13,32 @@ export default function CustomCursor() {
     let mouseY = window.innerHeight / 2;
     let ringX = mouseX;
     let ringY = mouseY;
+    let isHovering = false;
+    let dotScale = 1;
     let frameId;
+    let isFinePointer = window.matchMedia?.('(pointer: fine)').matches;
+
+    if (!isFinePointer) return undefined;
 
     const move = (event) => {
       mouseX = event.clientX;
       mouseY = event.clientY;
-      dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
     };
 
     const updateHover = (event) => {
-      const interactive = event.target.closest?.('a, button, select, input, textarea, [role="button"]');
-      const isHovering = Boolean(interactive);
+      const interactive = event.target?.closest?.('a, button, select, input, textarea, [role="button"]');
+      isHovering = Boolean(interactive);
       ring.classList.toggle('is-hovering', isHovering);
       dot.classList.toggle('is-hovering', isHovering);
     };
 
     const animate = () => {
-      ringX += (mouseX - ringX) * 0.16;
-      ringY += (mouseY - ringY) * 0.16;
-      ring.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+      ringX += (mouseX - ringX) * 0.18;
+      ringY += (mouseY - ringY) * 0.18;
+      const targetScale = isHovering ? 1.35 : 1;
+      dotScale += (targetScale - dotScale) * 0.22;
+      dot.style.transform = `translate3d(${mouseX.toFixed(1)}px, ${mouseY.toFixed(1)}px, 0) scale(${dotScale.toFixed(3)})`;
+      ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0)`;
       frameId = requestAnimationFrame(animate);
     };
 

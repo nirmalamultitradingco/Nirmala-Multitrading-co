@@ -18,75 +18,43 @@ export default function ProductShowcaseArc({
   // Mode: 'wheel' (3D Orbital Spin Wheel) or 'arc' (Curved Fan Arc)
   const [viewMode, setViewMode] = useState(defaultMode || 'wheel');
 
-  // Synchronize defaultMode if prop changes from CMS
   useEffect(() => {
     if (defaultMode && (defaultMode === 'wheel' || defaultMode === 'arc')) {
       setViewMode(defaultMode);
     }
   }, [defaultMode]);
 
-  // Default high-quality food products if empty
-  const defaultItems = useMemo(
-    () => [
-      {
-        _id: 'default-1',
-        name: 'Whole Cumin Seeds (Jeera)',
-        slug: 'whole-cumin-seeds-jeera',
-        image: '/uploads/images-1788860796566.jpg',
-        category: 'Spices & Seasonings',
-      },
-      {
-        _id: 'default-2',
-        name: '1121 XXL Basmati Rice',
-        slug: '1121-xxl-basmati-rice-steam-and-sella',
-        image: '/uploads/images--1--1788860839550.jpg',
-        category: 'Grains & Pulses',
-      },
-      {
-        _id: 'default-3',
-        name: 'Salem Bold Turmeric Fingers',
-        slug: 'salem-bold-turmeric-fingers',
-        image: '/uploads/choco-chip-cookies-chocolate-biscuit-1kg-pack-of-2-each-500gram-original-imagefvyz9edncfa-1788860700219.webp',
-        category: 'Spices & Seasonings',
-      },
-      {
-        _id: 'default-4',
-        name: 'Estate Ceylon Black Tea',
-        slug: 'estate-ceylon-black-tea-orange-pekoe',
-        image: '/uploads/the-role-of-hygienic-homogenization-in-the-pharmaceutical-industry-1-1788860504478.png',
-        category: 'Tea & Coffee',
-      },
-      {
-        _id: 'default-5',
-        name: 'Dehydrated White Onion Flakes',
-        slug: 'dehydrated-white-onion-flakes-and-minced',
-        image: '/uploads/bombay-bhel-back-1790157247781.jpeg',
-        category: 'Snacks',
-      },
-    ],
-    []
+  // Only show real products (no stale hardcoded uploads or unrelated images)
+  const showcaseItems = useMemo(
+    () => (Array.isArray(products) ? products.filter(Boolean) : []),
+    [products]
   );
-
-  const showcaseItems = products.length > 0 ? products : defaultItems;
   const totalItems = showcaseItems.length;
 
-  // Screen width detection for responsive orbital physics
+  // Responsive viewport width (debounced lightly via rAF)
   const [screenWidth, setScreenWidth] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1200
   );
   const isMobile = screenWidth < 640;
+  const isTablet = screenWidth >= 640 && screenWidth < 1024;
   const isSmallMobile = screenWidth < 420;
 
   useEffect(() => {
-    const handleResize = () =>
-      setScreenWidth(typeof window !== 'undefined' ? window.innerWidth : 1200);
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    let rafId = null;
+    const handleResize = () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        setScreenWidth(window.innerWidth);
+      });
+    };
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
-  // -------------------------------------------------------------
-  // DYNAMIC WATERMARK
-  // -------------------------------------------------------------
+  // Dynamic Watermark
   const watermarkText = useMemo(() => {
     const raw = watermark || title || '';
     const lower = raw.toLowerCase();
@@ -109,62 +77,77 @@ export default function ProductShowcaseArc({
   // =============================================================
   const [arcCenterIndex, setArcCenterIndex] = useState(0);
   const [isArcSpinning, setIsArcSpinning] = useState(true);
-  const arcHoverRef = useRef(false);
+  const [isArcHovered, setIsArcHovered] = useState(false);
 
   useEffect(() => {
-    if (viewMode !== 'arc' || !isArcSpinning || totalItems === 0) return;
-    const intervalTime = Math.max(2000, Number(autoRotateSeconds || 3.5) * 1000);
+    if (viewMode !== 'arc' || !isArcSpinning || isArcHovered || totalItems <= 1) return undefined;
+    const intervalTime = Math.max(2200, Number(autoRotateSeconds || 3.5) * 1000);
     const interval = setInterval(() => {
-      if (!arcHoverRef.current) {
-        setArcCenterIndex((prev) => (prev + 1) % totalItems);
-      }
+      setArcCenterIndex((prev) => (prev + 1) % totalItems);
     }, intervalTime);
     return () => clearInterval(interval);
-  }, [viewMode, isArcSpinning, totalItems, autoRotateSeconds]);
+  }, [viewMode, isArcSpinning, isArcHovered, totalItems, autoRotateSeconds]);
 
-  const rotateArc = (direction) => {
-    setArcCenterIndex((prev) =>
-      direction === 'next' ? (prev + 1) % totalItems : (prev - 1 + totalItems) % totalItems
-    );
-  };
+  const rotateArc = useCallback(
+    (direction) => {
+      if (totalItems <= 1) return;
+      setArcCenterIndex((prev) =>
+        direction === 'next' ? (prev + 1) % totalItems : (prev - 1 + totalItems) % totalItems
+      );
+    },
+    [totalItems]
+  );
 
-  const arcSlotConfigs = [
-    { slotOffset: -2, rotate: -22, translateY: 30, scale: 0.84, zIndex: 5, opacity: 0.88 },
-    { slotOffset: -1, rotate: -10, translateY: 10, scale: 0.95, zIndex: 15, opacity: 0.98 },
-    { slotOffset: 0, rotate: 0, translateY: -8, scale: 1.08, zIndex: 30, opacity: 1, isCenter: true },
-    { slotOffset: 1, rotate: 10, translateY: 10, scale: 0.95, zIndex: 15, opacity: 0.98 },
-    { slotOffset: 2, rotate: 22, translateY: 30, scale: 0.84, zIndex: 5, opacity: 0.88 },
-  ];
+  const arcSlotConfigs = useMemo(() => {
+    if (totalItems <= 1) {
+      return [{ slotOffset: 0, rotate: 0, translateY: -6, scale: 1.06, zIndex: 30, opacity: 1, isCenter: true }];
+    }
+    if (totalItems === 2) {
+      return [
+        { slotOffset: 0, rotate: 0, translateY: -6, scale: 1.06, zIndex: 30, opacity: 1, isCenter: true },
+        { slotOffset: 1, rotate: 10, translateY: 14, scale: 0.92, zIndex: 15, opacity: 0.9, isCenter: false },
+      ];
+    }
+    return [
+      { slotOffset: -2, rotate: -18, translateY: 32, scale: 0.82, zIndex: 5, opacity: 0.82, isCenter: false },
+      { slotOffset: -1, rotate: -9, translateY: 12, scale: 0.93, zIndex: 15, opacity: 0.95, isCenter: false },
+      { slotOffset: 0, rotate: 0, translateY: -8, scale: 1.06, zIndex: 30, opacity: 1, isCenter: true },
+      { slotOffset: 1, rotate: 9, translateY: 12, scale: 0.93, zIndex: 15, opacity: 0.95, isCenter: false },
+      { slotOffset: 2, rotate: 18, translateY: 32, scale: 0.82, zIndex: 5, opacity: 0.82, isCenter: false },
+    ];
+  }, [totalItems]);
 
   // =============================================================
-  // 2. 3D CELESTIAL ORBITAL SPIN WHEEL (MODE 2 - REVAMPED & BUG-FREE)
+  // 2. PRECISION 3D CELESTIAL ORBITAL WHEEL (MODE 2)
   // =============================================================
-  // Continuous rotation index: each step represents one item advance.
   const [activeIndex, setActiveIndex] = useState(0);
   const [isWheelAutoSpinning, setIsWheelAutoSpinning] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
-  const [progress, setProgress] = useState(0); // 0 to 100% for HUD countdown ring
+  const [hoveredCardIdx, setHoveredCardIdx] = useState(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
+  const [progress, setProgress] = useState(0);
 
-  // Drag physics state
-  const isDraggingRef = useRef(false);
+  const stageRef = useRef(null);
   const dragStartXRef = useRef(0);
   const dragCurrentOffsetRef = useRef(0);
-  const [dragOffset, setDragOffset] = useState(0); // in fractional index units
+  const dragDistancePxRef = useRef(0);
+  const wheelLockRef = useRef(false);
 
   const autoRotateMs = Math.max(2500, Number(autoRotateSeconds || 3.5) * 1000);
 
-  // Reset indices when title/category changes
+  // Reset cleanly when category or product list changes
   useEffect(() => {
     setActiveIndex(0);
     setArcCenterIndex(0);
     setProgress(0);
-  }, [title]);
+    setHoveredCardIdx(null);
+  }, [title, totalItems]);
 
-  // Auto-rotation timer with smooth HUD progress bar
+  // Auto-rotation timer paused accurately on hover or drag
   useEffect(() => {
-    if (viewMode !== 'wheel' || !isWheelAutoSpinning || isHovered || isDraggingRef.current || totalItems <= 1) {
-      setProgress(0);
-      return;
+    if (viewMode !== 'wheel' || !isWheelAutoSpinning || isHovered || isDragging || totalItems <= 1) {
+      return undefined;
     }
 
     const stepMs = 50;
@@ -172,7 +155,7 @@ export default function ProductShowcaseArc({
 
     const timer = setInterval(() => {
       setProgress((prev) => {
-        if (prev >= 100) {
+        if (prev + increment >= 100) {
           setActiveIndex((current) => current + 1);
           return 0;
         }
@@ -181,63 +164,74 @@ export default function ProductShowcaseArc({
     }, stepMs);
 
     return () => clearInterval(timer);
-  }, [viewMode, isWheelAutoSpinning, isHovered, autoRotateMs, totalItems]);
+  }, [viewMode, isWheelAutoSpinning, isHovered, isDragging, autoRotateMs, totalItems]);
 
-  // Current normalized center product index (0 to totalItems - 1)
   const normalizedIndex = useMemo(() => {
     if (totalItems === 0) return 0;
     return ((activeIndex % totalItems) + totalItems) % totalItems;
   }, [activeIndex, totalItems]);
 
-  const currentCenterProduct = showcaseItems[normalizedIndex] || showcaseItems[0];
-
-  // Manual rotation helpers
   const rotateWheelNext = useCallback(() => {
+    if (totalItems <= 1) return;
     setActiveIndex((prev) => prev + 1);
-    setProgress(0);
-  }, []);
-
-  const rotateWheelPrev = useCallback(() => {
-    setActiveIndex((prev) => prev - 1);
-    setProgress(0);
-  }, []);
-
-  const jumpToIndex = useCallback((targetOriginalIndex) => {
-    if (totalItems === 0) return;
-    setActiveIndex((current) => {
-      const currentNorm = ((current % totalItems) + totalItems) % totalItems;
-      let diff = targetOriginalIndex - currentNorm;
-      // Find shortest rotational path
-      if (diff > totalItems / 2) diff -= totalItems;
-      if (diff < -totalItems / 2) diff += totalItems;
-      return current + diff;
-    });
     setProgress(0);
   }, [totalItems]);
 
-  // Interactive Drag & Touch Handlers
+  const rotateWheelPrev = useCallback(() => {
+    if (totalItems <= 1) return;
+    setActiveIndex((prev) => prev - 1);
+    setProgress(0);
+  }, [totalItems]);
+
+  const jumpToIndex = useCallback(
+    (targetOriginalIndex) => {
+      if (totalItems <= 1) return;
+      setActiveIndex((current) => {
+        const currentNorm = ((current % totalItems) + totalItems) % totalItems;
+        let diff = targetOriginalIndex - currentNorm;
+        if (diff > totalItems / 2) diff -= totalItems;
+        if (diff < -totalItems / 2) diff += totalItems;
+        return current + diff;
+      });
+      setProgress(0);
+    },
+    [totalItems]
+  );
+
+  // Unified Pointer Drag Handlers (mouse + touch + stylus)
   const handlePointerDown = (e) => {
-    isDraggingRef.current = true;
-    dragStartXRef.current = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+    if (totalItems <= 1) return;
+    // Ignore drag initiation on buttons so clicks stay crisp
+    if (e.target.closest('button')) return;
+    setIsDragging(true);
+    dragStartXRef.current = e.clientX;
     dragCurrentOffsetRef.current = 0;
+    dragDistancePxRef.current = 0;
     setDragOffset(0);
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch (_) {}
   };
 
   const handlePointerMove = (e) => {
-    if (!isDraggingRef.current) return;
-    const clientX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
-    const deltaX = clientX - dragStartXRef.current;
-    // Sensitivity: 200px drag = 1 product transition
-    const unitOffset = -deltaX / (isMobile ? 180 : 260);
+    if (!isDragging) return;
+    const deltaX = e.clientX - dragStartXRef.current;
+    dragDistancePxRef.current = Math.max(dragDistancePxRef.current, Math.abs(deltaX));
+    const pxPerStep = isMobile ? 160 : isTablet ? 210 : 240;
+    const unitOffset = Math.max(-2.4, Math.min(2.4, -deltaX / pxPerStep));
     dragCurrentOffsetRef.current = unitOffset;
     setDragOffset(unitOffset);
   };
 
-  const handlePointerUp = () => {
-    if (!isDraggingRef.current) return;
-    isDraggingRef.current = false;
+  const handlePointerUp = (e) => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    try {
+      e.currentTarget.releasePointerCapture?.(e.pointerId);
+    } catch (_) {}
+
     const offset = dragCurrentOffsetRef.current;
-    if (Math.abs(offset) > 0.25) {
+    if (Math.abs(offset) > 0.22) {
       const stepChange = Math.round(offset);
       setActiveIndex((prev) => prev + (stepChange === 0 ? (offset > 0 ? 1 : -1) : stepChange));
     }
@@ -246,84 +240,133 @@ export default function ProductShowcaseArc({
     setProgress(0);
   };
 
-  // -------------------------------------------------------------
-  // True 3D Orbital Calculation for each item
-  // -------------------------------------------------------------
+  // Horizontal trackpad / shift-scroll support without hijacking normal page scroll
+  const handleWheel = (e) => {
+    if (totalItems <= 1) return;
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 12) {
+      e.preventDefault();
+      if (wheelLockRef.current) return;
+      wheelLockRef.current = true;
+      if (e.deltaX > 0) rotateWheelNext();
+      else rotateWheelPrev();
+      window.setTimeout(() => {
+        wheelLockRef.current = false;
+      }, 280);
+    }
+  };
+
+  // Keyboard navigation when focused
+  const handleKeyDown = (e) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      viewMode === 'wheel' ? rotateWheelNext() : rotateArc('next');
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      viewMode === 'wheel' ? rotateWheelPrev() : rotateArc('prev');
+    }
+  };
+
+  // Accurate Elliptical 3D Orbital Geometry
+  // Shows at most ±2.6 slots in the front hemisphere so cards NEVER overlap
+  // regardless of whether there are 3, 6, 12, or 36 products.
   const visibleCards = useMemo(() => {
     if (totalItems === 0) return [];
 
-    // Continuous virtual angle: (activeIndex + dragOffset)
     const currentVirtualPos = activeIndex + dragOffset;
-    const radiusX = isSmallMobile ? 105 : isMobile ? 135 : 330;
-    const radiusZ = isSmallMobile ? 85 : isMobile ? 120 : 220;
+    const radiusX = isSmallMobile ? 128 : isMobile ? 160 : isTablet ? 275 : 370;
+    const radiusZ = isSmallMobile ? 95 : isMobile ? 120 : isTablet ? 185 : 230;
+    const maxVisibleDist = isMobile ? 1.85 : 2.65;
+    // Fixed perceptual angle per slot keeps spacing IDENTICAL for 4, 8, or 36 items!
+    const slotAngleRad = isMobile ? (38 * Math.PI) / 180 : (34 * Math.PI) / 180;
 
-    return showcaseItems.map((item, index) => {
-      // Calculate angular distance from current virtual position
-      let dist = index - (currentVirtualPos % totalItems);
-      // Wrap around modulo total items
-      while (dist > totalItems / 2) dist -= totalItems;
-      while (dist < -totalItems / 2) dist += totalItems;
+    return showcaseItems
+      .map((item, index) => {
+        let dist = index - (((currentVirtualPos % totalItems) + totalItems) % totalItems);
+        while (dist > totalItems / 2) dist -= totalItems;
+        while (dist < -totalItems / 2) dist += totalItems;
 
-      // When items are few (e.g. 3 to 6), distribute evenly in 360 degrees
-      // Normalized angle in radians: 0 is center stage, -π/2 is left, +π/2 is right, ±π is behind
-      const angleStep = Math.min((2 * Math.PI) / Math.max(totalItems, 4), Math.PI / 2.2);
-      const angle = dist * angleStep;
+        const absDist = Math.abs(dist);
+        if (absDist > maxVisibleDist + 0.5) return null;
 
-      // Coordinate projections
-      const sin = Math.sin(angle);
-      const cos = Math.cos(angle);
+        const angle = dist * slotAngleRad;
+        const sin = Math.sin(angle);
+        const cos = Math.cos(angle);
 
-      const x = sin * radiusX;
-      // z is highest (closest to camera) at angle = 0
-      const z = (cos - 1) * radiusZ + (Math.abs(dist) < 0.3 ? (isMobile ? 30 : 60) : 0);
+        // Accurate orbital position
+        const x = Number((sin * radiusX).toFixed(2));
+        // Gentle parabolic drop for outer cards creates a realistic turntable horizon
+        const y = Number((Math.min(absDist, 2.5) * (isMobile ? 10 : 12)).toFixed(2));
+        const z = Number(((cos - 1) * radiusZ).toFixed(2));
 
-      // Rotate card slightly facing center camera
-      const rotY = -angle * (180 / Math.PI) * 0.45;
+        // Subtle, anatomically comfortable card tilt facing inward toward viewer
+        const rotY = Number((-sin * 26).toFixed(2));
 
-      // Scale & Opacity based on depth (cos)
-      // cos === 1 (front center), cos <= 0 (behind)
-      const isFront = cos > -0.2;
-      const depthFactor = Math.max(0, (cos + 0.2) / 1.2);
-      const scale = isSmallMobile
-        ? 0.7 + depthFactor * 0.25
-        : isMobile
-        ? 0.76 + depthFactor * 0.28
-        : 0.8 + depthFactor * 0.32;
-      const opacity = isFront ? Math.max(0.2, Math.pow(depthFactor, 1.2)) : 0;
-      const zIndex = Math.round(100 + cos * 100);
+        // Smooth depth-based scale & opacity curves
+        const depthT = Math.max(0, Math.min(1, 1 - absDist / (maxVisibleDist + 0.35)));
+        const baseScale = isSmallMobile ? 0.68 : isMobile ? 0.72 : 0.74;
+        const scale = Number((baseScale + Math.pow(depthT, 1.3) * (isMobile ? 0.28 : 0.30)).toFixed(3));
+        const opacity = Number(
+          (absDist > maxVisibleDist ? 0 : Math.pow(Math.max(0, 1 - absDist / (maxVisibleDist + 0.25)), 0.85)).toFixed(3)
+        );
 
-      const isCenter = Math.abs(dist) < 0.45;
-      const isLeft = dist < -0.45 && dist > -1.5;
-      const isRight = dist > 0.45 && dist < 1.5;
+        const zIndex = Math.round(100 - absDist * 20);
+        const isCenter = absDist < 0.4;
+        const isLeft = dist <= -0.4 && dist > -1.5;
+        const isRight = dist >= 0.4 && dist < 1.5;
 
-      return {
-        item,
-        originalIndex: index,
-        dist,
-        x,
-        z,
-        rotY,
-        scale,
-        opacity,
-        zIndex,
-        isCenter,
-        isLeft,
-        isRight,
-        isFront,
-      };
-    });
-  }, [showcaseItems, totalItems, activeIndex, dragOffset, isMobile]);
+        return {
+          item,
+          originalIndex: index,
+          dist,
+          absDist,
+          x,
+          y,
+          z,
+          rotY,
+          scale,
+          opacity,
+          zIndex,
+          isCenter,
+          isLeft,
+          isRight,
+        };
+      })
+      .filter(Boolean);
+  }, [showcaseItems, totalItems, activeIndex, dragOffset, isMobile, isSmallMobile, isTablet]);
+
+  // Empty-state (when no products are returned yet — never displays stale/unrelated images)
+  if (totalItems === 0) {
+    return (
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#f8f6f0] via-[#faf8f4] to-[#f4eee2] dark:from-[#0d1611] dark:via-[#132019] dark:to-[#0d1611] py-14 px-6 border border-[#e8e2d5] dark:border-line text-center">
+        <div className="mx-auto max-w-md space-y-4">
+          <div className="mx-auto h-20 w-20 rounded-full bg-white p-2 shadow-md ring-2 ring-gold/30 flex items-center justify-center">
+            <img src="/NMC logo.png" alt="Nirmala Multi Trading Co." className="h-full w-full object-contain" />
+          </div>
+          <h2 className="font-display text-2xl font-black text-[#16382b] dark:text-paper">{title}</h2>
+          <p className="text-sm text-ink/65 dark:text-paper/65">
+            Our curated product catalogue is loading. Explore our categories below or contact our export desk.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#f8f6f0] via-[#faf8f4] to-[#f4eee2] dark:from-[#0d1611] dark:via-[#132019] dark:to-[#0d1611] py-12 sm:py-16 px-4 sm:px-8 border border-[#e8e2d5] dark:border-line shadow-[0_12px_45px_rgb(22,56,43,0.05)]">
+    <section
+      className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#f8f6f0] via-[#faf8f4] to-[#f4eee2] dark:from-[#0d1611] dark:via-[#132019] dark:to-[#0d1611] py-12 sm:py-16 px-4 sm:px-8 border border-[#e8e2d5] dark:border-line shadow-[0_12px_45px_rgb(22,56,43,0.06)] focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      aria-label={title}
+    >
       {/* Background Watermark Text */}
       <div
-        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-display font-black text-transparent select-none uppercase tracking-wider transition-all duration-700"
+        className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 text-center font-display font-black text-transparent select-none uppercase tracking-wider"
         style={{
-          fontSize: 'clamp(3.8rem, 12vw, 12rem)',
+          fontSize: 'clamp(3.6rem, 11vw, 11rem)',
           WebkitTextStroke: '2px rgba(22, 56, 43, 0.04)',
           lineHeight: 1,
         }}
+        aria-hidden="true"
       >
         {watermarkText}
       </div>
@@ -341,7 +384,7 @@ export default function ProductShowcaseArc({
         )}
 
         {title && (
-          <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#16382b] dark:text-paper transition-all duration-500">
+          <h2 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#16382b] dark:text-paper">
             {title}
           </h2>
         )}
@@ -351,7 +394,7 @@ export default function ProductShowcaseArc({
           </p>
         )}
 
-        {/* View Switcher: 3D Spin Wheel vs Curved Fan Arc */}
+        {/* View Switcher */}
         <div className="mt-5 inline-flex items-center rounded-full bg-white/95 dark:bg-[#132019]/95 p-1 border border-line/70 dark:border-line shadow-sm backdrop-blur">
           <button
             type="button"
@@ -364,7 +407,6 @@ export default function ProductShowcaseArc({
           >
             <span>🎡</span>
             <span>{t('spinWheel') || '3D Celestial Orbital Wheel'}</span>
-            <span className="h-1.5 w-1.5 rounded-full bg-gold dark:bg-[#0d1611] animate-pulse" />
           </button>
           <button
             type="button"
@@ -377,130 +419,162 @@ export default function ProductShowcaseArc({
           >
             <span>🌸</span>
             <span>{t('curvedFanArc') || 'Curved Fan Arc'}</span>
-            <span className="h-1.5 w-1.5 rounded-full bg-gold dark:bg-[#0d1611] animate-pulse" />
           </button>
         </div>
       </div>
 
       {/* ============================================================ */}
-      {/* VIEW 1: 3D CELESTIAL ORBITAL SPIN WHEEL (REVAMPED & UNIQUE)  */}
+      {/* VIEW 1: PRECISION 3D CELESTIAL ORBITAL WHEEL                 */}
       {/* ============================================================ */}
       {viewMode === 'wheel' && (
         <div
-          className="relative z-10 mt-8 sm:mt-12 flex flex-col items-center select-none"
+          ref={stageRef}
+          className="relative z-10 mt-8 sm:mt-12 flex flex-col items-center select-none touch-pan-y"
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => {
             setIsHovered(false);
-            if (isDraggingRef.current) handlePointerUp();
+            setHoveredCardIdx(null);
           }}
-          onMouseDown={handlePointerDown}
-          onMouseMove={handlePointerMove}
-          onMouseUp={handlePointerUp}
-          onTouchStart={handlePointerDown}
-          onTouchMove={handlePointerMove}
-          onTouchEnd={handlePointerUp}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onWheel={handleWheel}
         >
           {/* 3D Exhibition Stage */}
           <div
-            className="relative h-[390px] sm:h-[460px] w-full max-w-5xl flex items-center justify-center overflow-visible cursor-grab active:cursor-grabbing"
+            className={`relative h-[400px] sm:h-[470px] w-full max-w-6xl flex items-center justify-center overflow-visible ${
+              isDragging ? 'cursor-grabbing' : 'cursor-grab'
+            }`}
             style={{
-              perspective: '1300px',
-              perspectiveOrigin: '50% 48%',
+              perspective: isMobile ? '1050px' : '1400px',
+              perspectiveOrigin: '50% 46%',
             }}
           >
-            {/* Luxury Exhibition Pedestal (Floor Base) */}
+            {/* Precision Calibration Pedestal (Floor Base) */}
             <div
-              className="pointer-events-none absolute bottom-4 sm:bottom-6 w-72 sm:w-[480px] h-28 sm:h-36 rounded-full border border-gold/40 shadow-[0_0_60px_rgba(212,175,55,0.25)] flex items-center justify-center"
+              className="pointer-events-none absolute bottom-3 sm:bottom-5 w-72 sm:w-[540px] h-28 sm:h-40 rounded-full border border-gold/45 shadow-[0_0_70px_rgba(198,145,46,0.22)] flex items-center justify-center"
               style={{
-                transform: 'rotateX(76deg)',
-                background: 'radial-gradient(ellipse at center, rgba(212,175,55,0.18) 0%, rgba(22,56,43,0.06) 55%, transparent 80%)',
+                transform: 'rotateX(77deg)',
+                background:
+                  'radial-gradient(ellipse at center, rgba(198,145,46,0.22) 0%, rgba(22,56,43,0.08) 52%, transparent 80%)',
               }}
+              aria-hidden="true"
             >
-              {/* Concentric rotating orbital ring */}
-              <div
-                className="w-48 sm:w-80 h-48 sm:h-80 rounded-full border border-dashed border-gold/50 animate-[spin_40s_linear_infinite]"
-              />
-              <div
-                className="absolute w-28 sm:w-44 h-28 sm:h-44 rounded-full border border-gold/30 animate-[spin_25s_linear_infinite_reverse]"
-              />
+              <div className="w-52 sm:w-[360px] h-52 sm:h-[360px] rounded-full border border-dashed border-gold/55 animate-[spin_44s_linear_infinite]" />
+              <div className="absolute w-32 sm:w-52 h-32 sm:h-52 rounded-full border border-gold/35 animate-[spin_28s_linear_infinite_reverse]" />
+              <div className="absolute w-3 h-3 rounded-full bg-gold/60 shadow-[0_0_16px_rgba(198,145,46,0.8)]" />
             </div>
 
-            {/* Orbiting Product Cards in 3D Space */}
+            {/* Orbiting Cards — OUTER wrapper handles ONLY 3D orbit coordinates */}
             <div
               className="relative w-full h-full flex items-center justify-center"
               style={{ transformStyle: 'preserve-3d' }}
             >
               {visibleCards.map((slot) => {
-                const { item, originalIndex, x, z, rotY, scale, opacity, zIndex, isCenter, isLeft, isRight, isFront } = slot;
-                if (!isFront && opacity <= 0.05) return null;
+                const { item, originalIndex, x, y, z, rotY, scale, opacity, zIndex, isCenter, isLeft, isRight } = slot;
+                const isCardHovered = hoveredCardIdx === originalIndex;
 
                 return (
                   <div
-                    key={item._id || item.slug || `orbital-card-${originalIndex}`}
+                    key={item._id || item.slug || `orbital-${originalIndex}`}
+                    onMouseEnter={() => setHoveredCardIdx(originalIndex)}
+                    onMouseLeave={() => setHoveredCardIdx((prev) => (prev === originalIndex ? null : prev))}
                     onClick={(e) => {
+                      // Prevent accidental click after dragging
+                      if (dragDistancePxRef.current > 8) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        return;
+                      }
                       if (!isCenter) {
                         e.stopPropagation();
                         jumpToIndex(originalIndex);
-                      } else {
+                      } else if (item.slug) {
                         navigate(`/product-details/${item.slug}`);
                       }
                     }}
                     style={{
-                      transform: `translate3d(${x}px, 0px, ${z}px) rotateY(${rotY}deg) scale(${scale})`,
-                      zIndex,
-                      opacity,
-                      transition: isDraggingRef.current ? 'none' : 'transform 0.7s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.5s ease',
-                      pointerEvents: opacity > 0.3 ? 'auto' : 'none',
+                      transform: `translate3d(${x}px, ${y}px, ${z}px) rotateY(${rotY}deg) scale(${scale})`,
+                      zIndex: isCardHovered ? zIndex + 50 : zIndex,
+                      opacity: isCardHovered ? 1 : opacity,
+                      backfaceVisibility: 'hidden',
+                      WebkitBackfaceVisibility: 'hidden',
+                      willChange: 'transform, opacity',
+                      transition: isDragging
+                        ? 'none'
+                        : 'transform 620ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
+                      pointerEvents: opacity > 0.25 ? 'auto' : 'none',
                     }}
-                    className={`absolute flex flex-col items-center justify-center select-none ${
-                      isCenter ? 'cursor-pointer hover:!scale-105' : 'cursor-pointer hover:!opacity-100'
-                    }`}
+                    className="absolute flex items-center justify-center select-none"
                   >
-                    {/* Floating Product Card */}
+                    {/* INNER wrapper handles ONLY hover lift, glow & sheen — ZERO conflict with 3D orbit! */}
                     <div
-                      className={`group relative flex flex-col items-center rounded-3xl p-4 sm:p-5 w-52 sm:w-64 border transition-all duration-300 ${
+                      className={`group relative flex flex-col items-center rounded-3xl p-4 sm:p-5 w-52 sm:w-64 border cursor-pointer will-change-transform transition-all duration-300 ease-out overflow-hidden ${
                         isCenter
-                          ? 'bg-white dark:bg-[#132019] shadow-[0_25px_60px_rgba(22,56,43,0.24)] border-gold/90 ring-4 ring-gold/20'
-                          : 'bg-white/90 dark:bg-[#132019]/90 shadow-lg border-line/70 dark:border-line hover:bg-white dark:hover:bg-[#132019] hover:border-gold/50'
+                          ? 'bg-white dark:bg-[#132019] border-gold/90 shadow-[0_24px_55px_rgba(22,56,43,0.22),0_0_0_3px_rgba(198,145,46,0.20)] hover:-translate-y-2 hover:scale-[1.035] hover:shadow-[0_32px_70px_rgba(22,56,43,0.28),0_0_0_3px_rgba(198,145,46,0.48),0_0_28px_rgba(198,145,46,0.22)]'
+                          : 'bg-white/95 dark:bg-[#132019]/95 border-line/75 dark:border-line shadow-lg hover:-translate-y-1.5 hover:scale-[1.03] hover:border-gold/75 hover:shadow-[0_20px_45px_rgba(22,56,43,0.22),0_0_0_2px_rgba(198,145,46,0.35)]'
                       }`}
                     >
-                      {/* Top Pill / Active Indicator */}
-                      <div className="w-full flex items-center justify-between mb-2">
+                      {/* Smooth Diagonal Sheen Sweep on Hover */}
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-[-20deg] transition-transform duration-700 ease-out group-hover:translate-x-[180%] z-20"
+                      />
+
+                      {/* Top Pill / Position Tag */}
+                      <div className="relative z-10 w-full flex items-center justify-between gap-2 mb-2.5">
                         <span
-                          className={`rounded-full px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider ${
+                          className={`rounded-full px-2.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider shrink-0 transition-colors ${
                             isCenter
                               ? 'bg-gold/25 text-[#16382b] dark:text-gold border border-gold/50'
-                              : 'bg-line/40 dark:bg-white/10 text-ink/50 dark:text-paper/60'
+                              : 'bg-line/40 dark:bg-white/10 text-ink/60 dark:text-paper/65 group-hover:bg-gold/20 group-hover:text-[#16382b]'
                           }`}
                         >
-                          {isCenter ? '⭐ SPOTLIGHT' : isLeft ? '◀ PREVIOUS' : isRight ? 'NEXT ▶' : 'ORBITING'}
+                          {isCenter ? '★ SPOTLIGHT' : isLeft ? '◀ PREV' : isRight ? 'NEXT ▶' : `#${originalIndex + 1}`}
                         </span>
 
-                        <span className="text-[10px] font-mono text-ink/45 dark:text-paper/45 font-semibold truncate max-w-[90px]">
+                        <span className="text-[10px] font-mono text-ink/50 dark:text-paper/50 font-semibold truncate">
                           {item.segment?.name || item.category || watermarkText}
                         </span>
                       </div>
 
-                      {/* Product Pouch / Canister Image - Background Fit */}
-                      <div className="relative h-32 sm:h-44 w-full flex items-center justify-center overflow-hidden rounded-2xl bg-[#faf8f4] dark:bg-[#0d1611] transition-transform duration-500 group-hover:scale-105">
-                        <img
-                          src={asset(item.image)}
-                          alt={item.name}
-                          className="h-full w-full object-cover object-center"
-                          onError={(e) => {
-                            e.target.src = '/NMC logo.png';
-                          }}
-                        />
-
-                        {/* Center Card Halo Glow */}
-                        {isCenter && (
-                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-gold/15 to-transparent rounded-2xl" />
+                      {/* Product Image Frame with Stable Smooth Zoom */}
+                      <div className="relative h-32 sm:h-44 w-full flex items-center justify-center overflow-hidden rounded-2xl bg-[#faf8f4] dark:bg-[#0d1611] border border-line/40">
+                        {item.image ? (
+                          <img
+                            src={asset(item.image)}
+                            alt={item.name}
+                            draggable={false}
+                            className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                            onError={(e) => {
+                              e.currentTarget.onerror = null;
+                              e.currentTarget.src = '/NMC logo.png';
+                              e.currentTarget.className = 'h-full w-full object-contain p-5';
+                            }}
+                          />
+                        ) : (
+                          <img
+                            src="/NMC logo.png"
+                            alt={item.name}
+                            draggable={false}
+                            className="h-full w-full object-contain p-5 opacity-80"
+                          />
                         )}
+
+                        {/* Subtle Bottom Gradient Reveal on Hover */}
+                        <div
+                          className={`pointer-events-none absolute inset-0 bg-gradient-to-t transition-opacity duration-300 ${
+                            isCenter
+                              ? 'from-gold/20 via-transparent to-transparent opacity-100'
+                              : 'from-[#16382b]/20 via-transparent to-transparent opacity-0 group-hover:opacity-100'
+                          }`}
+                        />
                       </div>
 
-                      {/* Name & Interactive Action */}
-                      <div className="mt-3 text-center w-full">
-                        <h4 className="font-display text-xs sm:text-sm font-bold text-ink dark:text-paper truncate leading-tight">
+                      {/* Product Info & Action */}
+                      <div className="relative z-10 mt-3 text-center w-full">
+                        <h4 className="font-display text-xs sm:text-sm font-bold text-ink dark:text-paper truncate leading-tight transition-colors group-hover:text-[#16382b] dark:group-hover:text-gold">
                           {item.name}
                         </h4>
 
@@ -509,12 +583,12 @@ export default function ProductShowcaseArc({
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
-                              navigate(`/product-details/${item.slug}`);
+                              if (item.slug) navigate(`/product-details/${item.slug}`);
                             }}
-                            className="mt-2.5 inline-flex items-center justify-center gap-1.5 w-full rounded-xl py-2 text-xs font-bold transition shadow-sm bg-[#16382b] dark:bg-gold text-gold dark:text-[#0d1611] hover:bg-[#1a4334] dark:hover:brightness-110"
+                            className="mt-2.5 inline-flex items-center justify-center gap-1.5 w-full rounded-xl py-2 text-xs font-bold transition-all duration-300 shadow-sm bg-[#16382b] dark:bg-gold text-gold dark:text-[#0d1611] hover:bg-[#1e4d3b] hover:shadow-md active:scale-[0.98]"
                           >
                             <span>{t('inspectSpec') || 'Inspect Spec'}</span>
-                            <span>→</span>
+                            <span className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
                           </button>
                         ) : (
                           <button
@@ -523,19 +597,12 @@ export default function ProductShowcaseArc({
                               e.stopPropagation();
                               jumpToIndex(originalIndex);
                             }}
-                            className="mt-2.5 inline-flex items-center justify-center gap-1.5 w-full rounded-xl py-2 text-[11px] font-bold transition shadow-sm bg-line/40 dark:bg-white/10 text-ink/80 dark:text-paper/80 hover:bg-[#16382b] hover:text-white"
+                            className="mt-2.5 inline-flex items-center justify-center gap-1.5 w-full rounded-xl py-2 text-[11px] font-bold transition-all duration-300 bg-line/40 dark:bg-white/10 text-ink/80 dark:text-paper/80 group-hover:bg-[#16382b] group-hover:text-gold"
                           >
-                            <span>↻ Rotate to Spotlight</span>
+                            <span>↻ Focus Product</span>
                           </button>
                         )}
                       </div>
-
-                      {/* Side Tooltip hint */}
-                      {!isCenter && (
-                        <div className="absolute -top-3 rounded-full bg-forest px-2.5 py-0.5 text-[9px] font-bold text-gold shadow-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                          Click to bring forward ↻
-                        </div>
-                      )}
                     </div>
                   </div>
                 );
@@ -543,37 +610,48 @@ export default function ProductShowcaseArc({
             </div>
           </div>
 
+          {/* Quick Jump Dot Indicators (when <= 12 items) */}
+          {totalItems > 1 && totalItems <= 12 && (
+            <div className="mt-1 flex items-center justify-center gap-1.5">
+              {showcaseItems.map((it, idx) => {
+                const active = idx === normalizedIndex;
+                return (
+                  <button
+                    key={it._id || idx}
+                    type="button"
+                    onClick={() => jumpToIndex(idx)}
+                    aria-label={`Show ${it.name}`}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      active ? 'w-6 bg-gold shadow-sm' : 'w-2 bg-ink/20 dark:bg-paper/25 hover:bg-gold/60'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+          )}
+
           {/* Interactive Control HUD & Timer Ring */}
           <div className="mt-3 flex flex-wrap items-center justify-center gap-3">
-            {/* Previous Button */}
             <button
               type="button"
               onClick={rotateWheelPrev}
-              className="h-10 w-10 rounded-full bg-white dark:bg-[#132019] border border-line dark:border-line text-ink dark:text-paper font-bold shadow-sm hover:bg-forest hover:text-gold transition flex items-center justify-center text-sm"
+              disabled={totalItems <= 1}
+              className="h-10 w-10 rounded-full bg-white dark:bg-[#132019] border border-line dark:border-line text-ink dark:text-paper font-bold shadow-sm hover:bg-forest hover:text-gold hover:border-gold/50 transition flex items-center justify-center text-sm disabled:opacity-40"
               title="Rotate Left"
               aria-label="Spin previous"
             >
               ◀
             </button>
 
-            {/* Auto-Spin Toggle with Circular SVG HUD Timer */}
             <button
               type="button"
-              onClick={() => setIsWheelAutoSpinning(!isWheelAutoSpinning)}
-              className="relative rounded-full bg-white dark:bg-[#132019] pl-3.5 pr-4 py-2 text-xs font-bold text-ink dark:text-paper border border-line dark:border-line shadow-sm hover:bg-line/20 dark:hover:bg-white/10 transition flex items-center gap-2.5"
+              onClick={() => setIsWheelAutoSpinning((prev) => !prev)}
+              className="relative rounded-full bg-white dark:bg-[#132019] pl-3.5 pr-4 py-2 text-xs font-bold text-ink dark:text-paper border border-line dark:border-line shadow-sm hover:border-gold/60 transition flex items-center gap-2.5"
             >
-              {/* Circular HUD countdown progress ring */}
               <div className="relative h-5 w-5 flex items-center justify-center">
                 <svg className="h-5 w-5 -rotate-90" viewBox="0 0 24 24">
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r="9"
-                    className="stroke-line/60"
-                    strokeWidth="2.5"
-                    fill="none"
-                  />
-                  {isWheelAutoSpinning && !isHovered && (
+                  <circle cx="12" cy="12" r="9" className="stroke-line/60" strokeWidth="2.5" fill="none" />
+                  {isWheelAutoSpinning && !isHovered && !isDragging && (
                     <circle
                       cx="12"
                       cy="12"
@@ -581,7 +659,7 @@ export default function ProductShowcaseArc({
                       className="stroke-gold transition-all duration-100 ease-linear"
                       strokeWidth="2.5"
                       strokeDasharray="56.5"
-                      strokeDashoffset={56.5 - (56.5 * progress) / 100}
+                      strokeDashoffset={56.5 - (56.5 * Math.min(100, progress)) / 100}
                       fill="none"
                       strokeLinecap="round"
                     />
@@ -591,57 +669,46 @@ export default function ProductShowcaseArc({
               </div>
 
               <span>
-                {isWheelAutoSpinning
-                  ? isHovered
-                    ? 'Paused (Hovering)'
-                    : 'Auto-Spin Active'
-                  : 'Resume Auto-Spin'}
+                {isWheelAutoSpinning ? (isHovered ? 'Paused (Hovering)' : 'Auto-Spin Active') : 'Resume Auto-Spin'}
               </span>
             </button>
 
-            {/* Next Button */}
             <button
               type="button"
               onClick={rotateWheelNext}
-              className="h-10 w-10 rounded-full bg-white border border-line text-ink font-bold shadow-sm hover:bg-forest hover:text-gold transition flex items-center justify-center text-sm"
+              disabled={totalItems <= 1}
+              className="h-10 w-10 rounded-full bg-white dark:bg-[#132019] border border-line dark:border-line text-ink dark:text-paper font-bold shadow-sm hover:bg-forest hover:text-gold hover:border-gold/50 transition flex items-center justify-center text-sm disabled:opacity-40"
               title="Rotate Right"
               aria-label="Spin next"
             >
               ▶
             </button>
 
-            {/* Position Indicator Badge */}
-            <span className="font-mono text-xs text-ink/60 bg-white/80 px-3 py-2 rounded-full border border-line/60 shadow-sm flex items-center gap-1.5">
+            <span className="font-mono text-xs text-ink/65 dark:text-paper/70 bg-white/85 dark:bg-[#132019] px-3 py-2 rounded-full border border-line/60 shadow-sm flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-gold" />
               <span>
-                {normalizedIndex + 1} of {totalItems}
+                {normalizedIndex + 1} / {totalItems}
               </span>
             </span>
 
-            {/* Interactive hint */}
-            <span className="hidden sm:inline-block text-[11px] font-mono text-ink/40 ml-1">
-              (Drag to spin or click any item)
+            <span className="hidden sm:inline-block text-[11px] font-mono text-ink/45 dark:text-paper/45 ml-1">
+              (Drag, click, or use ← → keys)
             </span>
           </div>
         </div>
       )}
 
       {/* ============================================================ */}
-      {/* VIEW 2: CURVED FAN ARC (AUTO-ROTATING PRODUCT CARDS)         */}
+      {/* VIEW 2: CURVED FAN ARC (FIXED STABLE HOVER)                  */}
       {/* ============================================================ */}
       {viewMode === 'arc' && (
         <div
           className="relative z-10 mt-8 sm:mt-12 flex flex-col items-center select-none"
-          onMouseEnter={() => {
-            arcHoverRef.current = true;
-          }}
-          onMouseLeave={() => {
-            arcHoverRef.current = false;
-          }}
+          onMouseEnter={() => setIsArcHovered(true)}
+          onMouseLeave={() => setIsArcHovered(false)}
         >
-          {/* Fan Arc Display Stage */}
-          <div className="relative flex items-center justify-center min-h-[310px] sm:min-h-[380px] w-full max-w-5xl px-2">
-            <div className="flex items-center justify-center gap-1 sm:gap-4 w-full">
+          <div className="relative flex items-center justify-center min-h-[320px] sm:min-h-[390px] w-full max-w-5xl px-2">
+            <div className="flex items-center justify-center gap-2 sm:gap-4 w-full">
               {arcSlotConfigs.map((cfg) => {
                 if (isMobile && (cfg.slotOffset === -2 || cfg.slotOffset === 2)) return null;
                 const itemIndex = (arcCenterIndex + cfg.slotOffset + totalItems * 10) % totalItems;
@@ -656,78 +723,85 @@ export default function ProductShowcaseArc({
                     onClick={() => {
                       if (!isCenter) {
                         setArcCenterIndex(itemIndex);
-                      } else {
+                      } else if (item.slug) {
                         navigate(`/product-details/${item.slug}`);
                       }
                     }}
                     style={{
-                      transform: `translateY(${cfg.translateY}px) rotate(${cfg.rotate}deg) scale(${cfg.scale})`,
+                      transform: `translate3d(0px, ${cfg.translateY}px, 0px) rotate(${cfg.rotate}deg) scale(${cfg.scale})`,
                       zIndex: cfg.zIndex,
                       opacity: cfg.opacity,
+                      transition: 'transform 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 400ms ease',
+                      willChange: 'transform, opacity',
                     }}
-                    className={`group relative flex flex-col items-center transition-all duration-700 cursor-pointer ${
-                      isCenter
-                        ? 'hover:!scale-115 hover:!translate-y-[-16px] hover:!z-40'
-                        : 'hover:!opacity-100 hover:!scale-100'
-                    }`}
+                    className="relative flex flex-col items-center cursor-pointer"
                   >
-                    {/* Standup Pouch Container with background fit image */}
-                    <div
-                      className={`relative h-44 w-32 sm:h-64 sm:w-44 overflow-hidden rounded-3xl transition-all duration-300 ${
-                        isCenter
-                          ? 'bg-white/95 dark:bg-[#132019] border-2 border-gold shadow-[0_20px_45px_rgba(22,56,43,0.22)]'
-                          : 'bg-white/80 dark:bg-[#132019]/80 border border-line/60 dark:border-line shadow-md hover:bg-white dark:hover:bg-[#132019]'
-                      }`}
-                    >
-                      {/* Center Highlight Pill */}
-                      {isCenter && (
-                        <div className="absolute top-2 inset-x-0 z-10 flex justify-center">
-                          <span className="rounded-full bg-forest/90 dark:bg-gold/90 backdrop-blur px-3 py-0.5 font-mono text-[9px] font-bold text-gold dark:text-[#0d1611] uppercase tracking-wider shadow border border-gold/40">
-                            ⭐ ACTIVE
-                          </span>
-                        </div>
-                      )}
+                    {/* INNER hover wrapper — zero conflict with arc transform! */}
+                    <div className="group flex flex-col items-center transition-transform duration-300 ease-out hover:-translate-y-2 hover:scale-[1.05]">
+                      <div
+                        className={`relative h-44 w-32 sm:h-64 sm:w-44 overflow-hidden rounded-3xl transition-all duration-300 ${
+                          isCenter
+                            ? 'bg-white/95 dark:bg-[#132019] border-2 border-gold shadow-[0_20px_45px_rgba(22,56,43,0.22)] group-hover:shadow-[0_28px_60px_rgba(22,56,43,0.30),0_0_24px_rgba(198,145,46,0.25)]'
+                            : 'bg-white/85 dark:bg-[#132019]/85 border border-line/65 dark:border-line shadow-md group-hover:border-gold/75 group-hover:shadow-xl'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-[-20deg] transition-transform duration-700 ease-out group-hover:translate-x-[180%] z-20"
+                        />
 
-                      <img
-                        src={asset(item.image)}
-                        alt={item.name}
-                        className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
-                        onError={(e) => {
-                          e.target.src = '/NMC logo.png';
-                        }}
-                      />
+                        {isCenter && (
+                          <div className="absolute top-2 inset-x-0 z-10 flex justify-center">
+                            <span className="rounded-full bg-forest/90 dark:bg-gold/90 backdrop-blur px-3 py-0.5 font-mono text-[9px] font-bold text-gold dark:text-[#0d1611] uppercase tracking-wider shadow border border-gold/40">
+                              ★ ACTIVE
+                            </span>
+                          </div>
+                        )}
+
+                        {item.image ? (
+                          <img
+                            src={asset(item.image)}
+                            alt={item.name}
+                            draggable={false}
+                            className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                            onError={(e) => {
+                              e.currentTarget.onerror = null;
+                              e.currentTarget.src = '/NMC logo.png';
+                              e.currentTarget.className = 'h-full w-full object-contain p-4';
+                            }}
+                          />
+                        ) : (
+                          <img
+                            src="/NMC logo.png"
+                            alt={item.name}
+                            draggable={false}
+                            className="h-full w-full object-contain p-4 opacity-80"
+                          />
+                        )}
+                      </div>
+
+                      <div
+                        className={`mt-2.5 max-w-[160px] truncate rounded-full px-3 py-1 text-[11px] font-bold shadow-md border transition-all duration-300 ${
+                          isCenter
+                            ? 'bg-[#16382b] dark:bg-gold text-gold dark:text-[#0d1611] border-gold/40 opacity-100 font-extrabold'
+                            : 'bg-white/95 dark:bg-[#132019] text-[#16382b] dark:text-gold border-line/60 dark:border-line opacity-0 group-hover:opacity-100'
+                        }`}
+                      >
+                        {item.name} {isCenter && '→'}
+                      </div>
                     </div>
-
-                    {/* Product Name Tag */}
-                    <div
-                      className={`mt-2.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-bold shadow-md border transition-all duration-300 ${
-                        isCenter
-                          ? 'bg-[#16382b] dark:bg-gold text-gold dark:text-[#0d1611] border-gold/40 opacity-100 font-extrabold'
-                          : 'bg-white/95 dark:bg-[#132019] text-[#16382b] dark:text-gold border-line/60 dark:border-line opacity-0 group-hover:opacity-100'
-                      }`}
-                    >
-                      {item.name} {isCenter && '→'}
-                    </div>
-
-                    {/* Click hint for side cards */}
-                    {!isCenter && (
-                      <span className="mt-1 text-[9px] font-mono text-ink/40 dark:text-paper/40 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                        Click to center ↻
-                      </span>
-                    )}
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Curved Fan Arc Controls & Progress Indicator */}
           <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
               onClick={() => rotateArc('prev')}
-              className="h-9 w-9 rounded-full bg-white dark:bg-[#132019] border border-line dark:border-line text-ink dark:text-paper font-bold shadow-sm hover:bg-forest hover:text-gold transition flex items-center justify-center text-xs"
-              title="Previous Food Product"
+              disabled={totalItems <= 1}
+              className="h-9 w-9 rounded-full bg-white dark:bg-[#132019] border border-line dark:border-line text-ink dark:text-paper font-bold shadow-sm hover:bg-forest hover:text-gold transition flex items-center justify-center text-xs disabled:opacity-40"
               aria-label="Rotate previous"
             >
               ◀
@@ -735,8 +809,8 @@ export default function ProductShowcaseArc({
 
             <button
               type="button"
-              onClick={() => setIsArcSpinning(!isArcSpinning)}
-              className="rounded-full bg-white dark:bg-[#132019] px-3.5 py-1.5 text-xs font-bold text-ink dark:text-paper border border-line dark:border-line shadow-sm hover:bg-line/20 dark:hover:bg-white/10 transition flex items-center gap-1.5"
+              onClick={() => setIsArcSpinning((prev) => !prev)}
+              className="rounded-full bg-white dark:bg-[#132019] px-3.5 py-1.5 text-xs font-bold text-ink dark:text-paper border border-line dark:border-line shadow-sm hover:border-gold/60 transition flex items-center gap-1.5"
             >
               <span>{isArcSpinning ? '⏸' : '▶'}</span>
               <span>{isArcSpinning ? 'Pause Auto-Rotation' : 'Resume Auto-Rotation'}</span>
@@ -745,16 +819,15 @@ export default function ProductShowcaseArc({
             <button
               type="button"
               onClick={() => rotateArc('next')}
-              className="h-9 w-9 rounded-full bg-white dark:bg-[#132019] border border-line dark:border-line text-ink dark:text-paper font-bold shadow-sm hover:bg-forest hover:text-gold transition flex items-center justify-center text-xs"
-              title="Next Food Product"
+              disabled={totalItems <= 1}
+              className="h-9 w-9 rounded-full bg-white dark:bg-[#132019] border border-line dark:border-line text-ink dark:text-paper font-bold shadow-sm hover:bg-forest hover:text-gold transition flex items-center justify-center text-xs disabled:opacity-40"
               aria-label="Rotate next"
             >
               ▶
             </button>
 
-            {/* Position indicator */}
-            <span className="font-mono text-xs text-ink/50 dark:text-paper/60 bg-white/70 dark:bg-white/10 px-2.5 py-1 rounded-full border border-line/50 dark:border-line">
-              {arcCenterIndex + 1} of {totalItems}
+            <span className="font-mono text-xs text-ink/55 dark:text-paper/65 bg-white/80 dark:bg-white/10 px-2.5 py-1 rounded-full border border-line/50 dark:border-line">
+              {arcCenterIndex + 1} / {totalItems}
             </span>
           </div>
         </div>

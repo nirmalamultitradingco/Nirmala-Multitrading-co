@@ -341,7 +341,7 @@ export default function TradeMitraChatbot() {
                   <h3 className="font-display text-sm font-extrabold tracking-tight text-white">
                     {botConfig.botName}
                   </h3>
-                  <span className="rounded bg-gold/20 px-1.5 py-0.2 text-[9px] font-mono font-bold uppercase text-gold">
+                  <span className="rounded bg-gold/20 px-1.5 py-0.5 text-[9px] font-mono font-bold uppercase text-gold">
                     AI Sourcing
                   </span>
                 </div>

@@ -8,6 +8,7 @@ import EmptyState from '../components/EmptyState.jsx';
 import DynamicPageSection from '../components/DynamicPageSection.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useSiteContent } from '../context/SiteContentContext.jsx';
+import { onLiveSync } from '../utils/liveSync.js';
 
 export default function Products() {
   const { t } = useLanguage();
@@ -28,26 +29,48 @@ export default function Products() {
   }, [contextSiteContent]);
 
   useEffect(() => {
-    api.get('/segments').then((r) => setSegments(r.data || [])).catch(() => {});
-    if (!contextSiteContent) {
-      api.get('/site-content').then((r) => setSiteContent(r.data)).catch(() => {});
-    }
-  }, [contextSiteContent]);
+    const loadSegs = () => api.get('/segments', { params: { _t: Date.now() } }).then((r) => setSegments(r.data || [])).catch(() => {});
+    loadSegs();
+    return onLiveSync('segments', loadSegs);
+  }, []);
 
   useEffect(() => {
-    setLoading(true);
-    api
-      .get('/products', {
-        params: {
-          segment: explicitSegmentSlug || undefined,
-          search: searchQuery || undefined,
-          page,
-          limit: 18,
-        },
-      })
-      .then((r) => setData(r.data))
-      .catch(() => setData({ products: [], pages: 1, page: 1, total: 0 }))
-      .finally(() => setLoading(false));
+    let active = true;
+    const loadProducts = () => {
+      setLoading(true);
+      api
+        .get('/products', {
+          params: {
+            segment: explicitSegmentSlug || undefined,
+            search: searchQuery || undefined,
+            page,
+            limit: 18,
+            _t: Date.now(),
+          },
+        })
+        .then((r) => {
+          if (!active) return;
+          const payload = r.data || {};
+          setData({
+            products: Array.isArray(payload.products) ? payload.products : [],
+            pages: Number(payload.pages) || 1,
+            page: Number(payload.page) || 1,
+            total: Number(payload.total) || 0,
+          });
+        })
+        .catch(() => {
+          if (active) setData({ products: [], pages: 1, page: 1, total: 0 });
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    };
+    loadProducts();
+    const unsub = onLiveSync(['products', 'segments'], loadProducts);
+    return () => {
+      active = false;
+      unsub();
+    };
   }, [explicitSegmentSlug, searchQuery, page]);
 
   // Resolve effective segment: auto-detect segment when a product is searched

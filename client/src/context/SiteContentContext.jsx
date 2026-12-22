@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useState, useCallback } from 'rea
 import api, { asset } from '../api/axios.js';
 import { BRAND } from '../config.js';
 import { createAlignedFavicon } from '../utils/faviconAligner.js';
+import { onLiveSync } from '../utils/liveSync.js';
+import { cleanVideoUrl, cleanImageUrl } from '../utils/mediaFilter.js';
 
 export { createAlignedFavicon };
 
@@ -109,19 +111,49 @@ const defaultLoader = {
   subtitle: 'Connecting Trusted Indian Agro-Food Products Globally',
   statusText: 'Preparing Premium Consignments…',
   badgeText: 'APEDA • SPICE BOARD INDIA • FSSAI',
-  durationSeconds: 2.5,
-  imageFit: 'cover',
+  durationSeconds: 2.0,
+  imageFit: 'contain',
   showProgress: true,
 };
 
 const CACHE_KEY = 'nmc_site_content_cache';
+
+const sanitizeSiteContent = (data) => {
+  if (!data || typeof data !== 'object') return data;
+  const next = { ...data };
+  if (next.homeHero && Array.isArray(next.homeHero.items)) {
+    next.homeHero = {
+      ...next.homeHero,
+      items: next.homeHero.items.map((item) => ({
+        ...item,
+        video: cleanVideoUrl(item?.video),
+        image: cleanImageUrl(item?.image),
+      })),
+    };
+  }
+  if (next.brochuresHero) {
+    next.brochuresHero = {
+      ...next.brochuresHero,
+      video: cleanVideoUrl(next.brochuresHero.video),
+      image: cleanImageUrl(next.brochuresHero.image),
+    };
+  }
+  if (next.blogHero) {
+    next.blogHero = {
+      ...next.blogHero,
+      video: cleanVideoUrl(next.blogHero.video),
+      image: cleanImageUrl(next.blogHero.image),
+    };
+  }
+  return next;
+};
 
 const getInitialContent = () => {
   try {
     const cached = typeof window !== 'undefined' ? window.localStorage.getItem(CACHE_KEY) : null;
     if (cached) {
       const parsed = JSON.parse(cached);
-      if (parsed && typeof parsed === 'object') return parsed;
+      if (parsed && typeof parsed === 'object') return sanitizeSiteContent(parsed);
     }
   } catch {}
   return null;
@@ -142,10 +174,11 @@ export function SiteContentProvider({ children }) {
 
   const fetchContent = useCallback(async () => {
     try {
-      const res = await api.get('/site-content');
-      setSiteContent(res.data);
+      const res = await api.get('/site-content', { params: { _t: Date.now() } });
+      const clean = sanitizeSiteContent(res.data);
+      setSiteContent(clean);
       try {
-        window.localStorage.setItem(CACHE_KEY, JSON.stringify(res.data));
+        window.localStorage.setItem(CACHE_KEY, JSON.stringify(clean));
       } catch {}
     } catch (err) {
       console.warn('Could not load site-content from API, using defaults:', err.message);
@@ -157,9 +190,9 @@ export function SiteContentProvider({ children }) {
   useEffect(() => {
     fetchContent();
 
-    const handleUpdate = () => {
+    const unsubscribeSync = onLiveSync('site-content', () => {
       fetchContent();
-    };
+    });
 
     const handleStorage = (e) => {
       if (e.key === CACHE_KEY && e.newValue) {
@@ -172,10 +205,9 @@ export function SiteContentProvider({ children }) {
       }
     };
 
-    window.addEventListener('site-content-updated', handleUpdate);
     window.addEventListener('storage', handleStorage);
     return () => {
-      window.removeEventListener('site-content-updated', handleUpdate);
+      unsubscribeSync();
       window.removeEventListener('storage', handleStorage);
     };
   }, [fetchContent]);
@@ -210,23 +242,25 @@ export function SiteContentProvider({ children }) {
       }
     };
 
-    // 1. If an aligned square data URL is already saved, use it directly
+    // 1. If an aligned square data URL is explicitly saved from admin CMS, use it directly
     if (alignedDataUrl && alignedDataUrl.startsWith('data:image/')) {
       applyFaviconHref(alignedDataUrl);
     }
-    // 2. If a custom photo/image was uploaded, automatically align and square-frame it
+    // 2. If a custom photo/image was uploaded (other than the default company favicon), align and square-frame it
     else if (
       rawFavicon &&
       rawFavicon !== '/favicon.svg' &&
+      rawFavicon !== '/favicon.ico' &&
+      rawFavicon !== '/favicon-32x32.png' &&
       (rawFavicon.startsWith('/') || rawFavicon.startsWith('http') || rawFavicon.startsWith('data:'))
     ) {
       const fullUrl = asset(rawFavicon);
       applyFaviconHref(fullUrl);
       createAlignedFavicon(fullUrl, {
         fit: headerData.faviconFit || 'contain',
-        shape: headerData.faviconShape || 'rounded',
-        bg: headerData.faviconBg || 'transparent',
-        padding: headerData.faviconPadding ?? 10,
+        shape: headerData.faviconShape || 'circle',
+        bg: headerData.faviconBg || '#ffffff',
+        padding: headerData.faviconPadding ?? 4,
         scale: headerData.faviconScale ?? 100,
         offsetX: headerData.faviconOffsetX ?? 0,
         offsetY: headerData.faviconOffsetY ?? 0,
@@ -236,11 +270,19 @@ export function SiteContentProvider({ children }) {
         }
       });
     }
-    // 3. Dynamic SVG vector initials & ribbon badge
-    else if (favText || favSubtext) {
-      applyFaviconHref(generateSvgFavicon(favText || 'NMC', favSubtext || 'EXPORTS'));
-    } else {
-      applyFaviconHref('/favicon.svg');
+    // 3. Default to the official company logo favicons generated in /public
+    else {
+      const iconLinks = [
+        { sel: 'link[rel="icon"][type="image/svg+xml"]', href: '/favicon.svg?v=2' },
+        { sel: 'link[rel="icon"][sizes="32x32"]', href: '/favicon-32x32.png?v=2' },
+        { sel: 'link[rel="icon"][sizes="16x16"]', href: '/favicon-16x16.png?v=2' },
+        { sel: 'link[rel="shortcut icon"]', href: '/favicon.ico?v=2' },
+        { sel: 'link[rel="apple-touch-icon"]', href: '/apple-touch-icon.png?v=2' },
+      ];
+      iconLinks.forEach(({ sel, href }) => {
+        const el = document.querySelector(sel);
+        if (el) el.href = href;
+      });
     }
 
     // Dynamic website title for public pages

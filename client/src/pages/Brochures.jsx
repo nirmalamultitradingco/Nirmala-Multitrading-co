@@ -5,6 +5,8 @@ import Loader from '../components/Loader.jsx';
 import DynamicPageSection from '../components/DynamicPageSection.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { useSiteContent } from '../context/SiteContentContext.jsx';
+import { cleanVideoUrl, cleanImageUrl } from '../utils/mediaFilter.js';
+import { onLiveSync } from '../utils/liveSync.js';
 
 const DEFAULT_HERO_BADGES = [
   { text: 'Verified Export Specs', color: 'gold', link: '' },
@@ -57,7 +59,8 @@ export default function Brochures() {
     .map((b) => (typeof b === 'string' ? { text: b, color: 'gold', link: '' } : b))
     .filter((b) => b && b.text && b.text.trim().length > 0);
 
-  const videoSrc = hero.video || hero.buyerAssurance?.video || '/api/uploads/gemini-generated-video-923e538d-1791485257740.mp4';
+  const videoSrc = cleanVideoUrl(hero.video || hero.buyerAssurance?.video);
+  const heroImageSrc = cleanImageUrl(hero.image);
 
   // Load brochures and segments
   const loadData = () => {
@@ -80,6 +83,7 @@ export default function Brochures() {
   useEffect(() => {
     loadData();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    return onLiveSync(['brochures', 'segments'], loadData);
   }, []);
 
   // Calculate brochure counts per segment
@@ -104,7 +108,7 @@ export default function Brochures() {
             <video
               key={videoSrc}
               src={asset(videoSrc)}
-              poster={hero.image ? asset(hero.image) : undefined}
+              poster={heroImageSrc ? asset(heroImageSrc) : undefined}
               autoPlay
               loop
               muted={isMuted}
@@ -112,13 +116,21 @@ export default function Brochures() {
               preload="metadata"
               className="w-full h-full object-cover scale-105"
             />
-          ) : hero.image ? (
+          ) : heroImageSrc ? (
             <img
-              src={asset(hero.image)}
+              src={asset(heroImageSrc)}
               alt={hero.title || 'Export Product Catalogues & Line Cards'}
               className="w-full h-full object-cover"
             />
-          ) : null}
+          ) : (
+            <div
+              className="w-full h-full"
+              style={{
+                background:
+                  'radial-gradient(circle at 20% 30%, rgba(35, 92, 62, 0.65) 0%, transparent 55%), radial-gradient(circle at 80% 70%, rgba(198, 145, 46, 0.25) 0%, transparent 45%), linear-gradient(135deg, #07130e 0%, #102a1f 55%, #07130e 100%)',
+              }}
+            />
+          )}
         </div>
 
         {/* Multi-layer Luxury Exporter Gradients (optimized so video covers 100% of small screen vibrantly) */}

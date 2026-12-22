@@ -25,7 +25,7 @@ export const PAGE_STARTER_TEMPLATES = {
         description: 'Operating out of western India’s premier container terminals, we coordinate direct feeder sailings, expedited customs clearance, and refrigerated/dry stuffing for global supermarket chains.',
         layout: 'split_left',
         aspectRatio: '16/9',
-        image: 'https://images.unsplash.com/photo-1578575437130-527eed3abbec?auto=format&fit=crop&w=900&q=80',
+        image: '',
         badge: 'PORT DIRECT INMUN1',
         badges: ['✓ Direct Feeder Sailings', '✓ 40+ Destination Hubs', '✓ 24/7 RFID Container Tracking'],
         statNumber: '420+ TEU',
@@ -75,7 +75,7 @@ export const PAGE_STARTER_TEMPLATES = {
         description: 'Our certified processing facilities operate high-capacity optical laser sorting lines, automated gravity separators, and multi-deck pre-cleaners to guarantee 99.5%+ export purity.',
         layout: 'split_right',
         aspectRatio: '4/3',
-        image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
+        image: '',
         badge: '99.5% PURITY',
         badges: ['✓ 100% Optical Laser Sorting', '✓ Automated Magnetic Separators', '✓ Temperature-Controlled Warehousing', '✓ Metal Detector Verified'],
         statNumber: '15,000 MT',
@@ -119,7 +119,7 @@ export const PAGE_STARTER_TEMPLATES = {
         description: 'We supply bulk woven polypropylene (PP) bags, jute gunny bags, multi-wall craft paper sacks, and consumer retail pouches with nitrogen flush for maximum shelf life.',
         layout: 'split_right',
         aspectRatio: '16/9',
-        image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
+        image: '',
         badge: 'EXPORT READY',
         badges: ['✓ 25kg / 50kg PP & Jute Bags', '✓ 1kg to 5kg Retail Pouches', '✓ Heat-Treated ISPM-15 Wooden Pallets', '✓ Container Desiccant Protection'],
         statNumber: '25 MT',
@@ -143,7 +143,7 @@ export const PAGE_STARTER_TEMPLATES = {
         description: 'We partner directly with farmer producer organizations (FPOs) and certified mandis across Gujarat, Rajasthan, and Madhya Pradesh, guaranteeing farm-level traceability and harvest freshness.',
         layout: 'split_left',
         aspectRatio: '4/3',
-        image: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=900&q=80',
+        image: '',
         badge: 'FARM-TO-PORT',
         badges: ['✓ Direct Mandi Tie-ups', '✓ Assured Fair Payment', '✓ Zero Intermediary Wastage'],
         statNumber: '2,500+',
@@ -191,7 +191,7 @@ export const PAGE_STARTER_TEMPLATES = {
         description: 'Our trade desk monitors monsoon patterns, mandi arrivals, export duty updates, and global shipping freight rates to help importers time their forward contracts with high precision.',
         layout: 'split_right',
         aspectRatio: '16/9',
-        image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=900&q=80',
+        image: '',
         badge: 'WEEKLY ADVISORY',
         badges: ['✓ Mandi Arrival Trends', '✓ FOB & CIF Spot Indices', '✓ Regulatory & Tariff Alerts'],
         statNumber: '100%',
@@ -239,7 +239,7 @@ export const PAGE_STARTER_TEMPLATES = {
         description: 'Are you a food manufacturer, spice grinder, or grain miller looking to access stable, recurring export consignments? Nirmala Multitrading Co. connects your products with supermarket shelves across USA, Europe, GCC, and Southeast Asia.',
         layout: 'split_left',
         aspectRatio: '4/3',
-        image: 'https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=80',
+        image: '',
         badge: 'PARTNER DESK',
         badges: ['✓ Direct Export Exposure', '✓ Prompt Payment Settlements', '✓ Global Regulatory Support'],
         statNumber: '40+',
@@ -546,7 +546,7 @@ export default function UniversalPageSectionsEditor({
                 <span className="text-lg leading-none">{page.icon}</span>
                 <span className="text-[11px] font-semibold truncate w-full">{page.label}</span>
                 <span
-                  className={`rounded-full px-2 py-0.2 text-[10px] font-mono font-bold ${
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-mono font-bold ${
                     isSelected
                       ? 'bg-gold text-ink'
                       : count > 0
@@ -700,12 +700,12 @@ export default function UniversalPageSectionsEditor({
                           {layoutInfo.icon} {layoutInfo.label}
                         </span>
                         {sec.aspectRatio && (
-                          <span className="text-[10px] font-mono text-ink/50 border border-line px-1.5 py-0.2 rounded">
+                          <span className="text-[10px] font-mono text-ink/50 border border-line px-1.5 py-0.5 rounded">
                             {sec.aspectRatio}
                           </span>
                         )}
                         {sec.backgroundColor && sec.backgroundColor !== 'default' && (
-                          <span className="text-[10px] font-mono text-moss uppercase px-1.5 py-0.2 rounded bg-forest/5">
+                          <span className="text-[10px] font-mono text-moss uppercase px-1.5 py-0.5 rounded bg-forest/5">
                             theme: {sec.backgroundColor}
                           </span>
                         )}

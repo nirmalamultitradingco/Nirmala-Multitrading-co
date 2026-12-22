@@ -5,16 +5,23 @@ import { asset } from '../api/axios.js';
 
 export default function FirstVisitLoader() {
   const { loader } = useSiteContent();
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(() => {
+    try {
+      return !window.sessionStorage.getItem('nmc_splash_seen');
+    } catch {
+      return false;
+    }
+  });
   const [isExiting, setIsExiting] = useState(false);
   const [playTrigger, setPlayTrigger] = useState(0);
 
   // If disabled from admin CMS
   const isActive = loader ? loader.isActive !== false : true;
 
-  // Direct duration from admin panel (default 2.5s)
-  const baseSeconds = Number(loader?.durationSeconds) || 2.5;
-  const displayDuration = Math.max(800, Math.min(10000, Math.round(baseSeconds * 1000)));
+  // Fast default duration (0.8s max unless admin explicitly configures shorter/longer)
+  const rawSeconds = Number(loader?.durationSeconds);
+  const baseSeconds = !isNaN(rawSeconds) && rawSeconds > 0 ? Math.min(rawSeconds, 1.5) : 0.7;
+  const displayDuration = Math.max(400, Math.round(baseSeconds * 1000));
 
   // Allow triggering a live replay via custom event
   const replayLoader = useCallback(() => {
@@ -30,16 +37,19 @@ export default function FirstVisitLoader() {
   }, [replayLoader]);
 
   useEffect(() => {
-    if (!isActive) {
+    if (!isActive || !visible) {
       setVisible(false);
       window.dispatchEvent(new CustomEvent('nmc:loader-finished'));
       return undefined;
     }
 
-    setIsExiting(false);
-    setVisible(true);
+    try {
+      window.sessionStorage.setItem('nmc_splash_seen', '1');
+    } catch (_) {}
 
-    const fadeMs = Math.max(300, displayDuration - 400);
+    setIsExiting(false);
+
+    const fadeMs = Math.max(150, displayDuration - 250);
 
     const fadeTimer = window.setTimeout(() => {
       setIsExiting(true);
@@ -66,7 +76,7 @@ export default function FirstVisitLoader() {
   const statusText = loader?.statusText !== undefined ? loader.statusText : 'Preparing Premium Consignments…';
   const badgeText = loader?.badgeText !== undefined ? loader.badgeText : 'APEDA • SPICE BOARD INDIA • FSSAI';
   const showProgress = loader?.showProgress !== false;
-  const imageFit = loader?.imageFit || 'cover';
+  const imageFit = loader?.imageFit || 'contain';
 
   const logoSrc = asset(loader?.logo || '/NMC logo.png');
 
@@ -85,18 +95,19 @@ export default function FirstVisitLoader() {
           </div>
         )}
 
-        {/* Brand Logo / Image Frame with Edge-to-Edge Background Fit */}
-        <div className="first-visit-loader__logo-circle overflow-hidden relative">
+        {/* Brand Logo / Image Frame */}
+        <div className="first-visit-loader__logo-circle overflow-hidden relative bg-white">
           <img
             src={logoSrc}
             alt={brandName}
             className={`h-full w-full ${
-              imageFit === 'contain'
-                ? 'object-contain p-2.5'
-                : 'object-cover object-center transition-transform duration-700 ease-out hover:scale-105'
+              imageFit === 'cover'
+                ? 'object-cover object-center'
+                : 'object-contain p-2.5'
             }`}
             onError={(e) => {
-              e.target.src = '/NMC logo.png';
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = '/NMC logo.png';
             }}
           />
         </div>

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 
 import api from '../api/axios.js';
@@ -16,102 +16,70 @@ import GlobalServedMap from '../components/GlobalServedMap.jsx';
 import CertificateSlider from '../components/CertificateSlider.jsx';
 import DynamicPageSection from '../components/DynamicPageSection.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { useSiteContent } from '../context/SiteContentContext.jsx';
+import { onLiveSync } from '../utils/liveSync.js';
 
 export default function Home() {
   const { t } = useLanguage();
+  const { siteContent } = useSiteContent();
   const [data, setData] = useState({
     segments: [],
     featured: [],
     newArrivals: [],
     partners: [],
-    engineerTrade: null,
-    homeHero: null,
   });
 
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    let mounted = true;
+  const loadHomeData = useCallback(async () => {
+    try {
+      const [seg, prodFeatured, prodLatest, part] = await Promise.all([
+        api.get('/segments', { params: { _t: Date.now() } }),
+        api.get('/products', {
+          params: {
+            featured: 'true',
+            limit: 12,
+            _t: Date.now(),
+          },
+        }),
+        api.get('/products', {
+          params: {
+            sort: 'latest',
+            limit: 12,
+            _t: Date.now(),
+          },
+        }),
+        api.get('/partners', { params: { _t: Date.now() } }),
+      ]);
 
-    const loadHomeData = async () => {
-      try {
-        const [seg, prodFeatured, prodLatest, part, content] = await Promise.all([
-          api.get('/segments'),
-          api.get('/products', {
-            params: {
-              featured: 'true',
-              limit: 12,
-            },
-          }),
-          api.get('/products', {
-            params: {
-              sort: 'latest',
-              limit: 12,
-            },
-          }),
-          api.get('/partners'),
-          api.get('/site-content'),
-        ]);
-
-        if (!mounted) return;
-
-        const segments = Array.isArray(seg?.data) ? seg.data : [];
-        const featured = Array.isArray(prodFeatured?.data?.products) ? prodFeatured.data.products : [];
-        const newArrivals = Array.isArray(prodLatest?.data?.products) ? prodLatest.data.products : [];
-        const partners = Array.isArray(part?.data) ? part.data : [];
-        const engineerTrade = content?.data?.engineerTrade || null;
-        const homeHero = content?.data?.homeHero || null;
-        const newArrivalsContent = content?.data?.newArrivals || null;
-        const featuredSection = content?.data?.featuredSection || null;
-        const exploreProductsSection = content?.data?.exploreProductsSection || null;
-        const partnersSection = content?.data?.partnersSection || null;
-        const homeCta = content?.data?.homeCta || null;
-        const pageSections = Array.isArray(content?.data?.pageSections?.home) ? content.data.pageSections.home : [];
-
-        setData({
-          segments,
-          featured,
-          newArrivals,
-          partners,
-          engineerTrade,
-          homeHero,
-          newArrivalsContent,
-          featuredSection,
-          exploreProductsSection,
-          partnersSection,
-          homeCta,
-          pageSections,
-        });
-      } catch (error) {
-        console.error('Home page API error:', error);
-
-        if (!mounted) return;
-
-        setData({
-          segments: [],
-          featured: [],
-          newArrivals: [],
-          partners: [],
-          engineerTrade: null,
-          newArrivalsContent: null,
-          featuredSection: null,
-          exploreProductsSection: null,
-          partnersSection: null,
-          homeCta: null,
-        });
-      } finally {
-        if (mounted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    loadHomeData();
-
-    return () => {
-      mounted = false;
-    };
+      setData({
+        segments: Array.isArray(seg?.data) ? seg.data : [],
+        featured: Array.isArray(prodFeatured?.data?.products) ? prodFeatured.data.products : [],
+        newArrivals: Array.isArray(prodLatest?.data?.products) ? prodLatest.data.products : [],
+        partners: Array.isArray(part?.data) ? part.data : [],
+      });
+    } catch (error) {
+      console.error('Home page API error:', error);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadHomeData();
+    return onLiveSync(['segments', 'products', 'partners'], () => {
+      loadHomeData();
+    });
+  }, [loadHomeData]);
+
+  const engineerTrade = siteContent?.engineerTrade || null;
+  const homeHero = siteContent?.homeHero || null;
+  const newArrivalsContent = siteContent?.newArrivals || null;
+  const featuredSection = siteContent?.featuredSection || null;
+  const exploreProductsSection = siteContent?.exploreProductsSection || null;
+  const partnersSection = siteContent?.partnersSection || null;
+  const homeCta = siteContent?.homeCta || null;
+  const pageSections = Array.isArray(siteContent?.pageSections?.home) ? siteContent.pageSections.home : [];
 
   useEffect(() => {
     const nodes = document.querySelectorAll('.home-reveal, .home-reveal-item');
@@ -131,12 +99,12 @@ export default function Home() {
 
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
-  }, [loading, data.featured.length, data.newArrivals.length, data.segments.length, data.partners.length, data.engineerTrade]);
+  }, [loading, data.featured.length, data.newArrivals.length, data.segments.length, data.partners.length, engineerTrade]);
 
   return (
     <div className="overflow-x-hidden">
       {/* 1. HERO BANNER */}
-      <HeroSlider heroContent={data.homeHero} />
+      <HeroSlider heroContent={homeHero} />
 
       {/* EXPORT CREDENTIALS & PORT PROXIMITY TRUST RIBBON */}
       <div className="border-y border-line/70 bg-[#fbf9f4] dark:bg-[#101b15] py-3 sm:py-3.5 transition-colors">
@@ -174,19 +142,19 @@ export default function Home() {
       ) : (
         <>
           {/* 2. FEATURED PRODUCTS (AUTO-ROTATING CAROUSEL) */}
-          {data.featured.length > 0 && (!data.featuredSection || data.featuredSection.isActive !== false) && (
+          {data.featured.length > 0 && (!featuredSection || featuredSection.isActive !== false) && (
             <section className="container-x py-16 md:py-20 home-reveal-section">
               <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end home-reveal">
                 <SectionHeading
-                  eyebrow={data.featuredSection ? data.featuredSection.eyebrow : (t('nextShipment') || 'The next shipment')}
-                  title={data.featuredSection ? data.featuredSection.title : (t('featuredProducts') || 'Featured product details')}
+                  eyebrow={featuredSection ? featuredSection.eyebrow : (t('nextShipment') || 'The next shipment')}
+                  title={featuredSection ? featuredSection.title : (t('featuredProducts') || 'Featured product details')}
                 />
-                {(data.featuredSection?.linkText !== '' && (data.featuredSection?.linkText || t('viewAll') || 'All product details →')) && (
+                {(featuredSection?.linkText !== '' && (featuredSection?.linkText || t('viewAll') || 'All product details →')) && (
                   <Link
-                    to={data.featuredSection?.linkTo || '/product-details'}
+                    to={featuredSection?.linkTo || '/product-details'}
                     className="text-sm font-semibold text-forest hover:text-ink transition hover:underline"
                   >
-                    {data.featuredSection ? data.featuredSection.linkText : (t('viewAll') || 'All product details →')}
+                    {featuredSection ? featuredSection.linkText : (t('viewAll') || 'All product details →')}
                   </Link>
                 )}
               </div>
@@ -196,17 +164,17 @@ export default function Home() {
           )}
 
           {/* 3. NEW PRODUCT ARRIVALS (AUTO-ROTATING CAROUSEL SLIDE) */}
-          {(!data.newArrivalsContent || data.newArrivalsContent.isActive !== false) && (
+          {(!newArrivalsContent || newArrivalsContent.isActive !== false) && (
             <section className="container-x py-16 md:py-20 home-reveal-section border-t border-line/60">
               <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end home-reveal">
                 <div>
                   <SectionHeading
-                    eyebrow={data.newArrivalsContent ? data.newArrivalsContent.eyebrow : 'Fresh Season Harvest'}
-                    title={data.newArrivalsContent ? data.newArrivalsContent.title : 'New Arrival Export Consignments'}
+                    eyebrow={newArrivalsContent ? newArrivalsContent.eyebrow : 'Fresh Season Harvest'}
+                    title={newArrivalsContent ? newArrivalsContent.title : 'New Arrival Export Consignments'}
                   />
-                  {data.newArrivalsContent?.description && (
+                  {newArrivalsContent?.description && (
                     <p className="mt-2 text-sm text-ink/70 dark:text-paper/70 max-w-2xl">
-                      {data.newArrivalsContent.description}
+                      {newArrivalsContent.description}
                     </p>
                   )}
                 </div>
@@ -219,28 +187,28 @@ export default function Home() {
               </div>
 
               <NewArrivalsSlider
-                config={data.newArrivalsContent}
+                config={newArrivalsContent}
                 products={data.newArrivals}
               />
             </section>
           )}
 
           {/* 4. EXPLORE OUR PRODUCTS (AUTO-ROTATING CAROUSEL) */}
-          {data.segments.length > 0 && (!data.exploreProductsSection || data.exploreProductsSection.isActive !== false) && (
+          {data.segments.length > 0 && (!exploreProductsSection || exploreProductsSection.isActive !== false) && (
             <ExploreProductsSlider
               segments={data.segments}
-              config={data.exploreProductsSection}
+              config={exploreProductsSection}
             />
           )}
 
           {/* 5. ENGINEER HIGH-VOLUME TRADE (ADMIN-MANAGED WITH GREEN BACKGROUND) */}
-          <EngineerTradeSection content={data.engineerTrade} />
+          <EngineerTradeSection content={engineerTrade} />
 
           {/* 6. COMPANIES WE WORK WITH (AUTO-ROTATING CAROUSEL) */}
-          {data.partners.length > 0 && (!data.partnersSection || data.partnersSection.isActive !== false) && (
+          {data.partners.length > 0 && (!partnersSection || partnersSection.isActive !== false) && (
             <PartnersSlider
               partners={data.partners}
-              config={data.partnersSection}
+              config={partnersSection}
             />
           )}
         </>
@@ -253,8 +221,8 @@ export default function Home() {
       <CertificateSlider />
 
       {/* DYNAMIC CUSTOM HOME PAGE SECTIONS (Managed via Admin Panel) */}
-      {Array.isArray(data.pageSections) &&
-        data.pageSections
+      {Array.isArray(pageSections) &&
+        pageSections
           .filter((sec) => sec.isActive !== false)
           .sort((a, b) => (a.order || 0) - (b.order || 0))
           .map((sec, idx) => (
@@ -262,12 +230,12 @@ export default function Home() {
           ))}
 
       {/* 9. CALL TO ACTION */}
-      {(!data.homeCta || data.homeCta.isActive !== false) && (() => {
-        const ctaEyebrow = data.homeCta ? data.homeCta.eyebrow : (t('readyToTalk') || 'Ready to talk?');
-        const ctaTitle = data.homeCta ? data.homeCta.title : (t('buyingPrompt') || "Tell us what you're buying — we'll send samples and pricing.");
-        const ctaButtonText = data.homeCta ? data.homeCta.buttonText : (t('sendInquiry') || 'Send an inquiry');
+      {(!homeCta || homeCta.isActive !== false) && (() => {
+        const ctaEyebrow = homeCta ? homeCta.eyebrow : (t('readyToTalk') || 'Ready to talk?');
+        const ctaTitle = homeCta ? homeCta.title : (t('buyingPrompt') || "Tell us what you're buying — we'll send samples and pricing.");
+        const ctaButtonText = homeCta ? homeCta.buttonText : (t('sendInquiry') || 'Send an inquiry');
 
-        if (!ctaEyebrow && !ctaTitle && !data.homeCta?.description && !ctaButtonText) return null;
+        if (!ctaEyebrow && !ctaTitle && !homeCta?.description && !ctaButtonText) return null;
 
         return (
           <section className="container-x py-16 md:py-24 home-reveal-section">
@@ -282,13 +250,13 @@ export default function Home() {
                   {ctaTitle}
                 </h2>
               )}
-              {data.homeCta?.description && (
+              {homeCta?.description && (
                 <p className="mx-auto mt-3 max-w-xl text-paper/75 text-sm sm:text-base leading-relaxed">
-                  {data.homeCta.description}
+                  {homeCta.description}
                 </p>
               )}
               {ctaButtonText && (
-                <Link to={data.homeCta?.buttonLink || '/inquiry'} className="btn-gold mt-8 inline-block">
+                <Link to={homeCta?.buttonLink || '/inquiry'} className="btn-gold mt-8 inline-block">
                   {ctaButtonText}
                 </Link>
               )}

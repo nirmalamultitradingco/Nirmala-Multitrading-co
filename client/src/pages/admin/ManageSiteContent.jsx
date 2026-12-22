@@ -6,6 +6,7 @@ import VideoUpload from '../../components/admin/VideoUpload.jsx';
 import Modal from '../../components/admin/Modal.jsx';
 import UniversalPageSectionsEditor from '../../components/admin/UniversalPageSectionsEditor.jsx';
 import { generateSvgFavicon, createAlignedFavicon } from '../../context/SiteContentContext.jsx';
+import { broadcastSync } from '../../utils/liveSync.js';
 
 const defaults = {
   header: {
@@ -90,12 +91,12 @@ const defaults = {
         title: 'India’s Finest Agro Harvests. Delivered to the World.',
         description: 'Premier Indian merchant food exporter delivering Sortex-cleaned spices, grains, oil seeds, and snacks directly from certified farm clusters to international shelves.',
         chips: ['🚢 FCL & LCL Container Consolidation', '🔬 Lab MRL < 0.01 Tested', '🏷️ Custom Private Label (OEM)'],
-        video: 'https://www.w3schools.com/html/mov_bbb.mp4',
-        image: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=1200&q=80',
-        badge: 'SPICES & AGRO COMMODITIES AD',
+        video: '',
+        image: '',
+        badge: 'SPICES & AGRO COMMODITIES',
         stat: '28+ MT',
         statLabel: 'Max 40ft HC Capacity',
-        adTag: 'Ad 01: Spices',
+        adTag: '01: Spices & Agro',
         primaryButtonText: '',
         primaryButtonLink: '',
         secondaryButtonText: '',
@@ -108,12 +109,12 @@ const defaults = {
         title: 'Authentic Roasted Namkeen & Savory Snack Foods.',
         description: 'Crispy Farali Chiwda, Roasted Makhana, Banana Wafers, and traditional Indian snacks packaged in multi-barrier nitrogen standup pouches.',
         chips: ['✨ Nitrogen Flush Freshness', '📦 Standup Barrier Pouches', '🌱 100% Non-GMO Purity'],
-        video: 'https://www.w3schools.com/tags/movie.mp4',
-        image: 'https://images.unsplash.com/photo-1621996346565-e3d5d6281084?auto=format&fit=crop&w=1200&q=80',
-        badge: 'FARALI & SNACK FOODS AD',
+        video: '',
+        image: '',
+        badge: 'FARALI & SNACK FOODS',
         stat: '100%',
         statLabel: 'Retail Pouch Customization',
-        adTag: 'Ad 02: Savories',
+        adTag: '02: Savories',
         primaryButtonText: '',
         primaryButtonLink: '',
         secondaryButtonText: '',
@@ -126,12 +127,12 @@ const defaults = {
         title: 'Premium Estate Teas & Aromatic Coffee Beans.',
         description: 'Direct sourcing of single-origin Assam & Darjeeling teas, Arabica & Robusta coffee beans, and natural botanical infusions for global distributors.',
         chips: ['☕ Single-Origin Arabica', '🍃 Estate Grown CTC Tea', '📦 Vacuum Foil Barrier Packs'],
-        video: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
-        image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=1200&q=80',
-        badge: 'TEA & BEVERAGES HARVEST AD',
+        video: '',
+        image: '',
+        badge: 'TEA & BEVERAGES',
         stat: '48h',
         statLabel: 'Direct Mill Packaging',
-        adTag: 'Ad 03: Beverages',
+        adTag: '03: Beverages',
         primaryButtonText: '',
         primaryButtonLink: '',
         secondaryButtonText: '',
@@ -144,12 +145,12 @@ const defaults = {
         title: 'Precision Port Logistics with Zero Documentation Hassle.',
         description: 'Direct ocean container bookings with complete customs phytosanitary clearance, fumigation certifications, and audit-ready Certificate of Origin.',
         chips: ['⚓ Mundra Port (INMUN1) Direct', '📜 APEDA & Spice Board Reg.', '⚖️ Flexible FOB / CIF / CFR Terms'],
-        video: 'https://media.w3.org/2010/05/sintel/trailer.mp4',
-        image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80',
-        badge: 'PORT LOGISTICS & SHIPPING AD',
-        stat: '48h',
-        statLabel: 'Port Turnaround Time',
-        adTag: 'Ad 04: Port Logistics',
+        video: '',
+        image: '',
+        badge: 'PORT LOGISTICS & SHIPPING',
+        stat: '40+',
+        statLabel: 'Global Destination Ports',
+        adTag: '04: Port Logistics',
         primaryButtonText: '',
         primaryButtonLink: '',
         secondaryButtonText: '',
@@ -390,7 +391,7 @@ const defaults = {
         slug: 'sortex-cumin-seeds-jeera',
         categoryName: 'Spices & Seasonings',
         origin: 'Unjha, Gujarat',
-        image: 'https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&w=800&q=75',
+        image: '',
         shortDescription: '99.5% European purity, Sortex machine graded with volatile oil content > 3.0% and low moisture.',
         hsCode: '090931',
         packageType: '25kg Multi-wall Paper',
@@ -403,7 +404,7 @@ const defaults = {
         slug: '1121-steam-basmati-rice',
         categoryName: 'Grains & Pulses',
         origin: 'Punjab & Haryana',
-        image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=800&q=75',
+        image: '',
         shortDescription: 'Extra-long slender grain, rich aroma, and 2.5x elongation upon cooking. Aflatoxin tested.',
         hsCode: '100630',
         packageType: '10kg / 25kg Non-Woven',
@@ -416,7 +417,7 @@ const defaults = {
         slug: 'high-curcumin-turmeric-fingers',
         categoryName: 'Spices & Seasonings',
         origin: 'Salem / Nizamabad',
-        image: 'https://images.unsplash.com/photo-1615485500704-8e990f9900f7?auto=format&fit=crop&w=800&q=75',
+        image: '',
         shortDescription: 'Deep golden yellow fingers with 3.8%–5.2% natural curcumin. Free of Sudan dyes and lead chromate.',
         hsCode: '091030',
         packageType: '25kg / 50kg Jute & PP',
@@ -429,7 +430,7 @@ const defaults = {
         slug: 'dehydrated-white-onion-flakes',
         categoryName: 'Dehydrated Foods',
         origin: 'Mahuva, Gujarat',
-        image: 'https://images.unsplash.com/photo-1580201092675-a0a6a6cafbb1?auto=format&fit=crop&w=800&q=75',
+        image: '',
         shortDescription: 'Crisp, pungent dehydrated onion kibbled with moisture < 5.5%. Microbial assay for zero Salmonella.',
         hsCode: '071220',
         packageType: '14kg Carton with Poly Liner',
@@ -442,7 +443,7 @@ const defaults = {
         slug: 'hulled-white-sesame-seeds',
         categoryName: 'Oil Seeds & Commodities',
         origin: 'Saurashtra, Gujarat',
-        image: 'https://images.unsplash.com/photo-1563412885-139e4045ec52?auto=format&fit=crop&w=800&q=75',
+        image: '',
         shortDescription: 'Mechanically hulled white sesame seeds with min 51% oil content, Sortex laser sorted.',
         hsCode: '120740',
         packageType: '25kg 3-Ply Paper Bags',
@@ -6019,7 +6020,7 @@ const ABOUT_SECTION_TEMPLATES = [
       description:
         'Our certified processing facilities operate high-capacity optical laser sorting lines, automated gravity separators, and multi-deck pre-cleaners to guarantee 99.5%+ export purity.',
       layout: 'split_right',
-      image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=900&q=80',
+      image: '',
       badge: '99.5% PURITY',
       badges: [
         '✓ 100% Optical Laser Sorting',
@@ -6127,7 +6128,7 @@ const ABOUT_SECTION_TEMPLATES = [
       description:
         'We partner directly with agricultural clusters and producer cooperatives across Gujarat, Rajasthan, and Madhya Pradesh, guaranteeing farm-level traceability and fresh crop availability.',
       layout: 'split_left',
-      image: 'https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=900&q=80',
+      image: '',
       badge: 'DIRECT FARM PARTNERSHIP',
       badges: [
         '✓ Direct Mandi Cluster Procurement',
@@ -6437,7 +6438,7 @@ function AboutCustomSectionsEditor({ sections = [], setSections, onSave, isSavin
                           {layoutInfo.icon} {layoutInfo.label}
                         </span>
                         {sec.backgroundColor && sec.backgroundColor !== 'default' && (
-                          <span className="text-[10px] font-mono text-moss uppercase px-1.5 py-0.2 rounded bg-forest/5">
+                          <span className="text-[10px] font-mono text-moss uppercase px-1.5 py-0.5 rounded bg-forest/5">
                             theme: {sec.backgroundColor}
                           </span>
                         )}
@@ -8895,7 +8896,7 @@ export default function ManageSiteContent() {
         window.localStorage.setItem('nmc_site_content_cache', JSON.stringify(r.data));
       } catch {}
       setMessage('✓ Data is successfully updated in MongoDB!');
-      window.dispatchEvent(new Event('site-content-updated'));
+      broadcastSync('site-content');
       setTimeout(() => setMessage(''), 6000);
     } catch (e) {
       const msg = e.response?.data?.message || e.message || 'Failed to save content in MongoDB.';
@@ -9023,7 +9024,7 @@ export default function ManageSiteContent() {
         </div>
         <button
           type="button"
-          className="btn-primary h-9.5 px-4 text-xs font-bold shadow-sm inline-flex items-center gap-2 cursor-pointer shrink-0 self-start sm:self-auto"
+          className="btn-primary h-10 px-4 text-xs font-bold shadow-sm inline-flex items-center gap-2 cursor-pointer shrink-0 self-start sm:self-auto"
           onClick={save}
           disabled={busy}
         >
@@ -9061,7 +9062,7 @@ export default function ManageSiteContent() {
       {/* Two Column Layout: Sticky Sub-section Sidebar (Desktop) + Content Editor Canvas */}
       <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
         {/* Left Sub-Section Sidebar (Desktop) */}
-        <aside className="hidden lg:block w-76 shrink-0 lg:sticky lg:top-4 bg-white rounded-2xl border border-line p-4 sm:p-5 shadow-card space-y-4">
+        <aside className="hidden lg:block w-72 shrink-0 lg:sticky lg:top-4 bg-white rounded-2xl border border-line p-4 sm:p-5 shadow-card space-y-4">
           <div className="flex items-center justify-between px-1">
             <p className="text-[10px] font-mono uppercase tracking-widest text-ink/40 font-bold">
               CMS Sections
@@ -9078,7 +9079,7 @@ export default function ManageSiteContent() {
               value={sectionSearch}
               onChange={(e) => setSectionSearch(e.target.value)}
               placeholder="Filter sections (e.g. loader)…"
-              className="w-full h-9 rounded-xl border border-line bg-[#fbf9f4] px-3 pl-8 text-xs text-ink placeholder-ink/40 focus:border-gold focus:bg-white focus:outline-hidden"
+              className="w-full h-9 rounded-xl border border-line bg-[#fbf9f4] px-3 pl-8 text-xs text-ink placeholder-ink/40 focus:border-gold focus:bg-white focus:outline-none"
             />
             <span className="absolute left-2.5 top-2.5 text-xs text-ink/40 pointer-events-none">🔍</span>
             {sectionSearch && (
@@ -9119,7 +9120,7 @@ export default function ManageSiteContent() {
                           <span className="truncate">{item.label}</span>
                         </div>
                         {item.badge && (
-                          <span className={`rounded px-1.5 py-0.2 text-[9px] font-bold uppercase ${
+                          <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase ${
                             isActive ? 'bg-gold text-ink' : 'bg-gold/25 text-amber-900 border border-gold/40'
                           }`}>
                             {item.badge}

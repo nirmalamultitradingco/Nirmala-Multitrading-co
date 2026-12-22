@@ -1,5 +1,5 @@
 import { Outlet, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, Suspense } from 'react';
 import Navbar from './Navbar.jsx';
 import Footer from './Footer.jsx';
 import CustomCursor from './CustomCursor.jsx';
@@ -7,6 +7,7 @@ import FirstVisitLoader from './FirstVisitLoader.jsx';
 import FlashCardModal from './FlashCardModal.jsx';
 import ScrollToTop from './ScrollToTop.jsx';
 import TradeMitraChatbot from './TradeMitraChatbot.jsx';
+import Loader from './Loader.jsx';
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -43,7 +44,9 @@ export default function Layout() {
       <Navbar />
 
       <main className="flex-1">
-        <Outlet />
+        <Suspense fallback={<div className="py-20"><Loader /></div>}>
+          <Outlet />
+        </Suspense>
       </main>
 
       <Footer />

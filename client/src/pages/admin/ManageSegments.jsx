@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
+import { broadcastSync } from '../../utils/liveSync.js';
 import { Link, useSearchParams } from 'react-router-dom';
 import api, { asset } from '../../api/axios.js';
 import Modal from '../../components/admin/Modal.jsx';
@@ -95,6 +96,7 @@ export default function ManageSegments() {
         setBannerSuccess(`✓ Category "${form.name}" added successfully!`);
       }
       setOpen(false);
+      broadcastSync('segments');
       setTimeout(() => setBannerSuccess(''), 5000);
       load();
     } catch (err) {
@@ -113,6 +115,7 @@ export default function ManageSegments() {
       await api.put(`/segments/${s._id}`, updated);
       setItems((prev) => prev.map((item) => (item._id === s._id ? updated : item)));
       setBannerSuccess(`✓ "${s.name}" visibility updated!`);
+      broadcastSync('segments');
       setTimeout(() => setBannerSuccess(''), 3000);
     } catch {
       setBannerError('✗ Failed to update category status');
@@ -125,6 +128,7 @@ export default function ManageSegments() {
     try {
       await api.delete(`/segments/${deleteTarget._id}`);
       setBannerSuccess(`✓ Category "${deleteTarget.name}" deleted successfully!`);
+      broadcastSync('segments');
       setTimeout(() => setBannerSuccess(''), 5000);
       setDeleteTarget(null);
       load();
@@ -163,7 +167,7 @@ export default function ManageSegments() {
 
         <button
           type="button"
-          className="btn-primary h-9.5 px-4 text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
+          className="btn-primary h-10 px-4 text-xs font-bold shadow-sm inline-flex items-center gap-1.5 cursor-pointer shrink-0 self-start sm:self-auto"
           onClick={openNew}
         >
           <span className="text-base leading-none">+</span>
@@ -205,7 +209,7 @@ export default function ManageSegments() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search categories by name or description…"
-            className="w-full h-9.5 rounded-xl border border-line bg-[#fbf9f4] px-3.5 pl-9 text-xs text-ink placeholder-ink/40 focus:border-gold focus:bg-white focus:outline-hidden"
+            className="w-full h-10 rounded-xl border border-line bg-[#fbf9f4] px-3.5 pl-9 text-xs text-ink placeholder-ink/40 focus:border-gold focus:bg-white focus:outline-none"
           />
           <span className="absolute left-3 top-2.5 text-xs text-ink/40 pointer-events-none">🔍</span>
           {search && (

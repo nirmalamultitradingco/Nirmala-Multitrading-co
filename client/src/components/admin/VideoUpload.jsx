@@ -55,7 +55,7 @@ export default function VideoUpload({ value, onChange, label = 'Commercial Video
         {value ? (
           <div className="relative h-16 w-24 overflow-hidden rounded-lg border border-line bg-black flex-shrink-0">
             <video src={asset(value)} className="h-full w-full object-cover" muted />
-            <span className="absolute bottom-0.5 right-0.5 rounded bg-forest/90 px-1 py-0.2 text-[9px] font-bold text-white">
+            <span className="absolute bottom-0.5 right-0.5 rounded bg-forest/90 px-1 py-0.5 text-[9px] font-bold text-white">
               MP4
             </span>
           </div>
