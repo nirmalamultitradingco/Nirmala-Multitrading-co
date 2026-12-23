@@ -167,7 +167,6 @@ export default function CrmLayout() {
             fallbackTo={currentKey === 'dashboard' ? '/admin' : '/crm/dashboard'}
             label="Back"
             variant="crm"
-            className="px-2.5 py-1 text-[11px]"
           />
           <Link
             to="/crm/settings"

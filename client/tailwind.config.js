@@ -4,6 +4,9 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      screens: {
+        xs: '480px',
+      },
       colors: {
         paper: 'rgb(var(--color-paper) / <alpha-value>)',
         ink: 'rgb(var(--color-ink) / <alpha-value>)',

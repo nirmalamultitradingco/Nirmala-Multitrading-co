@@ -215,7 +215,7 @@ export default function AdminLayout() {
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex h-full shrink-0 flex-col border-r border-line/80 bg-[#0d1e17] text-paper shadow-2xl transition-all duration-300 ease-in-out lg:static lg:shadow-xl ${
           sidebarOpen
-            ? 'w-68 translate-x-0 opacity-100'
+            ? 'w-[272px] translate-x-0 opacity-100'
             : '-translate-x-full lg:w-0 lg:overflow-hidden lg:opacity-0 lg:border-none'
         }`}
       >
@@ -255,7 +255,7 @@ export default function AdminLayout() {
               value={menuSearch}
               onChange={(e) => setMenuSearch(e.target.value)}
               placeholder="Search admin menu…"
-              className="w-full rounded-xl bg-white/10 border border-white/10 px-3 py-1.5 pl-8 text-xs text-white placeholder-paper/40 focus:outline-none focus:border-gold/60 focus:bg-white/12 transition-all"
+              className="w-full rounded-xl bg-white/10 border border-white/10 px-3 py-1.5 pl-8 text-xs text-white placeholder-paper/40 focus:outline-none focus:border-gold/60 focus:bg-white/15 transition-all"
             />
             <span className="absolute left-2.5 top-2 text-xs text-paper/40 pointer-events-none">🔍</span>
             {menuSearch && (
@@ -390,10 +390,10 @@ export default function AdminLayout() {
               title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
               className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-paper/80 text-ink shadow-sm transition-all hover:border-gold hover:bg-forest hover:text-white cursor-pointer"
             >
-              <div className="flex flex-col gap-1 w-4 sm:w-4.5 justify-center items-center">
-                <span className="block h-0.5 w-4 sm:w-4.5 rounded-full bg-current transition-all duration-200" />
-                <span className="block h-0.5 w-4 sm:w-4.5 rounded-full bg-current transition-all duration-200" />
-                <span className="block h-0.5 w-4 sm:w-4.5 rounded-full bg-current transition-all duration-200" />
+              <div className="flex flex-col gap-1 w-4 sm:w-[18px] justify-center items-center">
+                <span className="block h-0.5 w-4 sm:w-[18px] rounded-full bg-current transition-all duration-200" />
+                <span className="block h-0.5 w-4 sm:w-[18px] rounded-full bg-current transition-all duration-200" />
+                <span className="block h-0.5 w-4 sm:w-[18px] rounded-full bg-current transition-all duration-200" />
               </div>
             </button>
 
@@ -402,7 +402,6 @@ export default function AdminLayout() {
               fallbackTo={location.pathname === '/admin' ? '/' : '/admin'}
               label="Back"
               variant="admin"
-              className="px-2.5 py-1.5"
             />
 
             {/* Active section title and breadcrumb */}

@@ -124,21 +124,21 @@ export default function ProductDetail() {
             PRODUCT IMAGE
         ========================== */}
         <div>
-          <div className="overflow-hidden rounded-2xl border border-line bg-[#faf8f4] shadow-card">
+          <div className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-2xl border border-line bg-white dark:bg-[#0d1611] p-5 sm:p-6 shadow-card">
 
             {active ? (
               <img
                 src={asset(active)}
                 alt={product.name}
-                className="aspect-[4/3] w-full object-cover object-center transition-transform duration-500 hover:scale-105"
+                className="h-full w-full object-contain object-center transition-transform duration-500 hover:scale-105"
                 onError={(e) => {
                   e.target.onerror = null;
                   e.target.src = '/NMC logo.png';
-                  e.target.className = 'aspect-[4/3] w-full object-contain p-6';
+                  e.target.className = 'h-full w-full object-contain p-6';
                 }}
               />
             ) : (
-              <div className="grid aspect-[4/3] place-items-center text-ink/30 font-mono text-sm">
+              <div className="grid h-full w-full place-items-center text-ink/30 font-mono text-sm">
                 {t('noImage') || 'Export Product Image'}
               </div>
             )}
@@ -152,7 +152,7 @@ export default function ProductDetail() {
                 <button
                   key={g}
                   onClick={() => setActive(g)}
-                  className={`h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all ${
+                  className={`flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 bg-white dark:bg-[#0d1611] p-1 transition-all ${
                     active === g
                       ? 'border-forest dark:border-gold scale-105 shadow-sm'
                       : 'border-line/70 opacity-70 hover:opacity-100'
@@ -161,7 +161,7 @@ export default function ProductDetail() {
                   <img
                     src={asset(g)}
                     alt=""
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-contain object-center"
                     onError={(e) => {
                       e.target.onerror = null;
                       e.target.src = '/NMC logo.png';
@@ -198,34 +198,42 @@ export default function ProductDetail() {
 
           {/* PARTNER */}
           {product.partner && (
-            <div className="mt-5 flex items-center gap-3 rounded-xl border border-line dark:border-line bg-white dark:bg-[#132019] p-3">
+            <div className="group mt-5 flex items-center gap-4 rounded-2xl border border-line/80 bg-white dark:bg-[#132019] p-4 shadow-sm transition-all duration-300 hover:border-gold/60">
 
-              <div className="grid h-10 w-10 place-items-center overflow-hidden rounded-lg bg-line dark:bg-white/10">
-
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#f8f6f0] dark:bg-white/10 border border-line/70 p-2">
                 {product.partner.logo ? (
                   <img
                     src={asset(product.partner.logo)}
-                    alt=""
-                    className="h-full w-full object-cover"
+                    alt={product.partner.name}
+                    loading="lazy"
+                    className="h-full w-full object-contain object-center transition-transform duration-300 group-hover:scale-105"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.style.display = 'none';
+                      if (e.currentTarget.nextSibling) e.currentTarget.nextSibling.style.display = 'flex';
+                    }}
                   />
-                ) : (
-                  <span className="font-display font-bold text-forest dark:text-gold">
-                    {product.partner.name[0]}
-                  </span>
-                )}
-
+                ) : null}
+                <span
+                  className="h-full w-full items-center justify-center font-display font-bold text-forest dark:text-gold text-xl"
+                  style={{ display: product.partner.logo ? 'none' : 'flex' }}
+                >
+                  {product.partner.name?.[0]?.toUpperCase() || '🤝'}
+                </span>
               </div>
 
-              <div className="text-sm">
-
-                <p className="font-mono text-[11px] uppercase tracking-wide text-moss dark:text-gold">
+              <div className="min-w-0 flex-1 text-sm">
+                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-moss dark:text-gold">
                   Supplied by
                 </p>
-
-                <p className="font-display font-bold text-ink dark:text-paper">
+                <p className="font-display text-base font-bold text-ink dark:text-paper truncate">
                   {product.partner.name}
                 </p>
-
+                {product.partner.country && (
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-ink/50 dark:text-paper/50 truncate">
+                    {product.partner.country}
+                  </p>
+                )}
               </div>
 
             </div>

@@ -543,14 +543,14 @@ export default function ProductShowcaseArc({
                         </span>
                       </div>
 
-                      {/* Product Image Frame with Stable Smooth Zoom */}
-                      <div className="relative h-32 sm:h-44 w-full flex items-center justify-center overflow-hidden rounded-2xl bg-[#faf8f4] dark:bg-[#0d1611] border border-line/40">
+                      {/* Product Image Frame - Uniform 4:3 box with consistent inner margin */}
+                      <div className="relative aspect-[4/3] w-full flex items-center justify-center overflow-hidden rounded-2xl bg-white dark:bg-[#0d1611] p-3 border border-line/50">
                         {item.image ? (
                           <img
                             src={asset(item.image)}
                             alt={item.name}
                             draggable={false}
-                            className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                            className="h-full w-full object-contain object-center transition-transform duration-500 ease-out group-hover:scale-105"
                             onError={(e) => {
                               e.currentTarget.onerror = null;
                               e.currentTarget.src = '/NMC logo.png';

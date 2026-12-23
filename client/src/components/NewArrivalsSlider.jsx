@@ -209,18 +209,19 @@ export default function NewArrivalsSlider({ products = [], config = null }) {
               >
                 {/* Product Card matching ProductCard design & dimensions */}
                 <article className="group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-line/80 dark:border-line bg-white dark:bg-[#132019] shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-[0_16px_32px_rgba(22,56,43,0.12)]">
-                  {/* Top Image Frame - Background fit edge-to-edge */}
+                  {/* Top Image Frame - Uniform 4:3 box with consistent inner margin */}
                   <Link
                     to={detailUrl}
-                    className="relative aspect-[4/3] w-full overflow-hidden bg-[#faf8f4] dark:bg-[#0d1611] rounded-t-2xl block"
+                    className="relative aspect-[4/3] w-full overflow-hidden bg-white dark:bg-[#0d1611] p-3 border-b border-line/50 rounded-t-2xl flex items-center justify-center"
                   >
                     {imgSrc ? (
                       <img
                         src={imgSrc}
                         alt={product.name}
                         loading="lazy"
-                        className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                        className="h-full w-full object-contain object-center transition-transform duration-500 ease-out group-hover:scale-105"
                         onError={(e) => {
+                          e.target.onerror = null;
                           e.target.src = '/NMC logo.png';
                         }}
                       />

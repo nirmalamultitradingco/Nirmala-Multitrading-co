@@ -11,14 +11,14 @@ export default function ProductCard({ product, disableLink = false }) {
 
   const content = (
     <>
-      {/* Top Image Frame - Background fit edge-to-edge */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#faf8f4] dark:bg-[#0d1611] rounded-t-2xl">
+      {/* Top Image Frame - Uniform 4:3 box with consistent inner margin */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-white dark:bg-[#0d1611] p-3 border-b border-line/50 rounded-t-2xl flex items-center justify-center">
         {product.image ? (
           <img
             src={asset(product.image)}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+            className="h-full w-full object-contain object-center transition-transform duration-500 ease-out group-hover:scale-105"
             onError={(e) => {
               e.target.onerror = null;
               e.target.src = '/NMC logo.png';

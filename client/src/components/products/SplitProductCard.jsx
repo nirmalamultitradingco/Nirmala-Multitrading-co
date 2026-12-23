@@ -62,14 +62,14 @@ export function SplitProductCard({ product }) {
           </div>
         </div>
 
-        {/* Right Column: Background Fit Product Image */}
-        <div className="relative flex shrink-0 overflow-hidden rounded-2xl bg-[#f5f1ea] dark:bg-[#0d1611] w-24 xs:w-28 sm:w-36 h-32 xs:h-36 sm:h-44 shadow-sm border border-line/50 dark:border-line">
+        {/* Right Column: Uniform 4:3 Product Image Frame with consistent inner margin */}
+        <div className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white dark:bg-[#0d1611] w-28 xs:w-32 sm:w-40 aspect-[4/3] p-2.5 shadow-sm border border-line/60 dark:border-line">
           {product.image ? (
             <img
               src={asset(product.image)}
               alt={product.name}
               loading="lazy"
-              className="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+              className="h-full w-full object-contain object-center transition-transform duration-500 group-hover:scale-105"
               onError={(e) => {
                 e.target.onerror = null;
                 e.target.src = '/NMC logo.png';
@@ -77,7 +77,7 @@ export function SplitProductCard({ product }) {
               }}
             />
           ) : (
-            <div className="grid h-full w-full place-items-center rounded-2xl bg-line/20 dark:bg-white/5 font-mono text-xs text-ink/30 dark:text-paper/30">
+            <div className="grid h-full w-full place-items-center rounded-xl bg-line/20 dark:bg-white/5 font-mono text-xs text-ink/30 dark:text-paper/30">
               {t('noImage') || 'Export Item'}
             </div>
           )}
