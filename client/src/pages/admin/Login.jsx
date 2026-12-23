@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { BRAND } from '../../config.js';
 import api from '../../api/axios.js';
+import BackButton from '../../components/BackButton.jsx';
 
 export default function Login() {
   const { login, updateUser } = useAuth();
@@ -162,6 +163,9 @@ export default function Login() {
       lang="en"
     >
       <div className="w-full max-w-md">
+        <div className="mb-4">
+          <BackButton fallbackTo="/" label="Back to Website" variant="dark" />
+        </div>
         {/* Brand Header */}
         <div className="mb-6 flex flex-col items-center justify-center gap-2">
           <div className="flex items-center gap-3">

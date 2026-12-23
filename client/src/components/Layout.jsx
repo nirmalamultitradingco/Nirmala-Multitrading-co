@@ -12,9 +12,11 @@ import FlashCardModal from './FlashCardModal.jsx';
 import ScrollToTop from './ScrollToTop.jsx';
 import TradeMitraChatbot from './TradeMitraChatbot.jsx';
 import Loader from './Loader.jsx';
+import BackButton from './BackButton.jsx';
 
 export default function Layout() {
   const { pathname } = useLocation();
+  const isHome = pathname === '/';
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -48,6 +50,13 @@ export default function Layout() {
       <Navbar />
 
       <main className="flex-1">
+        {!isHome && (
+          <div className="border-b border-line/50 bg-paper/95 dark:border-white/10 dark:bg-[#0d1611]/95">
+            <div className="container-x py-2.5 flex items-center">
+              <BackButton fallbackTo="/" label="Back" variant="public" />
+            </div>
+          </div>
+        )}
         <Suspense fallback={<div className="py-20"><Loader /></div>}>
           <Outlet />
         </Suspense>

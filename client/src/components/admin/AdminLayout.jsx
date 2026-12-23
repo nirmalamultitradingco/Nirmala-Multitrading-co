@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { BRAND } from '../../config.js';
 import api from '../../api/axios.js';
 import CommandPalette from './CommandPalette.jsx';
+import BackButton from '../BackButton.jsx';
 
 const menuGroups = [
   {
@@ -395,6 +396,14 @@ export default function AdminLayout() {
                 <span className="block h-0.5 w-4 sm:w-4.5 rounded-full bg-current transition-all duration-200" />
               </div>
             </button>
+
+            {/* Back button */}
+            <BackButton
+              fallbackTo={location.pathname === '/admin' ? '/' : '/admin'}
+              label="Back"
+              variant="admin"
+              className="px-2.5 py-1.5"
+            />
 
             {/* Active section title and breadcrumb */}
             <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">

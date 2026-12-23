@@ -9,6 +9,7 @@ import { SplitProductCard } from '../components/products/SplitProductCard.jsx';
 import Loader from '../components/Loader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import CustomCursor from '../components/CustomCursor.jsx';
+import BackButton from '../components/BackButton.jsx';
 import { onLiveSync } from '../utils/liveSync.js';
 
 export default function PartnerProductsOnly() {
@@ -77,13 +78,16 @@ export default function PartnerProductsOnly() {
       <div className="container-x space-y-8">
         {/* Clean Minimal Title Row (No Header, No Footer, No Supplier Contact Info) */}
         <div className="border-b border-line/60 pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-gold">
-              Export Catalogue
-            </span>
-            <h1 className="mt-1 font-display text-2xl sm:text-3xl font-black text-ink dark:text-paper">
-              {partner?.name ? `${partner.name} — Products` : 'Products'}
-            </h1>
+          <div className="space-y-3">
+            <BackButton fallbackTo="/partners" label="Back" variant="public" />
+            <div>
+              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-gold">
+                Export Catalogue
+              </span>
+              <h1 className="mt-1 font-display text-2xl sm:text-3xl font-black text-ink dark:text-paper">
+                {partner?.name ? `${partner.name} — Products` : 'Products'}
+              </h1>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">

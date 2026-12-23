@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
+import BackButton from '../../components/BackButton.jsx';
 
 export default function CrmLogin() {
   const [email, setEmail] = useState('');
@@ -42,6 +43,9 @@ export default function CrmLogin() {
 
       {/* Main Login Box */}
       <div className="w-full max-w-md relative z-10">
+        <div className="mb-4">
+          <BackButton fallbackTo="/" label="Back to Website" variant="crm" />
+        </div>
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 shadow-xl shadow-emerald-500/20 text-3xl mb-4 text-white">
             🚢

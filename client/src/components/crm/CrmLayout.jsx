@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { getDriveStatus } from '../../api/crm.js';
+import BackButton from '../BackButton.jsx';
 
 export default function CrmLayout() {
   const { user, logout } = useAuth();
@@ -161,17 +162,25 @@ export default function CrmLayout() {
           </div>
         </div>
 
-        <Link
-          to="/crm/settings"
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
-            driveStatus.connected
-              ? 'bg-emerald-950/60 text-emerald-300 border-emerald-700/50'
-              : 'bg-amber-950/60 text-amber-300 border-amber-700/50'
-          }`}
-        >
-          <span className={`w-2 h-2 rounded-full ${driveStatus.connected ? 'bg-emerald-400' : 'bg-amber-400'}`}></span>
-          <span>{driveStatus.connected ? 'Drive Active' : 'Drive Pending'}</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <BackButton
+            fallbackTo={currentKey === 'dashboard' ? '/admin' : '/crm/dashboard'}
+            label="Back"
+            variant="crm"
+            className="px-2.5 py-1 text-[11px]"
+          />
+          <Link
+            to="/crm/settings"
+            className={`hidden xs:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
+              driveStatus.connected
+                ? 'bg-emerald-950/60 text-emerald-300 border-emerald-700/50'
+                : 'bg-amber-950/60 text-amber-300 border-amber-700/50'
+            }`}
+          >
+            <span className={`w-2 h-2 rounded-full ${driveStatus.connected ? 'bg-emerald-400' : 'bg-amber-400'}`}></span>
+            <span>{driveStatus.connected ? 'Drive Active' : 'Drive Pending'}</span>
+          </Link>
+        </div>
       </header>
 
       {/* Sidebar for Desktop & Mobile Overlay */}
@@ -312,13 +321,20 @@ export default function CrmLayout() {
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto bg-slate-950">
         {/* Top bar on Desktop */}
         <header className="hidden md:flex items-center justify-between px-8 py-4 border-b border-slate-800/80 bg-slate-900/50 backdrop-blur-md sticky top-0 z-30 gap-4">
-          <div className="min-w-0">
-            <h2 className="text-lg font-bold text-white truncate">
-              {currentTitle}
-            </h2>
-            <p className="text-xs text-slate-400 truncate">
-              Confidential Backend Export &amp; Trade Documentation System
-            </p>
+          <div className="flex items-center gap-3 min-w-0">
+            <BackButton
+              fallbackTo={currentKey === 'dashboard' ? '/admin' : '/crm/dashboard'}
+              label="Back"
+              variant="crm"
+            />
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold text-white truncate">
+                {currentTitle}
+              </h2>
+              <p className="text-xs text-slate-400 truncate">
+                Confidential Backend Export &amp; Trade Documentation System
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
