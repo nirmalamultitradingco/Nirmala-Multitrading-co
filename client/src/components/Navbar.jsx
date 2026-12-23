@@ -141,7 +141,7 @@ export default function Navbar() {
             <select
               value={language}
               onChange={(event) => setLanguage(event.target.value)}
-              className="cursor-pointer appearance-none rounded-full border border-line bg-white/90 dark:bg-[#132019] py-1.5 pl-3 pr-6 text-xs font-semibold text-ink dark:text-paper outline-none transition hover:border-forest focus:border-forest shadow-xs"
+              className="cursor-pointer appearance-none rounded-full border border-line bg-white/90 dark:bg-[#132019] py-1.5 pl-3 pr-6 text-xs font-semibold text-ink dark:text-paper outline-none transition hover:border-forest focus:border-forest shadow-sm"
             >
               {languages.map((item) => (
                 <option key={item.code} value={item.code} className="text-ink dark:text-paper bg-white dark:bg-[#132019]">

@@ -600,7 +600,7 @@ export default function UniversalPageSectionsEditor({
                   key={tmpl.name}
                   type="button"
                   onClick={() => openNew(tmpl.section)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink/80 hover:border-gold hover:text-forest transition shadow-2xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink/80 hover:border-gold hover:text-forest transition shadow-sm cursor-pointer"
                 >
                   <span>{tmpl.icon}</span>
                   <span>+ {tmpl.name}</span>
@@ -644,7 +644,7 @@ export default function UniversalPageSectionsEditor({
                 className={`rounded-xl border transition-all p-4 ${
                   sec.isActive === false
                     ? 'border-line/60 bg-paper/50 opacity-75'
-                    : 'border-line bg-white shadow-2xs hover:border-gold/50'
+                    : 'border-line bg-white shadow-sm hover:border-gold/50'
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -774,7 +774,7 @@ export default function UniversalPageSectionsEditor({
 
       {/* 5. CONFIRM DELETE MODAL */}
       {deleteConfirmIndex !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-clay">
               <span className="text-2xl">⚠️</span>
@@ -870,7 +870,7 @@ export default function UniversalPageSectionsEditor({
                       onClick={() => setForm({ ...form, page: p.key })}
                       className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer ${
                         (form.page || activePage) === p.key
-                          ? 'bg-forest text-white border-forest shadow-2xs font-bold'
+                          ? 'bg-forest text-white border-forest shadow-sm font-bold'
                           : 'bg-white border-line text-ink/75 hover:border-gold'
                       }`}
                     >
@@ -1028,7 +1028,7 @@ export default function UniversalPageSectionsEditor({
                       onClick={() => setForm({ ...form, aspectRatio: ar.id })}
                       className={`rounded-xl border p-2.5 text-center transition cursor-pointer flex flex-col items-center justify-between ${
                         (form.aspectRatio || '4/3') === ar.id
-                          ? 'border-forest bg-forest text-white font-bold shadow-2xs'
+                          ? 'border-forest bg-forest text-white font-bold shadow-sm'
                           : 'border-line bg-paper text-ink/75 hover:border-gold'
                       }`}
                     >

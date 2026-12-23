@@ -8,6 +8,7 @@ import api from '../api/axios.js';
 import { SplitProductCard } from '../components/products/SplitProductCard.jsx';
 import Loader from '../components/Loader.jsx';
 import EmptyState from '../components/EmptyState.jsx';
+import CustomCursor from '../components/CustomCursor.jsx';
 import { onLiveSync } from '../utils/liveSync.js';
 
 export default function PartnerProductsOnly() {
@@ -55,6 +56,7 @@ export default function PartnerProductsOnly() {
   if (loading) {
     return (
       <div className="min-h-screen bg-paper flex items-center justify-center">
+        <CustomCursor />
         <Loader />
       </div>
     );
@@ -63,6 +65,7 @@ export default function PartnerProductsOnly() {
   if (error) {
     return (
       <div className="min-h-screen bg-paper flex items-center justify-center p-6">
+        <CustomCursor />
         <EmptyState title="Products unavailable" hint={error} />
       </div>
     );
@@ -70,6 +73,7 @@ export default function PartnerProductsOnly() {
 
   return (
     <main className="min-h-screen bg-paper py-10 sm:py-14">
+      <CustomCursor />
       <div className="container-x space-y-8">
         {/* Clean Minimal Title Row (No Header, No Footer, No Supplier Contact Info) */}
         <div className="border-b border-line/60 pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">

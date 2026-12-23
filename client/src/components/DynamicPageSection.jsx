@@ -555,7 +555,7 @@ export default function DynamicPageSection({ section, index = 0 }) {
                   .map((it, idx) => (
                     <div
                       key={it._id || idx}
-                      className={`rounded-2xl border p-4 space-y-1.5 shadow-2xs backdrop-blur-xs ${
+                      className={`rounded-2xl border p-4 space-y-1.5 shadow-sm backdrop-blur-sm ${
                         isDarkTheme
                           ? 'bg-white/[0.06] border-white/10'
                           : 'bg-white/60 dark:bg-white/[0.03] border-line/70'

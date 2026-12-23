@@ -130,7 +130,7 @@ export default function Profile() {
   return (
     <div className="space-y-6 max-w-5xl">
       {/* Header Banner */}
-      <div className="rounded-2xl border border-line bg-white p-6 shadow-xs">
+      <div className="rounded-2xl border border-line bg-white p-6 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="relative">
@@ -166,7 +166,7 @@ export default function Profile() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Section 1: Admin Profile & Contact Info */}
-        <div className="rounded-2xl border border-line bg-white p-6 shadow-xs flex flex-col justify-between">
+        <div className="rounded-2xl border border-line bg-white p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 pb-4 border-b border-line/60">
               <span className="text-lg">👤</span>
@@ -274,7 +274,7 @@ export default function Profile() {
         </div>
 
         {/* Section 2: Change Password */}
-        <div className="rounded-2xl border border-line bg-white p-6 shadow-xs flex flex-col justify-between">
+        <div className="rounded-2xl border border-line bg-white p-6 shadow-sm flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 pb-4 border-b border-line/60">
               <span className="text-lg">🔑</span>
@@ -390,7 +390,7 @@ export default function Profile() {
               type="submit"
               form="password-form"
               disabled={passwordBusy}
-              className="w-full rounded-xl bg-forest hover:bg-[#0d1e17] text-white border border-gold/40 px-4 py-2.5 text-xs font-bold shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+              className="w-full rounded-xl bg-forest hover:bg-[#0d1e17] text-white border border-gold/40 px-4 py-2.5 text-xs font-bold shadow-sm transition cursor-pointer flex items-center justify-center gap-2"
             >
               {passwordBusy ? (
                 <>

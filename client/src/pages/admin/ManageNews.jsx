@@ -339,7 +339,7 @@ export default function ManageNews() {
             <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
               <button
                 type="button"
-                className="h-8 px-3 rounded-lg border border-forest/30 bg-forest/5 text-xs font-bold text-forest transition hover:bg-forest hover:text-white inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="h-8 px-3 rounded-lg border border-forest/30 bg-forest/5 text-xs font-bold text-forest transition hover:bg-forest hover:text-white inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
                 onClick={() => openBroadcastModal(item)}
                 title="Send email broadcast to subscribers about this post"
               >
@@ -632,7 +632,7 @@ export default function ManageNews() {
             {/* Post Summary & Photo Preview Card */}
             <div className="rounded-2xl border border-line bg-[#fbf9f4] p-4 space-y-3">
               <div className="flex items-start gap-4">
-                <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-white border border-line shadow-xs">
+                <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-white border border-line shadow-sm">
                   {broadcastItem.image ? (
                     <img
                       src={asset(broadcastItem.image)}

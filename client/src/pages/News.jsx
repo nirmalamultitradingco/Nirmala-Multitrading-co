@@ -103,6 +103,11 @@ export default function News() {
 
   const videoSrc = cleanVideoUrl(hero.video);
   const heroImageSrc = cleanImageUrl(hero.image);
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  useEffect(() => {
+    setVideoFailed(false);
+  }, [videoSrc]);
 
   return (
     <div className="overflow-x-hidden min-h-screen bg-paper text-ink transition-colors">
@@ -110,7 +115,7 @@ export default function News() {
       <section className="relative overflow-hidden border-b border-line bg-[#07130e] text-paper min-h-[85vh] sm:min-h-[580px] lg:min-h-[520px] flex items-center select-none">
         {/* Full-bleed background video covering 100% of the screen (both desktop and small screen) */}
         <div className="absolute inset-0 w-full h-full bg-black overflow-hidden pointer-events-none">
-          {videoSrc ? (
+          {videoSrc && !videoFailed ? (
             <video
               key={videoSrc}
               src={asset(videoSrc)}
@@ -119,7 +124,8 @@ export default function News() {
               loop
               muted={isMuted}
               playsInline
-              preload="metadata"
+              preload="auto"
+              onError={() => setVideoFailed(true)}
               className="w-full h-full object-cover scale-105"
             />
           ) : heroImageSrc ? (

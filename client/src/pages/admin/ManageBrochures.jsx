@@ -296,7 +296,7 @@ export default function ManageBrochures() {
             }}
             className={`p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
               !selectedSegmentFilter
-                ? 'border-gold bg-[#fbf9f4] ring-2 ring-gold/30 shadow-xs'
+                ? 'border-gold bg-[#fbf9f4] ring-2 ring-gold/30 shadow-sm'
                 : 'border-line/70 hover:border-gold/40 hover:bg-[#fbf9f4]/60'
             }`}
           >
@@ -332,7 +332,7 @@ export default function ManageBrochures() {
                 }}
                 className={`p-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
                   isSelected
-                    ? 'border-gold bg-[#fbf9f4] ring-2 ring-gold/30 shadow-xs'
+                    ? 'border-gold bg-[#fbf9f4] ring-2 ring-gold/30 shadow-sm'
                     : 'border-line/70 hover:border-gold/40 hover:bg-[#fbf9f4]/60'
                 }`}
               >
@@ -404,7 +404,7 @@ export default function ManageBrochures() {
             onClick={() => setSegmentFilter('')}
             className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
               !selectedSegmentFilter
-                ? 'bg-forest text-white shadow-xs'
+                ? 'bg-forest text-white shadow-sm'
                 : 'bg-paper text-ink/70 hover:bg-surface hover:text-ink border border-line'
             }`}
           >
@@ -421,7 +421,7 @@ export default function ManageBrochures() {
                 onClick={() => setSegmentFilter(s._id)}
                 className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-forest text-white shadow-xs'
+                    ? 'bg-forest text-white shadow-sm'
                     : 'bg-paper text-ink/70 hover:bg-surface hover:text-ink border border-line'
                 }`}
               >
@@ -439,7 +439,7 @@ export default function ManageBrochures() {
               onClick={() => setSegmentFilter('none')}
               className={`px-3 py-1 rounded-full text-xs font-semibold transition cursor-pointer ${
                 selectedSegmentFilter === 'none'
-                  ? 'bg-forest text-white shadow-xs'
+                  ? 'bg-forest text-white shadow-sm'
                   : 'bg-paper text-ink/70 hover:bg-surface hover:text-ink border border-line'
               }`}
             >
@@ -525,7 +525,7 @@ export default function ManageBrochures() {
                 href={asset(b.file)}
                 target="_blank"
                 rel="noreferrer"
-                className="h-8 px-3 rounded-lg border border-line bg-paper text-xs font-semibold text-forest hover:bg-forest hover:text-white transition inline-flex items-center gap-1.5 shadow-2xs"
+                className="h-8 px-3 rounded-lg border border-line bg-paper text-xs font-semibold text-forest hover:bg-forest hover:text-white transition inline-flex items-center gap-1.5 shadow-sm"
               >
                 <span>View PDF</span>
                 <span>↗</span>
@@ -571,7 +571,7 @@ export default function ManageBrochures() {
 
       {/* CONFIRM DELETE MODAL */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-clay">
               <span className="text-2xl">⚠️</span>

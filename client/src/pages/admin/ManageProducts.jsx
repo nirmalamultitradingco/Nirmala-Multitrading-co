@@ -521,7 +521,7 @@ export default function ManageProducts() {
                 type="button"
                 onClick={() => setViewMode('table')}
                 className={`h-full rounded-lg px-3 text-xs font-bold transition inline-flex items-center cursor-pointer ${
-                  viewMode === 'table' ? 'bg-white text-forest shadow-xs' : 'text-ink/60 hover:text-ink'
+                  viewMode === 'table' ? 'bg-white text-forest shadow-sm' : 'text-ink/60 hover:text-ink'
                 }`}
                 title="Table view"
               >
@@ -531,7 +531,7 @@ export default function ManageProducts() {
                 type="button"
                 onClick={() => setViewMode('grid')}
                 className={`h-full rounded-lg px-3 text-xs font-bold transition inline-flex items-center cursor-pointer ${
-                  viewMode === 'grid' ? 'bg-white text-forest shadow-xs' : 'text-ink/60 hover:text-ink'
+                  viewMode === 'grid' ? 'bg-white text-forest shadow-sm' : 'text-ink/60 hover:text-ink'
                 }`}
                 title="Grid cards view"
               >
@@ -846,7 +846,7 @@ export default function ManageProducts() {
 
       {/* CONFIRM DELETE MODAL */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-clay">
               <span className="text-2xl">⚠️</span>
@@ -1188,7 +1188,7 @@ export default function ManageProducts() {
                         key={preset.key}
                         type="button"
                         onClick={() => addPresetSpec(preset)}
-                        className="rounded-lg border border-line bg-white px-2 py-1 text-[11px] font-medium text-ink/75 hover:border-gold hover:text-forest transition cursor-pointer shadow-2xs"
+                        className="rounded-lg border border-line bg-white px-2 py-1 text-[11px] font-medium text-ink/75 hover:border-gold hover:text-forest transition cursor-pointer shadow-sm"
                       >
                         + {preset.key}
                       </button>

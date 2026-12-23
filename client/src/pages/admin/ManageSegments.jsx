@@ -284,7 +284,7 @@ export default function ManageSegments() {
                 {/* Jump to Products in this category */}
                 <Link
                   to={`/admin/products?segment=${s._id}`}
-                  className="h-8 px-3 rounded-lg border border-line bg-paper text-xs font-semibold text-forest hover:bg-forest hover:text-white transition shadow-2xs inline-flex items-center"
+                  className="h-8 px-3 rounded-lg border border-line bg-paper text-xs font-semibold text-forest hover:bg-forest hover:text-white transition shadow-sm inline-flex items-center"
                   title={`View all ${prodCount} products in this category`}
                 >
                   View Products ({prodCount}) →
@@ -332,7 +332,7 @@ export default function ManageSegments() {
 
       {/* CONFIRM DELETE MODAL */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-clay">
               <span className="text-2xl">⚠️</span>

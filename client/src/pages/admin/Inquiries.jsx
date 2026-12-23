@@ -199,15 +199,15 @@ Website: https://nirmalamultitrading.com`;
 
         {/* Quick summary counts */}
         <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
-          <div className="rounded-xl border border-line bg-white px-3.5 py-2 min-w-[85px] sm:min-w-[95px] text-center shadow-xs flex flex-col justify-center">
+          <div className="rounded-xl border border-line bg-white px-3.5 py-2 min-w-[85px] sm:min-w-[95px] text-center shadow-sm flex flex-col justify-center">
             <span className="text-[10px] uppercase tracking-wider text-moss font-mono font-bold">Total</span>
             <p className="font-display text-lg font-extrabold text-ink leading-tight">{stats.total}</p>
           </div>
-          <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2 min-w-[85px] sm:min-w-[95px] text-center shadow-xs flex flex-col justify-center">
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3.5 py-2 min-w-[85px] sm:min-w-[95px] text-center shadow-sm flex flex-col justify-center">
             <span className="text-[10px] uppercase tracking-wider text-amber-800 font-mono font-bold">New</span>
             <p className="font-display text-lg font-extrabold text-amber-900 leading-tight">{stats.newCount}</p>
           </div>
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 min-w-[85px] sm:min-w-[95px] text-center shadow-xs flex flex-col justify-center">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2 min-w-[85px] sm:min-w-[95px] text-center shadow-sm flex flex-col justify-center">
             <span className="text-[10px] uppercase tracking-wider text-emerald-800 font-mono font-bold">Responded</span>
             <p className="font-display text-lg font-extrabold text-emerald-900 leading-tight">{stats.respondedCount}</p>
           </div>
@@ -368,7 +368,7 @@ Website: https://nirmalamultitrading.com`;
                       href={`https://wa.me/${i.phone.replace(/[^0-9]/g, '')}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="h-8 px-2.5 rounded-lg border border-emerald-300 bg-emerald-50 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition shadow-2xs inline-flex items-center gap-1"
+                      className="h-8 px-2.5 rounded-lg border border-emerald-300 bg-emerald-50 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition shadow-sm inline-flex items-center gap-1"
                       title="Open WhatsApp chat with buyer"
                     >
                       <span>💬</span>
@@ -379,7 +379,7 @@ Website: https://nirmalamultitrading.com`;
                   <button
                     type="button"
                     onClick={() => handleOpenReply(i)}
-                    className="h-8 px-3 rounded-lg bg-forest text-xs font-bold text-white shadow-xs transition hover:bg-forest/90 inline-flex items-center gap-1.5 cursor-pointer"
+                    className="h-8 px-3 rounded-lg bg-forest text-xs font-bold text-white shadow-sm transition hover:bg-forest/90 inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <span>✉️</span>
                     <span>Reply</span>
@@ -389,7 +389,7 @@ Website: https://nirmalamultitrading.com`;
                     type="button"
                     className={`h-8 px-3 rounded-lg border text-xs font-semibold transition inline-flex items-center cursor-pointer ${
                       isExpanded
-                        ? 'border-forest bg-forest text-paper shadow-2xs'
+                        ? 'border-forest bg-forest text-paper shadow-sm'
                         : 'border-line text-ink hover:bg-paper'
                     }`}
                     onClick={() => setOpen(isExpanded ? null : i._id)}
@@ -500,7 +500,7 @@ Website: https://nirmalamultitrading.com`;
       {/* DIRECT EMAIL REPLY MODAL */}
       {replyInquiry && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in"
           role="dialog"
           aria-modal="true"
         >
@@ -576,7 +576,7 @@ Website: https://nirmalamultitrading.com`;
                 <button
                   type="button"
                   onClick={copyReplyDraft}
-                  className="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink shadow-xs hover:border-gold hover:text-forest transition"
+                  className="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink shadow-sm hover:border-gold hover:text-forest transition"
                 >
                   {copiedDraft ? '✓ Copied to Clipboard' : '📋 Copy Draft'}
                 </button>
@@ -587,7 +587,7 @@ Website: https://nirmalamultitrading.com`;
                     setStatus(replyInquiry._id, 'responded');
                     setReplyInquiry(null);
                   }}
-                  className="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-moss shadow-xs hover:border-moss transition"
+                  className="rounded-xl border border-line bg-white px-3.5 py-2 text-xs font-semibold text-moss shadow-sm hover:border-moss transition"
                 >
                   ✓ Mark as Responded
                 </button>

@@ -450,7 +450,7 @@ export default function SegmentBrochures() {
                 <Link
                   key={s._id}
                   to={`/brochures/${s.slug || s._id}`}
-                  className="group rounded-2xl border border-line bg-white dark:bg-surface p-4 shadow-xs hover:border-gold/60 hover:shadow-md transition flex items-center gap-3.5"
+                  className="group rounded-2xl border border-line bg-white dark:bg-surface p-4 shadow-sm hover:border-gold/60 hover:shadow-md transition flex items-center gap-3.5"
                 >
                   <div className="relative h-12 w-12 rounded-xl overflow-hidden bg-forest/10 shrink-0">
                     {s.image ? (

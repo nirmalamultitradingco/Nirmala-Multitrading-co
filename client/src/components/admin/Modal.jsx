@@ -5,7 +5,7 @@
 export default function Modal({ open, title, onClose, children, wide }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center sm:items-start justify-center overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-4 py-4 sm:py-10">
+    <div className="fixed inset-0 z-50 flex items-center sm:items-start justify-center overflow-y-auto bg-black/60 backdrop-blur-sm p-3 sm:p-4 py-4 sm:py-10">
       <div
         className={`w-full max-h-[92vh] flex flex-col rounded-2xl border border-line bg-paper shadow-2xl transition-all ${
           wide ? 'max-w-3xl' : 'max-w-lg'

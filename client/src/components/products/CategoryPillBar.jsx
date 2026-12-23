@@ -77,7 +77,7 @@ export default function CategoryPillBar({
 
       {/* Active Search Indicator Chip */}
       {activeSearch && (
-        <div className="mx-auto flex max-w-xl items-center justify-between rounded-full border border-gold/40 bg-[#faf8f3] px-4 py-1.5 text-xs text-ink shadow-xs">
+        <div className="mx-auto flex max-w-xl items-center justify-between rounded-full border border-gold/40 bg-[#faf8f3] px-4 py-1.5 text-xs text-ink shadow-sm">
           <div className="flex items-center gap-1.5">
             <span className="font-bold text-forest">Filtered by:</span>
             <span className="font-semibold text-gold">"{activeSearch}"</span>

@@ -216,7 +216,7 @@ export default function SegmentDetail() {
               ).map((pillar, idx) => (
                 <div
                   key={pillar._id || idx}
-                  className="group relative rounded-2xl border border-line/60 dark:border-line bg-white dark:bg-[#182820] p-5 shadow-xs transition duration-300 hover:border-gold/60 hover:shadow-md"
+                  className="group relative rounded-2xl border border-line/60 dark:border-line bg-white dark:bg-[#182820] p-5 shadow-sm transition duration-300 hover:border-gold/60 hover:shadow-md"
                 >
                   <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-forest/5 dark:bg-gold/15 text-xl transition-transform duration-300 group-hover:scale-110">
                     {pillar.icon || '✨'}

@@ -117,7 +117,7 @@ export default function Dashboard() {
               <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
                 {greeting.text}, {user?.name || 'Administrator'}!
               </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-mono font-semibold text-emerald-800 shadow-2xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-mono font-semibold text-emerald-800 shadow-sm">
                 <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                 Live & Operational
               </span>
@@ -139,7 +139,7 @@ export default function Dashboard() {
             </Link>
             <Link
               to="/admin/segments?action=new"
-              className="h-10 px-3.5 rounded-xl border border-line bg-white text-xs font-bold text-ink hover:border-gold hover:text-forest hover:bg-gold/10 transition shadow-2xs inline-flex items-center gap-1.5"
+              className="h-10 px-3.5 rounded-xl border border-line bg-white text-xs font-bold text-ink hover:border-gold hover:text-forest hover:bg-gold/10 transition shadow-sm inline-flex items-center gap-1.5"
               title="Create a new business category"
             >
               <span>🏷️</span>
@@ -147,7 +147,7 @@ export default function Dashboard() {
             </Link>
             <Link
               to="/admin/brochures?action=new"
-              className="h-10 px-3.5 rounded-xl border border-line bg-white text-xs font-bold text-ink hover:border-gold hover:text-forest hover:bg-gold/10 transition shadow-2xs inline-flex items-center gap-1.5"
+              className="h-10 px-3.5 rounded-xl border border-line bg-white text-xs font-bold text-ink hover:border-gold hover:text-forest hover:bg-gold/10 transition shadow-sm inline-flex items-center gap-1.5"
               title="Upload buyer brochure PDF"
             >
               <span>📑</span>
@@ -155,7 +155,7 @@ export default function Dashboard() {
             </Link>
             <Link
               to="/admin/content?tab=home_hero"
-              className="h-10 px-3.5 rounded-xl border border-line bg-white text-xs font-bold text-ink hover:border-gold hover:text-forest hover:bg-gold/10 transition shadow-2xs inline-flex items-center gap-1.5"
+              className="h-10 px-3.5 rounded-xl border border-line bg-white text-xs font-bold text-ink hover:border-gold hover:text-forest hover:bg-gold/10 transition shadow-sm inline-flex items-center gap-1.5"
               title="Edit hero slider, videos and website CMS"
             >
               <span>🎬</span>
@@ -183,7 +183,7 @@ export default function Dashboard() {
               </div>
               <Link
                 to="/admin/inquiries"
-                className="self-start sm:self-auto rounded-xl bg-amber-900 px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-black transition flex items-center gap-1.5 shrink-0"
+                className="self-start sm:self-auto rounded-xl bg-amber-900 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-black transition flex items-center gap-1.5 shrink-0"
               >
                 <span>Review Inquiries Now</span>
                 <span>→</span>
@@ -321,7 +321,7 @@ export default function Dashboard() {
                           href={waLink}
                           target="_blank"
                           rel="noreferrer"
-                          className="h-8 px-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 transition inline-flex items-center gap-1 shadow-2xs"
+                          className="h-8 px-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-[11px] font-semibold text-emerald-800 hover:bg-emerald-100 transition inline-flex items-center gap-1 shadow-sm"
                           title="Chat with buyer on WhatsApp"
                         >
                           <span>💬</span>
@@ -349,7 +349,7 @@ export default function Dashboard() {
                       ) : null}
                       <Link
                         to="/admin/inquiries"
-                        className="h-8 px-3 rounded-xl bg-forest text-xs font-semibold text-white hover:bg-[#0d1e17] transition shadow-2xs inline-flex items-center"
+                        className="h-8 px-3 rounded-xl bg-forest text-xs font-semibold text-white hover:bg-[#0d1e17] transition shadow-sm inline-flex items-center"
                       >
                         Details →
                       </Link>
@@ -381,7 +381,7 @@ export default function Dashboard() {
               <div className="flex items-center gap-2">
                 <Link
                   to="/admin/products?action=new"
-                  className="btn-primary text-xs py-1 px-3 shadow-2xs font-bold inline-flex items-center gap-1"
+                  className="btn-primary text-xs py-1 px-3 shadow-sm font-bold inline-flex items-center gap-1"
                 >
                   <span>+</span>
                   <span>Add Product</span>

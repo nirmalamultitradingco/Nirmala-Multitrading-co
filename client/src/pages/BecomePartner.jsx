@@ -362,7 +362,7 @@ export default function BecomePartner() {
                           onClick={() => toggleCategory(cat)}
                           className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition ${
                             checked
-                              ? 'border-forest bg-forest/10 text-forest shadow-xs'
+                              ? 'border-forest bg-forest/10 text-forest shadow-sm'
                               : 'border-line bg-paper/60 text-ink/75 hover:bg-white hover:text-ink'
                           }`}
                         >

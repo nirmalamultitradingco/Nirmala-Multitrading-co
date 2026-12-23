@@ -201,7 +201,7 @@ export default function AdminLayout() {
       {/* Mobile Backdrop Overlay when sidebar is open */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
           onClick={() => setSidebarOpen(false)}
           aria-hidden="true"
         />
@@ -254,7 +254,7 @@ export default function AdminLayout() {
               value={menuSearch}
               onChange={(e) => setMenuSearch(e.target.value)}
               placeholder="Search admin menu…"
-              className="w-full rounded-xl bg-white/8 border border-white/10 px-3 py-1.5 pl-8 text-xs text-white placeholder-paper/40 focus:outline-none focus:border-gold/60 focus:bg-white/12 transition-all"
+              className="w-full rounded-xl bg-white/10 border border-white/10 px-3 py-1.5 pl-8 text-xs text-white placeholder-paper/40 focus:outline-none focus:border-gold/60 focus:bg-white/12 transition-all"
             />
             <span className="absolute left-2.5 top-2 text-xs text-paper/40 pointer-events-none">🔍</span>
             {menuSearch && (
@@ -285,7 +285,7 @@ export default function AdminLayout() {
                     `group flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-all duration-150 ${
                       isActive
                         ? 'bg-forest text-white shadow-md border-l-4 border-gold font-bold'
-                        : 'text-paper/75 hover:bg-white/8 hover:text-white'
+                        : 'text-paper/75 hover:bg-white/10 hover:text-white'
                     }`
                   }
                 >
@@ -378,7 +378,7 @@ export default function AdminLayout() {
       */}
       <div className="flex flex-1 flex-col min-w-0 md:h-screen md:overflow-hidden">
         {/* Top Header Bar */}
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-line/80 bg-white px-3 sm:px-6 lg:px-8 shadow-xs transition-colors gap-2">
+        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-line/80 bg-white px-3 sm:px-6 lg:px-8 shadow-sm transition-colors gap-2">
           {/* Left: Sidebar Toggle & Breadcrumb */}
           <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
             {/* THREE LINE (HAMBURGER ☰) TOGGLE BUTTON ON THE LEFT */}
@@ -387,7 +387,7 @@ export default function AdminLayout() {
               onClick={toggleSidebar}
               aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
               title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-              className="group flex h-10 w-10 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-paper/80 text-ink shadow-xs transition-all hover:border-gold hover:bg-forest hover:text-white cursor-pointer"
+              className="group flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-paper/80 text-ink shadow-sm transition-all hover:border-gold hover:bg-forest hover:text-white cursor-pointer"
             >
               <div className="flex flex-col gap-1 w-4 sm:w-4.5 justify-center items-center">
                 <span className="block h-0.5 w-4 sm:w-4.5 rounded-full bg-current transition-all duration-200" />
@@ -412,13 +412,13 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={() => setCommandOpen(true)}
-              className="flex items-center gap-2 rounded-full border border-line/90 bg-paper/80 px-2.5 sm:px-3.5 py-1.5 text-xs text-ink/75 hover:text-ink hover:border-gold hover:bg-white shadow-2xs transition-all cursor-pointer group"
+              className="flex items-center gap-2 rounded-full border border-line/90 bg-paper/80 px-2.5 sm:px-3.5 py-1.5 text-xs text-ink/75 hover:text-ink hover:border-gold hover:bg-white shadow-sm transition-all cursor-pointer group"
               title="Open Spotlight Search (Ctrl+K or ⌘K)"
             >
               <span className="text-forest group-hover:scale-110 transition-transform text-xs sm:text-sm">🔍</span>
               <span className="hidden md:inline font-medium">Quick Search / Jump...</span>
               <span className="md:hidden font-medium text-[11px]">Search</span>
-              <kbd className="hidden sm:inline-flex items-center rounded border border-line/80 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink/50 shadow-2xs">
+              <kbd className="hidden sm:inline-flex items-center rounded border border-line/80 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-ink/50 shadow-sm">
                 Ctrl K
               </kbd>
             </button>
@@ -450,7 +450,7 @@ export default function AdminLayout() {
               <button
                 type="button"
                 onClick={() => setQuickAddOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-forest px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white shadow-xs hover:bg-[#0d1e17] hover:border-gold border border-transparent transition cursor-pointer"
+                className="inline-flex items-center gap-1 sm:gap-1.5 rounded-full bg-forest px-2.5 sm:px-3 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-[#0d1e17] hover:border-gold border border-transparent transition cursor-pointer"
                 aria-expanded={quickAddOpen}
                 title="Create new product, category, brochure or blog"
               >
@@ -542,7 +542,7 @@ export default function AdminLayout() {
                 className="flex items-center gap-2 hover:opacity-85 transition group"
                 title="Admin Profile & Credentials"
               >
-                <div className="h-8 w-8 rounded-full bg-forest text-gold flex items-center justify-center text-xs font-bold font-mono shadow-xs border border-gold/30 group-hover:scale-105 transition-transform">
+                <div className="h-8 w-8 rounded-full bg-forest text-gold flex items-center justify-center text-xs font-bold font-mono shadow-sm border border-gold/30 group-hover:scale-105 transition-transform">
                   {user?.name ? user.name[0].toUpperCase() : user?.email ? user.email[0].toUpperCase() : 'A'}
                 </div>
                 <div className="hidden xl:flex flex-col text-left">

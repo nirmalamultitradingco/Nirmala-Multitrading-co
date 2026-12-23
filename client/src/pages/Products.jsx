@@ -240,7 +240,7 @@ export default function Products() {
       ) : groupedProductsBySegment ? (
         <div className="space-y-10">
           {groupedProductsBySegment.map(({ segment: seg, items }) => (
-            <div key={seg._id || seg.slug || seg.name} className="space-y-4 rounded-3xl border border-line/60 bg-white/40 dark:bg-white/[0.02] p-5 sm:p-7 shadow-xs">
+            <div key={seg._id || seg.slug || seg.name} className="space-y-4 rounded-3xl border border-line/60 bg-white/40 dark:bg-white/[0.02] p-5 sm:p-7 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line/50 pb-3">
                 <div>
                   <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-gold">Matched Segment</span>
@@ -349,7 +349,7 @@ export default function Products() {
             ).map((pillar, idx) => (
               <div
                 key={pillar._id || idx}
-                className="group relative rounded-2xl border border-line/60 dark:border-line bg-white dark:bg-[#182820] p-5 shadow-xs transition duration-300 hover:border-gold/60 hover:shadow-md"
+                className="group relative rounded-2xl border border-line/60 dark:border-line bg-white dark:bg-[#182820] p-5 shadow-sm transition duration-300 hover:border-gold/60 hover:shadow-md"
               >
                 <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-forest/5 dark:bg-gold/15 text-xl transition-transform duration-300 group-hover:scale-110">
                   {pillar.icon || '✨'}

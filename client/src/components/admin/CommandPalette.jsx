@@ -485,7 +485,7 @@ export default function CommandPalette({ isOpen, onClose }) {
               onClick={() => setActiveCategory(cat)}
               className={`rounded-full px-2.5 py-1 text-[11px] font-bold whitespace-nowrap transition cursor-pointer ${
                 activeCategory === cat
-                  ? 'bg-forest text-white shadow-2xs'
+                  ? 'bg-forest text-white shadow-sm'
                   : 'bg-surface/50 text-ink/65 hover:bg-surface hover:text-ink'
               }`}
             >

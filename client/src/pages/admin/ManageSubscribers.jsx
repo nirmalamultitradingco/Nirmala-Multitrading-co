@@ -997,35 +997,35 @@ MAIL_FROM="Nirmala Multi Trading Co. <sales@nmc.com>"`}
                   <button
                     type="button"
                     onClick={() => applyTemplate('harvest')}
-                    className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink hover:border-forest hover:text-forest transition shadow-2xs"
+                    className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink hover:border-forest hover:text-forest transition shadow-sm"
                   >
                     🌾 Fresh Harvest Alert
                   </button>
                   <button
                     type="button"
                     onClick={() => applyTemplate('freight')}
-                    className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink hover:border-forest hover:text-forest transition shadow-2xs"
+                    className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink hover:border-forest hover:text-forest transition shadow-sm"
                   >
                     🚢 Ocean Freight Booking
                   </button>
                   <button
                     type="button"
                     onClick={() => applyTemplate('catalog')}
-                    className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink hover:border-forest hover:text-forest transition shadow-2xs"
+                    className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink hover:border-forest hover:text-forest transition shadow-sm"
                   >
                     📦 2026 Export Catalog
                   </button>
                   <button
                     type="button"
                     onClick={() => applyTemplate('arrival')}
-                    className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink hover:border-forest hover:text-forest transition shadow-2xs"
+                    className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink hover:border-forest hover:text-forest transition shadow-sm"
                   >
                     🌟 New Arrival Announcement
                   </button>
                   <button
                     type="button"
                     onClick={() => applyTemplate('blank')}
-                    className="rounded-lg border border-dashed border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-ink/70 hover:border-ink hover:text-ink transition shadow-2xs"
+                    className="rounded-lg border border-dashed border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-ink/70 hover:border-ink hover:text-ink transition shadow-sm"
                   >
                     📝 Blank Canvas
                   </button>
@@ -1374,7 +1374,7 @@ MAIL_FROM="Nirmala Multi Trading Co. <sales@nmc.com>"`}
                           href={testResult.previewUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded bg-amber-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-amber-800 transition shadow-xs"
+                          className="rounded bg-amber-700 px-3 py-1 text-[11px] font-bold text-white hover:bg-amber-800 transition shadow-sm"
                         >
                           Open Rendered Email Preview ↗
                         </a>
@@ -1414,7 +1414,7 @@ MAIL_FROM="Nirmala Multi Trading Co. <sales@nmc.com>"`}
               <button
                 type="button"
                 onClick={() => setShowBroadcastModal(false)}
-                className="rounded-xl border border-line bg-white px-4 py-2.5 text-xs font-medium text-ink hover:bg-line/20 shadow-xs"
+                className="rounded-xl border border-line bg-white px-4 py-2.5 text-xs font-medium text-ink hover:bg-line/20 shadow-sm"
               >
                 Close
               </button>
@@ -1423,7 +1423,7 @@ MAIL_FROM="Nirmala Multi Trading Co. <sales@nmc.com>"`}
                 <button
                   type="button"
                   onClick={() => setModalTab(modalTab === 'editor' ? 'preview' : 'editor')}
-                  className="rounded-xl border border-line bg-white px-4 py-2.5 text-xs font-semibold text-ink hover:bg-line/20 shadow-xs"
+                  className="rounded-xl border border-line bg-white px-4 py-2.5 text-xs font-semibold text-ink hover:bg-line/20 shadow-sm"
                 >
                   {modalTab === 'editor' ? '👁️ Preview Email First' : '✏️ Back to Editor'}
                 </button>

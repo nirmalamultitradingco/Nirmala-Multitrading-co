@@ -1466,7 +1466,7 @@ function CommaSeparatedInput({
           {previewChips.map((chip, idx) => (
             <span
               key={idx}
-              className="inline-flex items-center gap-1 rounded-md bg-[#f6f4ee] border border-line px-2 py-0.5 text-[11px] font-mono text-ink/80 shadow-2xs"
+              className="inline-flex items-center gap-1 rounded-md bg-[#f6f4ee] border border-line px-2 py-0.5 text-[11px] font-mono text-ink/80 shadow-sm"
             >
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
               <span>{chip}</span>
@@ -2466,7 +2466,7 @@ function ChatbotEditor({ section, setSection }) {
             <h3 className="font-display font-bold text-base text-ink">Bot Identity & Presence</h3>
             <p className="text-xs text-ink/60">Configure public bot appearance, greeting message, and availability.</p>
           </div>
-          <label className="flex items-center gap-2 cursor-pointer rounded-lg border border-line bg-white px-3 py-1.5 shadow-xs">
+          <label className="flex items-center gap-2 cursor-pointer rounded-lg border border-line bg-white px-3 py-1.5 shadow-sm">
             <input
               type="checkbox"
               checked={current.isActive !== false}
@@ -2843,7 +2843,7 @@ function NewArrivalsEditor({ section, setSection }) {
             <button
               type="button"
               onClick={openBroadcastAll}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-forest/30 bg-forest/5 px-3 py-1.5 text-xs font-bold text-forest transition hover:bg-forest hover:text-white shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-forest/30 bg-forest/5 px-3 py-1.5 text-xs font-bold text-forest transition hover:bg-forest hover:text-white shadow-sm"
               title="Send an email announcement to all newsletter subscribers about all arrivals"
             >
               <span>📢</span> Broadcast All Arrivals to Subscribers
@@ -3070,7 +3070,7 @@ function NewArrivalsEditor({ section, setSection }) {
             {typeof broadcastTarget === 'object' ? (
               <div className="rounded-2xl border border-line bg-[#fbf9f4] p-4 space-y-3">
                 <div className="flex items-start gap-4">
-                  <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-white border border-line shadow-xs">
+                  <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-white border border-line shadow-sm">
                     {broadcastTarget.image ? (
                       <img
                         src={asset(broadcastTarget.image)}
@@ -3380,7 +3380,7 @@ function ProductsPageEditor({ section, setSection, onSave, isSaving }) {
               href="/products"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-lg border border-forest/30 bg-white px-3 py-1 font-bold text-forest hover:bg-forest hover:text-white transition shadow-xs"
+              className="inline-flex items-center gap-1 rounded-lg border border-forest/30 bg-white px-3 py-1 font-bold text-forest hover:bg-forest hover:text-white transition shadow-sm"
             >
               <span>👁️ View Live /products Page</span>
               <span>↗</span>
@@ -3455,7 +3455,7 @@ function ProductsPageEditor({ section, setSection, onSave, isSaving }) {
         </div>
 
         {/* Live Visual Preview Box (Exact Website Look) */}
-        <div className="rounded-2xl border border-line/80 dark:border-line bg-gradient-to-b from-[#fcfbfa] to-[#f7f4ed] dark:from-[#132019] dark:to-[#182820] p-6 text-center shadow-xs">
+        <div className="rounded-2xl border border-line/80 dark:border-line bg-gradient-to-b from-[#fcfbfa] to-[#f7f4ed] dark:from-[#132019] dark:to-[#182820] p-6 text-center shadow-sm">
           <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-widest text-ink/50 dark:text-paper/60 bg-white dark:bg-[#182820] px-2.5 py-0.5 rounded-full border border-line dark:border-line mb-3">
             <span>👁️ Live Screen Preview:</span>
           </div>
@@ -3746,7 +3746,7 @@ function ProductsPageEditor({ section, setSection, onSave, isSaving }) {
             <button
               type="button"
               onClick={addBentoBullet}
-              className="rounded-lg bg-white border border-line px-2.5 py-1 text-xs font-bold text-forest hover:bg-forest hover:text-white transition shadow-xs"
+              className="rounded-lg bg-white border border-line px-2.5 py-1 text-xs font-bold text-forest hover:bg-forest hover:text-white transition shadow-sm"
             >
               + Add Specification Bullet
             </button>
@@ -4473,7 +4473,7 @@ function HeaderEditor({ section, setSection }) {
 
           {/* Photo Auto-Alignment & Square Framing Studio */}
           {isCustomUploaded && (
-            <div className="mt-4 rounded-xl border border-forest/25 bg-cream/35 p-5 space-y-5 shadow-xs">
+            <div className="mt-4 rounded-xl border border-forest/25 bg-cream/35 p-5 space-y-5 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line/80 pb-3">
                 <div>
                   <div className="flex items-center gap-2">
@@ -4494,7 +4494,7 @@ function HeaderEditor({ section, setSection }) {
                   <button
                     type="button"
                     onClick={() => applyPreset('auto')}
-                    className="px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-cream text-[11px] font-semibold text-forest shadow-xs transition-colors"
+                    className="px-2.5 py-1.5 rounded-lg border border-line bg-white hover:bg-cream text-[11px] font-semibold text-forest shadow-sm transition-colors"
                     title="Reset to perfect center"
                   >
                     Reset Center
@@ -4502,7 +4502,7 @@ function HeaderEditor({ section, setSection }) {
                   <button
                     type="button"
                     onClick={handleDownloadFavicon}
-                    className="px-3 py-1.5 rounded-lg border border-forest/30 bg-forest text-white hover:bg-forest/90 text-xs font-semibold shadow-xs transition-colors flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-lg border border-forest/30 bg-forest text-white hover:bg-forest/90 text-xs font-semibold shadow-sm transition-colors flex items-center gap-1.5"
                   >
                     <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -4812,7 +4812,7 @@ function HeaderEditor({ section, setSection }) {
 
         <div className="space-y-3">
           {(current.navLinks || []).map((link, i) => (
-            <div key={link._id || i} className="flex flex-col sm:flex-row items-start sm:items-center gap-3 rounded-xl border border-line bg-[#fbf9f4] p-3 shadow-xs">
+            <div key={link._id || i} className="flex flex-col sm:flex-row items-start sm:items-center gap-3 rounded-xl border border-line bg-[#fbf9f4] p-3 shadow-sm">
               <div className="w-20 shrink-0">
                 <label className="block text-[10px] font-mono text-ink/50 uppercase font-semibold">Order #</label>
                 <input
@@ -5124,7 +5124,7 @@ function FooterEditor({ section, setSection }) {
 
         <div className="space-y-3">
           {(current.quickLinks || []).map((link, idx) => (
-            <div key={link._id || idx} className="flex flex-col sm:flex-row items-start sm:items-center gap-3 rounded-xl border border-line bg-[#fbf9f4] p-3 shadow-xs">
+            <div key={link._id || idx} className="flex flex-col sm:flex-row items-start sm:items-center gap-3 rounded-xl border border-line bg-[#fbf9f4] p-3 shadow-sm">
               <div className="w-20 shrink-0">
                 <label className="block text-[10px] font-mono text-ink/50 uppercase font-semibold">Order #</label>
                 <input
@@ -6347,7 +6347,7 @@ function AboutCustomSectionsEditor({ sections = [], setSections, onSave, isSavin
               key={tmpl.name}
               type="button"
               onClick={() => openNew(tmpl.section)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink/80 hover:border-gold hover:text-forest transition shadow-2xs cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink/80 hover:border-gold hover:text-forest transition shadow-sm cursor-pointer"
             >
               <span>{tmpl.icon}</span>
               <span>+ {tmpl.name}</span>
@@ -6387,7 +6387,7 @@ function AboutCustomSectionsEditor({ sections = [], setSections, onSave, isSavin
                 className={`rounded-xl border transition-all p-4 ${
                   sec.isActive === false
                     ? 'border-line/60 bg-paper/50 opacity-75'
-                    : 'border-line bg-white shadow-2xs hover:border-gold/50'
+                    : 'border-line bg-white shadow-sm hover:border-gold/50'
                 }`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -6507,7 +6507,7 @@ function AboutCustomSectionsEditor({ sections = [], setSections, onSave, isSavin
 
       {/* CONFIRM DELETE MODAL */}
       {deleteConfirmIndex !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="w-full max-w-md rounded-2xl border border-line bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center gap-3 text-clay">
               <span className="text-2xl">⚠️</span>
@@ -7275,7 +7275,7 @@ function BrochuresHeroEditor({ section, setSection }) {
       </div>
 
       {/* Featured Media (Hero Image & 4K/HD Video) */}
-      <div className="rounded-2xl border border-line bg-white p-5 shadow-xs space-y-4">
+      <div className="rounded-2xl border border-line bg-white p-5 shadow-sm space-y-4">
         <div className="border-b border-line pb-3">
           <div className="flex items-center gap-2">
             <span className="text-base">🎬</span>
@@ -7304,7 +7304,7 @@ function BrochuresHeroEditor({ section, setSection }) {
       </div>
 
       {/* 2. Brochures Hero Slider Management (Photos & Videos) */}
-      <div className="rounded-2xl border border-line bg-white p-5 shadow-xs space-y-5">
+      <div className="rounded-2xl border border-line bg-white p-5 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
           <div>
             <div className="flex items-center gap-2">
@@ -7325,14 +7325,14 @@ function BrochuresHeroEditor({ section, setSection }) {
             <button
               type="button"
               onClick={() => addSlide('image')}
-              className="rounded-xl border border-line bg-[#fbf9f4] hover:bg-forest/10 hover:border-forest/30 text-ink px-3 py-1.5 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="rounded-xl border border-line bg-[#fbf9f4] hover:bg-forest/10 hover:border-forest/30 text-ink px-3 py-1.5 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
             >
               <span>+ 🖼️ Add Photo Slide</span>
             </button>
             <button
               type="button"
               onClick={() => addSlide('video')}
-              className="rounded-xl bg-forest hover:bg-[#0f241a] text-white px-3.5 py-1.5 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="rounded-xl bg-forest hover:bg-[#0f241a] text-white px-3.5 py-1.5 text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-sm"
             >
               <span>+ 🎬 Add Video Slide</span>
             </button>
@@ -7359,7 +7359,7 @@ function BrochuresHeroEditor({ section, setSection }) {
               max="30"
               value={current.autoPlayInterval || 5}
               onChange={(e) => update('autoPlayInterval', Math.max(2, Number(e.target.value) || 5))}
-              className="w-16 rounded-lg border border-line bg-white px-2 py-1 text-center font-bold text-ink outline-none focus:border-forest shadow-2xs"
+              className="w-16 rounded-lg border border-line bg-white px-2 py-1 text-center font-bold text-ink outline-none focus:border-forest shadow-sm"
             />
             <span className="text-ink/60">seconds</span>
           </div>
@@ -7460,13 +7460,13 @@ function BrochuresHeroEditor({ section, setSection }) {
                 {/* Media Type Selector */}
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-ink/70">Slide Background Media:</span>
-                  <div className="inline-flex rounded-xl border border-line p-0.5 bg-white shadow-2xs">
+                  <div className="inline-flex rounded-xl border border-line p-0.5 bg-white shadow-sm">
                     <button
                       type="button"
                       onClick={() => updateSlideItem(idx, 'type', 'image')}
                       className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                         slide.type !== 'video'
-                          ? 'bg-forest text-white shadow-xs'
+                          ? 'bg-forest text-white shadow-sm'
                           : 'text-ink/65 hover:text-ink'
                       }`}
                     >
@@ -7478,7 +7478,7 @@ function BrochuresHeroEditor({ section, setSection }) {
                       onClick={() => updateSlideItem(idx, 'type', 'video')}
                       className={`px-3 py-1 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                         slide.type === 'video'
-                          ? 'bg-forest text-white shadow-xs'
+                          ? 'bg-forest text-white shadow-sm'
                           : 'text-ink/65 hover:text-ink'
                       }`}
                     >
@@ -7628,7 +7628,7 @@ function BrochuresHeroEditor({ section, setSection }) {
       </div>
 
       {/* 3. Fallback Single Media (Displayed if no slides added) */}
-      <div className="rounded-2xl border border-line bg-surface/30 p-5 shadow-xs space-y-4">
+      <div className="rounded-2xl border border-line bg-surface/30 p-5 shadow-sm space-y-4">
         <div className="border-b border-line pb-3">
           <div className="flex items-center gap-2">
             <span className="text-base">📌</span>
@@ -7657,7 +7657,7 @@ function BrochuresHeroEditor({ section, setSection }) {
       </div>
 
       {/* 2. Hero Badges & Trust Highlights (Buttons) */}
-      <div className="rounded-2xl border border-line bg-white p-5 shadow-xs space-y-5">
+      <div className="rounded-2xl border border-line bg-white p-5 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
           <div>
             <div className="flex items-center gap-2">
@@ -7690,13 +7690,13 @@ function BrochuresHeroEditor({ section, setSection }) {
             {badges.map((badge, idx) => (
               <div
                 key={idx}
-                className="group relative rounded-xl border border-line/80 bg-[#fbf9f4] p-4 transition hover:border-gold/40 hover:bg-white shadow-xs"
+                className="group relative rounded-xl border border-line/80 bg-[#fbf9f4] p-4 transition hover:border-gold/40 hover:bg-white shadow-sm"
               >
                 <div className="flex items-center justify-between pb-3 mb-3 border-b border-line/50">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-xs font-bold text-ink/50">#{idx + 1}</span>
                     {/* Live miniature pill */}
-                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0d1e17] px-3 py-1 text-xs font-mono text-white/90 shadow-xs">
+                    <div className="inline-flex items-center gap-1.5 rounded-full bg-[#0d1e17] px-3 py-1 text-xs font-mono text-white/90 shadow-sm">
                       <span className={`h-2 w-2 rounded-full ${getDotClass(badge.color)}`} />
                       <span className="font-medium">{badge.text || 'Untitled'}</span>
                       {badge.link && <span className="text-[10px] text-white/50">↗</span>}
@@ -7766,7 +7766,7 @@ function BrochuresHeroEditor({ section, setSection }) {
                         ))}
                       </select>
                       <span
-                        className={`pointer-events-none absolute left-3 top-3 h-3 w-3 rounded-full ${getDotClass(badge.color)} shadow-xs`}
+                        className={`pointer-events-none absolute left-3 top-3 h-3 w-3 rounded-full ${getDotClass(badge.color)} shadow-sm`}
                       />
                     </div>
                   </div>
@@ -7815,7 +7815,7 @@ function BrochuresHeroEditor({ section, setSection }) {
       </div>
 
       {/* 4. Buyer Assurance Trust Card (Hero Right Widget / Small Screen) */}
-      <div className="rounded-2xl border border-line bg-white p-5 shadow-xs space-y-5">
+      <div className="rounded-2xl border border-line bg-white p-5 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
           <div>
             <div className="flex items-center gap-2">
@@ -7883,7 +7883,7 @@ function BrochuresHeroEditor({ section, setSection }) {
                 </div>
 
                 {/* Media Type Buttons */}
-                <div className="flex items-center gap-1 bg-white border border-line rounded-lg p-1 text-xs font-semibold shadow-2xs">
+                <div className="flex items-center gap-1 bg-white border border-line rounded-lg p-1 text-xs font-semibold shadow-sm">
                   <button
                     type="button"
                     onClick={() => updateBuyerAssurance('mediaType', 'none')}
@@ -8004,7 +8004,7 @@ function BrochuresHeroEditor({ section, setSection }) {
               {assuranceItems.map((item, idx) => (
                 <div
                   key={idx}
-                  className="group rounded-xl border border-line/80 bg-[#fbf9f4] p-4 transition hover:border-gold/40 hover:bg-white shadow-xs space-y-3"
+                  className="group rounded-xl border border-line/80 bg-[#fbf9f4] p-4 transition hover:border-gold/40 hover:bg-white shadow-sm space-y-3"
                 >
                   <div className="flex items-center justify-between border-b border-line/50 pb-2.5">
                     <div className="flex items-center gap-2">
@@ -8612,7 +8612,7 @@ function BlogHeroEditor({ section, setSection }) {
       </div>
 
       {/* 2. Blog Hero Media (Image & Video) */}
-      <div className="rounded-2xl border border-line bg-white p-5 shadow-xs space-y-4">
+      <div className="rounded-2xl border border-line bg-white p-5 shadow-sm space-y-4">
         <div className="border-b border-line pb-3">
           <div className="flex items-center gap-2">
             <span className="text-base">🎬</span>
@@ -8641,7 +8641,7 @@ function BlogHeroEditor({ section, setSection }) {
       </div>
 
       {/* 3. Hero Badges & Trust Highlights */}
-      <div className="rounded-2xl border border-line bg-white p-5 shadow-xs space-y-5">
+      <div className="rounded-2xl border border-line bg-white p-5 shadow-sm space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
           <div>
             <div className="flex items-center gap-2">
@@ -8670,7 +8670,7 @@ function BlogHeroEditor({ section, setSection }) {
             <button
               type="button"
               onClick={addBadge}
-              className="btn-primary text-xs py-1.5 px-3 shadow-xs inline-flex items-center gap-1 cursor-pointer"
+              className="btn-primary text-xs py-1.5 px-3 shadow-sm inline-flex items-center gap-1 cursor-pointer"
             >
               <span>+ Add Badge</span>
             </button>
