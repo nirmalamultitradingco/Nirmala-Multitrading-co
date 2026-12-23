@@ -1,3 +1,7 @@
+/**
+ * @file ManageProducts.jsx
+ * @description Admin CRUD manager for export products with image uploads, HS code, specs, featured/active toggles, and live website sync.
+ */
 import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import api, { asset } from '../../api/axios.js';

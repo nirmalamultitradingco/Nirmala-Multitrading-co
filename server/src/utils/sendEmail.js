@@ -1,3 +1,7 @@
+/**
+ * @file sendEmail.js
+ * @description Pooled, rate-limited Nodemailer SMTP utility with SPF/DKIM alignment, multipart plain-text fallback, RFC 8058 one-click unsubscribe headers, and Ethereal test fallback.
+ */
 import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 

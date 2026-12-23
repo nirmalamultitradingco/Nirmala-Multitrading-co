@@ -1,3 +1,7 @@
+/**
+ * @file googleDrive.js
+ * @description Google Drive Service Account helper for storing and managing Export CRM documents.
+ */
 import { google } from 'googleapis';
 import { Readable } from 'stream';
 import CrmSetting from '../models/CrmSetting.js';

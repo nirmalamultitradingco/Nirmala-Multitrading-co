@@ -1,3 +1,7 @@
+/**
+ * @file Dashboard.jsx
+ * @description Admin dashboard overview displaying MongoDB stats, priority inquiry alerts, quick actions, and recent records.
+ */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { asset } from '../../api/axios.js';

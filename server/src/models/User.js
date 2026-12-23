@@ -1,3 +1,7 @@
+/**
+ * @file User.js
+ * @description Mongoose schema for admin users with hashed password storage and verification helper.
+ */
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 

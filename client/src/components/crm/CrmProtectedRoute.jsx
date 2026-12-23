@@ -1,3 +1,7 @@
+/**
+ * @file CrmProtectedRoute.jsx
+ * @description Route guard protecting private /crm routes.
+ */
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 

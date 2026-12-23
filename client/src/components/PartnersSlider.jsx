@@ -1,3 +1,7 @@
+/**
+ * @file PartnersSlider.jsx
+ * @description Auto-rotating responsive carousel displaying verified partner companies with equal-height cards.
+ */
 import { useState, useEffect, useRef } from 'react';
 import PartnerCard from './PartnerCard.jsx';
 

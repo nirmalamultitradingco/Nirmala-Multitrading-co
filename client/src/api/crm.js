@@ -1,3 +1,7 @@
+/**
+ * @file crm.js
+ * @description Dedicated Axios API helpers for the private Export CRM portal (buyers, shipments, export documents, and CRM settings).
+ */
 import api from './axios.js';
 
 // CRM Dashboard Metrics

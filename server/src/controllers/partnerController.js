@@ -1,3 +1,7 @@
+/**
+ * @file partnerController.js
+ * @description Partners controller: public/admin partner CRUD and supplier onboarding registration approval workflow.
+ */
 import Partner from '../models/Partner.js';
 import PartnerRegistration from '../models/PartnerRegistration.js';
 import Product from '../models/Product.js';

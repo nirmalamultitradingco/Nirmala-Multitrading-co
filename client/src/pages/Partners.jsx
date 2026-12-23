@@ -1,3 +1,7 @@
+/**
+ * @file Partners.jsx
+ * @description Public Partners page with equal-height aligned PartnerCard grid, Become a Partner CTA banner, and live Admin sync.
+ */
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios.js';

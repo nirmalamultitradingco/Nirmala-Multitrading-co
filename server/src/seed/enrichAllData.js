@@ -1,3 +1,7 @@
+/**
+ * @file enrichAllData.js
+ * @description Database enrichment script adding sample export data across collections.
+ */
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db.js';

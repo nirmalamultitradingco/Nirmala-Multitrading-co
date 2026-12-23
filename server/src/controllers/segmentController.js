@@ -1,3 +1,7 @@
+/**
+ * @file segmentController.js
+ * @description Segments controller: CRUD handlers for top-level product categories and slug lookup.
+ */
 import mongoose from 'mongoose';
 import Segment from '../models/Segment.js';
 import Product from '../models/Product.js';

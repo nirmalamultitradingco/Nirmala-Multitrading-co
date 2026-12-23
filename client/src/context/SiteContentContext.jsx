@@ -1,3 +1,7 @@
+/**
+ * @file SiteContentContext.jsx
+ * @description Global CMS content context: caches and live-syncs site content, header/footer/loader config, dynamic favicon updates, and legacy media sanitization.
+ */
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import api, { asset } from '../api/axios.js';
 import { BRAND } from '../config.js';

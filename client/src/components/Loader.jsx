@@ -1,3 +1,7 @@
+/**
+ * @file Loader.jsx
+ * @description Reusable lightweight loading spinner for async API fetches and lazy-loaded route transitions.
+ */
 export default function Loader({ label = 'Loading…' }) {
   return (
     <div className="grid place-items-center py-24 text-center">

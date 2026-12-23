@@ -1,3 +1,7 @@
+/**
+ * @file SegmentBrochures.jsx
+ * @description Category-specific downloadable PDF brochures page with media preview tabs.
+ */
 import { useEffect, useState, useMemo } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import api, { asset } from '../api/axios.js';

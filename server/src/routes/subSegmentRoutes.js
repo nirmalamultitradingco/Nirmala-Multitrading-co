@@ -1,3 +1,7 @@
+/**
+ * @file subSegmentRoutes.js
+ * @description Express routes for /api/subsegments (public read, admin write).
+ */
 import express from 'express';
 import {
   getSubSegments,

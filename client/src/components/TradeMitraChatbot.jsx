@@ -1,3 +1,7 @@
+/**
+ * @file TradeMitraChatbot.jsx
+ * @description Floating CMS-configurable trade FAQ assistant widget for international buyer inquiries.
+ */
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios.js';

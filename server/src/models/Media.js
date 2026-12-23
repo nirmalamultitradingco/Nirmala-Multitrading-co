@@ -1,3 +1,7 @@
+/**
+ * @file Media.js
+ * @description Mongoose binary storage schema for uploaded images, videos, and PDFs.
+ */
 import mongoose from 'mongoose';
 
 const mediaSchema = new mongoose.Schema(

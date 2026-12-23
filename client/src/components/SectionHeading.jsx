@@ -1,3 +1,7 @@
+/**
+ * @file SectionHeading.jsx
+ * @description Reusable typographic section heading component with monospaced eyebrow, display title, and optional subtitle.
+ */
 export default function SectionHeading({ eyebrow, title, children, align = 'left', className = '' }) {
   return (
     <div className={`${align === 'center' ? 'text-center' : ''} ${className}`.trim()}>

@@ -1,3 +1,7 @@
+/**
+ * @file ProductShowcaseArc.jsx
+ * @description Interactive 3D Celestial Orbital Wheel and Curved Fan Arc product showcase with drag, keyboard navigation, and jitter-free hover effects.
+ */
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { asset } from '../../api/axios.js';

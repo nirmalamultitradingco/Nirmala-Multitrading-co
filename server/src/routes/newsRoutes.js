@@ -1,3 +1,7 @@
+/**
+ * @file newsRoutes.js
+ * @description Express routes for /api/news (public read, admin write).
+ */
 import express from 'express';
 import {
   getNews,

@@ -1,3 +1,7 @@
+/**
+ * @file VideoUpload.jsx
+ * @description Admin video uploader widget supporting MP4/WebM/MOV uploads to /api/upload or direct URL input with preview.
+ */
 import { useState, useRef } from 'react';
 import api, { asset } from '../../api/axios.js';
 

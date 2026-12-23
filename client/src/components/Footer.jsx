@@ -1,3 +1,7 @@
+/**
+ * @file Footer.jsx
+ * @description Website footer with company details, quick links, accreditation badges, newsletter subscription form, and discreet admin portal shortcut.
+ */
 import { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BRAND } from '../config.js';

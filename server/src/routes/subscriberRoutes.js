@@ -1,3 +1,7 @@
+/**
+ * @file subscriberRoutes.js
+ * @description Express routes for /api/subscribers (subscribe, one-click unsubscribe, admin broadcast & SMTP status).
+ */
 import express from 'express';
 import {
   subscribe,

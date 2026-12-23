@@ -1,3 +1,7 @@
+/**
+ * @file DynamicPageSection.jsx
+ * @description Dynamic CMS section renderer supporting split media, card grids, hero banners, feature strips, and media showcases on any page.
+ */
 import { Link } from 'react-router-dom';
 import { asset } from '../api/axios.js';
 

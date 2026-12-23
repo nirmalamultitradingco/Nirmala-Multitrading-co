@@ -1,3 +1,7 @@
+/**
+ * @file App.jsx
+ * @description Top-level client router: defines public website routes, protected Admin CMS routes (lazy-loaded), and private Export CRM routes.
+ */
 import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import Layout from './components/Layout.jsx';
@@ -12,6 +16,7 @@ const SegmentDetail = lazy(() => import('./pages/SegmentDetail.jsx'));
 const Products = lazy(() => import('./pages/Products.jsx'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail.jsx'));
 const Partners = lazy(() => import('./pages/Partners.jsx'));
+const PartnerProductsOnly = lazy(() => import('./pages/PartnerProductsOnly.jsx'));
 const BecomePartner = lazy(() => import('./pages/BecomePartner.jsx'));
 const Brochures = lazy(() => import('./pages/Brochures.jsx'));
 const SegmentBrochures = lazy(() => import('./pages/SegmentBrochures.jsx'));
@@ -133,6 +138,16 @@ export default function App() {
         <Route path="inquiry/:productSlug" element={<Inquiry />} />
         <Route path="unsubscribe" element={<Unsubscribe />} />
       </Route>
+
+      {/* Standalone Partner Products-Only View (No Header, No Footer, No Supplier Contact Info) */}
+      <Route
+        path="/partners/:slug/products"
+        element={
+          <Suspense fallback={<div className="min-h-screen bg-paper flex items-center justify-center font-mono text-xs text-ink/60">Loading Products…</div>}>
+            <PartnerProductsOnly />
+          </Suspense>
+        }
+      />
 
       {/* Admin Login (Direct & Discreet Hidden Routes) */}
       <Route

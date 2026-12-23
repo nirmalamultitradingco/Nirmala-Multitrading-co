@@ -1,3 +1,7 @@
+/**
+ * @file CrmShipments.jsx
+ * @description Export CRM shipment tracking and status management.
+ */
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import {
@@ -8,6 +12,7 @@ import {
   getShipmentById,
   getBuyers,
 } from '../../api/crm.js';
+import { downloadCsv } from '../../utils/csvExport.js';
 
 export default function CrmShipments() {
   const [searchParams] = useSearchParams();
@@ -190,6 +195,27 @@ export default function CrmShipments() {
     'On Hold',
   ];
 
+  const handleExportShipments = () => {
+    downloadCsv(
+      'nmc-crm-shipments',
+      [
+        { label: 'Shipment No', key: 'shipmentNumber' },
+        { label: 'Buyer', value: (r) => r.buyer?.companyName || '' },
+        { label: 'Country', value: (r) => r.buyer?.country || '' },
+        { label: 'Commodity', key: 'commodity' },
+        { label: 'Quantity', key: 'quantity' },
+        { label: 'Invoice Value', key: 'invoiceValue' },
+        { label: 'Currency', key: 'currency' },
+        { label: 'Port of Loading', key: 'portOfLoading' },
+        { label: 'Port of Discharge', key: 'portOfDischarge' },
+        { label: 'BL Number', key: 'billOfLadingNumber' },
+        { label: 'Shipping Bill', key: 'shippingBillNumber' },
+        { label: 'Status', key: 'status' },
+      ],
+      shipments
+    );
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -206,15 +232,27 @@ export default function CrmShipments() {
           </p>
         </div>
 
-        <button
-          onClick={openAddModal}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 transition-all self-start sm:self-auto"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-          + New Consignment
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          {shipments.length > 0 && (
+            <button
+              type="button"
+              onClick={handleExportShipments}
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors"
+              title="Download Shipments list as CSV for Excel"
+            >
+              ⬇ Export CSV
+            </button>
+          )}
+          <button
+            onClick={openAddModal}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 transition-all"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            New Consignment
+          </button>
+        </div>
       </div>
 
       {/* Filters and Search Bar */}

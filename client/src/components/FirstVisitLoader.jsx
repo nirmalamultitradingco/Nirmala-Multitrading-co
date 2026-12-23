@@ -1,3 +1,7 @@
+/**
+ * @file FirstVisitLoader.jsx
+ * @description Branded splash loader shown briefly once per browser session (and replayable from Admin CMS preview).
+ */
 import { useEffect, useState, useCallback } from 'react';
 import { BRAND } from '../config.js';
 import { useSiteContent } from '../context/SiteContentContext.jsx';

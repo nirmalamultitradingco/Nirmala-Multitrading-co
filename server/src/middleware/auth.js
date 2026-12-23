@@ -1,3 +1,7 @@
+/**
+ * @file auth.js
+ * @description JWT authentication middleware protecting admin and CRM API routes.
+ */
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 

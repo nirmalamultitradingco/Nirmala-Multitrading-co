@@ -1,3 +1,7 @@
+/**
+ * @file ManageSiteContent.jsx
+ * @description Central Site Content CMS editor controlling header, footer, loader, hero slides, map, certificates, chatbot, and all page banners.
+ */
 import { useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api, { asset } from '../../api/axios.js';

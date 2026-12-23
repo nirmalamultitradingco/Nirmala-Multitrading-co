@@ -1,3 +1,7 @@
+/**
+ * @file CertificateSlider.jsx
+ * @description Auto-rotating accreditations and food safety certifications showcase (FSSAI, APEDA, HACCP, ISO 22000, GMP, GHP).
+ */
 import { useState, useEffect, useRef } from 'react';
 import api, { asset } from '../api/axios.js';
 

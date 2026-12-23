@@ -1,3 +1,7 @@
+/**
+ * @file main.jsx
+ * @description React 18 application bootstrap: mounts App inside ErrorBoundary, BrowserRouter, Auth, Language, and SiteContent providers with Google Translate DOM safety patches.
+ */
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';

@@ -1,3 +1,7 @@
+/**
+ * @file Unsubscribe.jsx
+ * @description Public one-click / email-confirmation unsubscribe page for newsletter subscribers.
+ */
 import { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import api from '../api/axios.js';

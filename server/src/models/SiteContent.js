@@ -1,3 +1,7 @@
+/**
+ * @file SiteContent.js
+ * @description Singleton Mongoose schema holding all editable CMS sections (header, footer, hero, map, certificates, chatbot, etc.).
+ */
 import mongoose from 'mongoose';
 
 const itemSchema = new mongoose.Schema(

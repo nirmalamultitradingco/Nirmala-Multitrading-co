@@ -1,3 +1,7 @@
+/**
+ * @file ManageNews.jsx
+ * @description Admin CRUD manager for blog articles and market news with subscriber broadcast support and live sync.
+ */
 import { useEffect, useState } from 'react';
 import { broadcastSync } from '../../utils/liveSync.js';
 import { useSearchParams } from 'react-router-dom';

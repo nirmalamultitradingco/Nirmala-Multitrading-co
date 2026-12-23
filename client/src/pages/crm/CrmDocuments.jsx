@@ -1,3 +1,7 @@
+/**
+ * @file CrmDocuments.jsx
+ * @description Export CRM trade document repository supporting local/MongoDB and Google Drive uploads.
+ */
 import { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
@@ -8,6 +12,7 @@ import {
   getBuyers,
   getShipments,
 } from '../../api/crm.js';
+import { downloadCsv } from '../../utils/csvExport.js';
 
 export default function CrmDocuments() {
   const [searchParams] = useSearchParams();
@@ -229,21 +234,46 @@ export default function CrmDocuments() {
           </p>
         </div>
 
-        <button
-          onClick={() => {
-            setSelectedFile(null);
-            setFilePreview(null);
-            setUploadTitle('');
-            setUploadNotes('');
-            setUploadModalOpen(true);
-          }}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 transition-all self-start sm:self-auto"
-        >
-          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-          + Upload Document / Photos
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          {documents.length > 0 && (
+            <button
+              type="button"
+              onClick={() =>
+                downloadCsv(
+                  'nmc-crm-documents',
+                  [
+                    { label: 'Title', key: 'title' },
+                    { label: 'Type', key: 'documentType' },
+                    { label: 'Buyer', value: (d) => d.buyer?.companyName || '' },
+                    { label: 'Shipment', value: (d) => d.shipment?.shipmentNumber || '' },
+                    { label: 'Drive Link', key: 'googleDriveViewLink' },
+                    { label: 'Notes', key: 'notes' },
+                  ],
+                  documents
+                )
+              }
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-colors"
+              title="Download Document index as CSV"
+            >
+              ⬇ Export CSV
+            </button>
+          )}
+          <button
+            onClick={() => {
+              setSelectedFile(null);
+              setFilePreview(null);
+              setUploadTitle('');
+              setUploadNotes('');
+              setUploadModalOpen(true);
+            }}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 transition-all"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
+            Upload Document / Photos
+          </button>
+        </div>
       </div>
 
       {/* Category Tabs */}

@@ -1,3 +1,7 @@
+/**
+ * @file Shipment.js
+ * @description Mongoose schema for Export CRM ocean/air shipments.
+ */
 import mongoose from 'mongoose';
 
 const shipmentSchema = new mongoose.Schema(

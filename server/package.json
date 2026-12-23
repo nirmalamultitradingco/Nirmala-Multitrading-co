@@ -1,7 +1,7 @@
 {
   "name": "food-export-server",
   "version": "1.0.0",
-  "description": "Backend API for the food export platform (Express + MongoDB).",
+  "description": "Backend API for Nirmala Multitrading Company - India's Premium food and beverages exporter (Express + MongoDB).",
   "type": "module",
   "main": "server.js",
   "scripts": {

@@ -1,3 +1,7 @@
+/**
+ * @file Home.jsx
+ * @description Public Home page: orchestrates Hero, Featured/New Arrivals/Segments sliders, Trade capabilities, Partners, Global Map, Certifications, and CTA.
+ */
 
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';

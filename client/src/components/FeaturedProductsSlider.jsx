@@ -1,3 +1,7 @@
+/**
+ * @file FeaturedProductsSlider.jsx
+ * @description Auto-rotating responsive carousel showcasing featured export products on the Home page.
+ */
 import { useState, useEffect, useRef } from 'react';
 import ProductCard from './ProductCard.jsx';
 

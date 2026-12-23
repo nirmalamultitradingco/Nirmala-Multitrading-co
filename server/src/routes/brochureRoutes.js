@@ -1,3 +1,7 @@
+/**
+ * @file brochureRoutes.js
+ * @description Express routes for /api/brochures (public read, admin write).
+ */
 import express from 'express';
 import {
   getBrochures,

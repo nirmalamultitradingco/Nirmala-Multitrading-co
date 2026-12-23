@@ -1,3 +1,7 @@
+/**
+ * @file db.js
+ * @description MongoDB Atlas connection helper with cached global promise reuse for local and serverless environments.
+ */
 import mongoose from 'mongoose';
 import dns from 'dns';
 

@@ -1,3 +1,7 @@
+/**
+ * @file PartnerRegistration.js
+ * @description Mongoose schema for incoming supplier/partner onboarding applications.
+ */
 import mongoose from 'mongoose';
 
 const partnerRegistrationSchema = new mongoose.Schema(

@@ -1,3 +1,7 @@
+/**
+ * @file CategoryPillBar.jsx
+ * @description Floating category pill selector and HSN/keyword search bar for filtering products.
+ */
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { useRef } from 'react';
 

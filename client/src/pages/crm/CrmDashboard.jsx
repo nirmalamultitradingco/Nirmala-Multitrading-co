@@ -1,28 +1,65 @@
-import { useState, useEffect } from 'react';
+/**
+ * @file CrmDashboard.jsx
+ * @description Export CRM overview dashboard with buyer, shipment, and document metrics.
+ */
+import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { getCrmStats } from '../../api/crm.js';
+import { getCrmStats, getShipments } from '../../api/crm.js';
 
 export default function CrmDashboard() {
   const [data, setData] = useState(null);
+  const [allShipments, setAllShipments] = useState([]);
+  const [lastUpdated, setLastUpdated] = useState('');
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
 
-  const loadData = async () => {
+  const loadData = async (isManual = false) => {
     try {
-      setLoading(true);
-      const res = await getCrmStats();
+      if (isManual) setRefreshing(true);
+      else setLoading(true);
+      const [res, shipRes] = await Promise.all([
+        getCrmStats(),
+        getShipments().catch(() => ({ shipments: [] })),
+      ]);
       setData(res);
+      setAllShipments(Array.isArray(shipRes?.shipments) ? shipRes.shipments : []);
+      setLastUpdated(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
       setError('');
     } catch (err) {
       setError(err.message || 'Failed to load CRM stats.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
   useEffect(() => {
     loadData();
   }, []);
+
+  const pipelineSummary = useMemo(() => {
+    const stages = [
+      { label: 'Draft / Quotation', color: 'bg-slate-400' },
+      { label: 'Confirmed Order', color: 'bg-sky-400' },
+      { label: 'In Production & Packing', color: 'bg-amber-400' },
+      { label: 'Customs Clearance', color: 'bg-purple-400' },
+      { label: 'On Board / Shipped', color: 'bg-emerald-400' },
+      { label: 'Delivered / Completed', color: 'bg-teal-400' },
+    ];
+    const counts = {};
+    let totalValueUsd = 0;
+    allShipments.forEach((s) => {
+      counts[s.status] = (counts[s.status] || 0) + 1;
+      const val = Number(s.invoiceValue);
+      if (!isNaN(val) && val > 0) totalValueUsd += val;
+    });
+    return {
+      stages: stages.map((st) => ({ ...st, count: counts[st.label] || 0 })),
+      totalCount: allShipments.length,
+      totalValueUsd,
+    };
+  }, [allShipments]);
 
   if (loading) {
     return (
@@ -71,7 +108,17 @@ export default function CrmDashboard() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => loadData(true)}
+            disabled={refreshing}
+            className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition-all disabled:opacity-50"
+            title="Refresh live metrics"
+          >
+            <span className={refreshing ? 'animate-spin inline-block' : ''}>↻</span>
+            <span>{lastUpdated ? `Updated ${lastUpdated}` : 'Refresh'}</span>
+          </button>
           <Link
             to="/crm/documents?action=upload"
             className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white text-xs font-bold shadow-lg shadow-emerald-600/30 transition-all"
@@ -79,7 +126,7 @@ export default function CrmDashboard() {
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
-            Upload Export Document
+            Upload Document
           </Link>
           <Link
             to="/crm/buyers?action=new"
@@ -209,6 +256,50 @@ export default function CrmDashboard() {
           </div>
           <p className="text-xs text-slate-500 mt-1">Directly in your Gmail Drive</p>
         </Link>
+      </div>
+
+      {/* Live Shipment Pipeline Overview */}
+      <div className="bg-slate-900/70 border border-slate-800 rounded-3xl p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 className="text-base font-bold text-white">Export Order Pipeline</h2>
+            <p className="text-xs text-slate-400">Live breakdown of consignments by shipping stage</p>
+          </div>
+          {pipelineSummary.totalValueUsd > 0 && (
+            <div className="px-3.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-right self-start sm:self-auto">
+              <span className="block text-[10px] font-mono uppercase text-emerald-300/80">Total Logged Value</span>
+              <span className="text-sm font-black text-emerald-300">
+                ${pipelineSummary.totalValueUsd.toLocaleString()}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          {pipelineSummary.stages.map((st) => {
+            const pct = pipelineSummary.totalCount > 0
+              ? Math.round((st.count / pipelineSummary.totalCount) * 100)
+              : 0;
+            return (
+              <Link
+                key={st.label}
+                to="/crm/shipments"
+                className="p-3 rounded-2xl bg-slate-950/70 border border-slate-800 hover:border-emerald-500/40 transition flex flex-col gap-2"
+              >
+                <div className="flex items-center justify-between">
+                  <span className={`w-2 h-2 rounded-full ${st.color}`} />
+                  <span className="text-lg font-black text-white">{st.count}</span>
+                </div>
+                <p className="text-[11px] font-semibold text-slate-300 leading-tight line-clamp-2 min-h-[1.8rem]">
+                  {st.label}
+                </p>
+                <div className="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                  <div className={`h-full ${st.color} transition-all duration-500`} style={{ width: `${pct}%` }} />
+                </div>
+              </Link>
+            );
+          })}
+        </div>
       </div>
 
       {/* Grid: Recent Shipments & Recent Documents */}

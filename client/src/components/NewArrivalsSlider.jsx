@@ -1,3 +1,7 @@
+/**
+ * @file NewArrivalsSlider.jsx
+ * @description Auto-rotating carousel showcasing latest seasonal harvest and new arrival products.
+ */
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { asset } from '../api/axios.js';

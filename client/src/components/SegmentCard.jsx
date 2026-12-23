@@ -1,3 +1,7 @@
+/**
+ * @file SegmentCard.jsx
+ * @description Category (segment) card used on segment overview grids.
+ */
 import { Link } from 'react-router-dom';
 import { asset } from '../api/axios.js';
 

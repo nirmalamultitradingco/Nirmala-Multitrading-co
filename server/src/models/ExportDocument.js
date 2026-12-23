@@ -1,3 +1,7 @@
+/**
+ * @file ExportDocument.js
+ * @description Mongoose schema for Export CRM trade documents.
+ */
 import mongoose from 'mongoose';
 
 export const DOCUMENT_TYPES = [

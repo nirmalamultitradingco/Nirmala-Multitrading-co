@@ -1,3 +1,7 @@
+/**
+ * @file AuthContext.jsx
+ * @description Admin authentication React context: manages JWT token persistence, current user session, login/logout, and profile refresh.
+ */
 import { createContext, useContext, useEffect, useState } from 'react';
 import api from '../api/axios.js';
 

@@ -1,3 +1,7 @@
+/**
+ * @file Login.jsx
+ * @description Admin CMS sign-in page.
+ */
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';

@@ -1,3 +1,7 @@
+/**
+ * @file UniversalPageSectionsEditor.jsx
+ * @description CMS editor enabling creation, ordering, and customization of dynamic sections on all 8 public pages.
+ */
 import { useState } from 'react';
 import ImageUpload from './ImageUpload.jsx';
 import Modal from './Modal.jsx';

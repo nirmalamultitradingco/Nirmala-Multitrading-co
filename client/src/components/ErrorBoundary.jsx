@@ -1,3 +1,7 @@
+/**
+ * @file ErrorBoundary.jsx
+ * @description React Error Boundary catching unexpected render crashes and presenting a branded reload/home recovery screen.
+ */
 import React from 'react';
 
 export default class ErrorBoundary extends React.Component {

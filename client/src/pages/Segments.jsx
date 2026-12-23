@@ -1,3 +1,7 @@
+/**
+ * @file Segments.jsx
+ * @description Public Products & Categories overview page with pill filters, 3D orbital wheel showcase, aligned split cards, trust pillars, and CTA.
+ */
 import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import api from '../api/axios.js';

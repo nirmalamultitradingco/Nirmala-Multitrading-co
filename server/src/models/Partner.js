@@ -1,3 +1,7 @@
+/**
+ * @file Partner.js
+ * @description Mongoose schema for collaborating manufacturing/supply partner companies.
+ */
 import mongoose from 'mongoose';
 import slugify from 'slugify';
 

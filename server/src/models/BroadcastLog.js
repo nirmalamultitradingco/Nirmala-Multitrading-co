@@ -1,3 +1,7 @@
+/**
+ * @file BroadcastLog.js
+ * @description Mongoose schema tracking sent email broadcasts, delivery mode, and failure stats.
+ */
 import mongoose from 'mongoose';
 
 const broadcastLogSchema = new mongoose.Schema(

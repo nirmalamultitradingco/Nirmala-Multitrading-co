@@ -1,3 +1,7 @@
+/**
+ * @file NewsDetail.jsx
+ * @description Single blog article reader page supporting cover image/video tour toggle, sections, gallery, and share links.
+ */
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import api, { asset } from '../api/axios.js';

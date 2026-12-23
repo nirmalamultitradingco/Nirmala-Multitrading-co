@@ -1,3 +1,7 @@
+/**
+ * @file ImageUpload.jsx
+ * @description Admin image uploader widget supporting file upload to /api/upload or direct URL input with live preview.
+ */
 import { useState, useEffect, useRef } from 'react';
 import api, { asset } from '../../api/axios.js';
 

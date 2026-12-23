@@ -1,3 +1,7 @@
+/**
+ * @file HeroSlider.jsx
+ * @description Home hero showcase slider with preloaded synced foreground/background video layers, ambient NMC logo fallback, auto-rotation, and port beacon bar.
+ */
 import { useEffect, useState, useRef, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import api, { asset } from '../api/axios.js';

@@ -1,3 +1,7 @@
+/**
+ * @file ProductDetail.jsx
+ * @description Single product specification page showing gallery, HS code, packaging, MOQ, origin, specs table, partner info, and inquiry CTA.
+ */
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api, { asset } from '../api/axios.js';

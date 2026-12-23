@@ -1,3 +1,7 @@
+/**
+ * @file Brochure.js
+ * @description Mongoose schema for downloadable PDF export brochures linked to segments.
+ */
 import mongoose from 'mongoose';
 
 const brochureSchema = new mongoose.Schema(

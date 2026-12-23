@@ -1,3 +1,7 @@
+/**
+ * @file authController.js
+ * @description Authentication controller: admin login, current user lookup, profile update, and password reset.
+ */
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 import { asyncHandler, sendEmail } from '../utils/sendEmail.js';

@@ -1,3 +1,7 @@
+/**
+ * @file Products.jsx
+ * @description Paginated searchable product catalogue supporting global search, HSN matching, segment auto-detection, and live Admin sync.
+ */
 import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import api from '../api/axios.js';

@@ -1,3 +1,7 @@
+/**
+ * @file ManagePartners.jsx
+ * @description Admin CRUD manager for partners and supplier registration applications with approve/reject workflow and live sync.
+ */
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api, { asset } from '../../api/axios.js';

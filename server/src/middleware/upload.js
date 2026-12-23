@@ -1,3 +1,7 @@
+/**
+ * @file upload.js
+ * @description Multer memory-storage upload middleware for images, PDFs, and videos with extension validation and safe filenames.
+ */
 import multer from 'multer';
 import path from 'path';
 

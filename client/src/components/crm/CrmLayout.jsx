@@ -1,3 +1,7 @@
+/**
+ * @file CrmLayout.jsx
+ * @description Private Export CRM layout shell with navigation sidebar and responsive top bar.
+ */
 import { useState, useEffect } from 'react';
 import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -11,6 +15,49 @@ export default function CrmLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [driveStatus, setDriveStatus] = useState({ connected: false, message: 'Checking...' });
   const [driveLoading, setDriveLoading] = useState(true);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState('');
+
+  // Global Ctrl+K / Cmd+K shortcut for instant CRM Quick Jump
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+        setCmdQuery('');
+      } else if (e.key === 'Escape') {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const pageTitleMap = {
+    dashboard: 'Dashboard Overview',
+    buyers: 'Buyers & Importers',
+    shipments: 'Shipments & Orders',
+    documents: 'Document Vault & Photos',
+    settings: 'Google Drive & Setup',
+  };
+  const currentKey = location.pathname.replace('/crm/', '').split('/')[0] || 'dashboard';
+  const currentTitle = pageTitleMap[currentKey] || 'Export Portal';
+
+  const quickCommands = [
+    { label: 'Dashboard Overview', desc: 'KPIs, shipment pipeline & recent files', to: '/crm/dashboard', icon: '📊' },
+    { label: 'Buyers & Importers', desc: 'View, search & export buyer directory', to: '/crm/buyers', icon: '🏢' },
+    { label: 'Add New Buyer', desc: 'Register an international importer', to: '/crm/buyers?action=new', icon: '➕' },
+    { label: 'Shipments & Orders', desc: 'Track containers, vessels & customs', to: '/crm/shipments', icon: '🚢' },
+    { label: 'Create New Consignment', desc: 'Start a new export order record', to: '/crm/shipments?action=new', icon: '📦' },
+    { label: 'Document Vault & Photos', desc: 'BLs, invoices, packing lists & photos', to: '/crm/documents', icon: '📁' },
+    { label: 'Upload Export Document', desc: 'Save to vault & sync Google Drive', to: '/crm/documents?action=upload', icon: '☁️' },
+    { label: 'Google Drive & Setup', desc: 'Configure automated Gmail Drive sync', to: '/crm/settings', icon: '⚙️' },
+    { label: 'Website Admin CMS', desc: 'Switch back to main Admin Panel', to: '/admin', icon: '🛠️' },
+  ];
+  const filteredCommands = quickCommands.filter((c) => {
+    const q = cmdQuery.trim().toLowerCase();
+    return !q || c.label.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q);
+  });
 
   useEffect(() => {
     let mounted = true;
@@ -264,17 +311,33 @@ export default function CrmLayout() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto bg-slate-950">
         {/* Top bar on Desktop */}
-        <header className="hidden md:flex items-center justify-between px-8 py-4 border-b border-slate-800/80 bg-slate-900/50 backdrop-blur-md sticky top-0 z-30">
-          <div>
-            <h2 className="text-lg font-bold text-white capitalize">
-              {location.pathname.replace('/crm/', '').replace('/', '') || 'Export Portal'}
+        <header className="hidden md:flex items-center justify-between px-8 py-4 border-b border-slate-800/80 bg-slate-900/50 backdrop-blur-md sticky top-0 z-30 gap-4">
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold text-white truncate">
+              {currentTitle}
             </h2>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-400 truncate">
               Confidential Backend Export &amp; Trade Documentation System
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
+            {/* Ctrl+K Quick Jump Button */}
+            <button
+              type="button"
+              onClick={() => {
+                setCmdQuery('');
+                setCmdOpen(true);
+              }}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 hover:border-emerald-500/50 text-xs text-slate-300 hover:text-white transition"
+              title="Quick Jump (Ctrl+K)"
+            >
+              <span>🔍</span>
+              <span className="hidden lg:inline">Quick Jump</span>
+              <kbd className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-400 border border-slate-700">
+                Ctrl+K
+              </kbd>
+            </button>
             {/* Quick Bridge Switchers */}
             <div className="hidden xl:flex items-center gap-1.5 rounded-xl bg-slate-900 border border-slate-800 p-1">
               <Link
@@ -330,6 +393,64 @@ export default function CrmLayout() {
           <Outlet />
         </main>
       </div>
+
+      {/* CRM Quick Jump Command Palette (Ctrl+K) */}
+      {cmdOpen && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/70 backdrop-blur-sm flex items-start justify-center pt-[12vh] px-4"
+          onClick={() => setCmdOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-800">
+              <span className="text-slate-400">🔍</span>
+              <input
+                type="text"
+                autoFocus
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+                placeholder="Jump to buyers, shipments, upload document..."
+                className="flex-1 bg-transparent text-sm text-white placeholder-slate-500 outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setCmdOpen(false)}
+                className="text-xs font-mono text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800"
+              >
+                ESC
+              </button>
+            </div>
+            <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+              {filteredCommands.length === 0 ? (
+                <p className="text-center text-xs text-slate-500 py-8">No matching CRM action found.</p>
+              ) : (
+                filteredCommands.map((cmd) => (
+                  <button
+                    key={cmd.to}
+                    type="button"
+                    onClick={() => {
+                      setCmdOpen(false);
+                      navigate(cmd.to);
+                    }}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left hover:bg-emerald-500/15 hover:text-white transition group"
+                  >
+                    <span className="text-lg shrink-0">{cmd.icon}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-slate-100 group-hover:text-emerald-300 truncate">
+                        {cmd.label}
+                      </p>
+                      <p className="text-[11px] text-slate-400 truncate">{cmd.desc}</p>
+                    </div>
+                    <span className="text-xs text-slate-500 group-hover:text-emerald-400">→</span>
+                  </button>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,3 +1,7 @@
+/**
+ * @file NotFound.jsx
+ * @description Branded 404 fallback page for unknown routes.
+ */
 import { Link } from 'react-router-dom';
 
 export default function NotFound() {

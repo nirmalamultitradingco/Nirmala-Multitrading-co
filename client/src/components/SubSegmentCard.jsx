@@ -1,3 +1,7 @@
+/**
+ * @file SubSegmentCard.jsx
+ * @description Sub-category (sub-segment) navigation card linking into filtered product listings.
+ */
 import { Link } from 'react-router-dom';
 import { asset } from '../api/axios.js';
 

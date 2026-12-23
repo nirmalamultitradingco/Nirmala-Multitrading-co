@@ -1,3 +1,7 @@
+/**
+ * @file Inquiry.jsx
+ * @description Public RFQ / export inquiry submission form linked optionally to a specific product or segment.
+ */
 import { useEffect, useState, useRef } from 'react';
 import { useSearchParams, useParams } from 'react-router-dom';
 import api from '../api/axios.js';
@@ -57,18 +61,17 @@ export default function Inquiry() {
   }, [siteContent]);
 
   useEffect(() => {
+    let active = true;
     Promise.all([
       api.get('/segments'),
       api.get('/products', { params: { limit: 100 } }),
-      api.get('/site-content'),
     ])
-      .then(([segRes, productRes, contentRes]) => {
-        const segs = segRes.data || [];
-        const prods = productRes.data?.products || [];
+      .then(([segRes, productRes]) => {
+        if (!active) return;
+        const segs = Array.isArray(segRes.data) ? segRes.data : [];
+        const prods = Array.isArray(productRes.data?.products) ? productRes.data.products : [];
         setSegments(segs);
         setProducts(prods);
-
-        if (contentRes.data?.inquiryHero) setHero(contentRes.data.inquiryHero);
 
         // Pre-select if URL params or route param provided
         const segParam = params.get('segment');
@@ -83,6 +86,9 @@ export default function Inquiry() {
         }
       })
       .catch((err) => console.error('Inquiry page content error:', err));
+    return () => {
+      active = false;
+    };
   }, [params, productSlug]);
 
   const update = (e) => setForm({ ...form, [e.target.name]: e.target.value });

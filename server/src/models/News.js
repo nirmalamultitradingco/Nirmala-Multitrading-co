@@ -1,3 +1,7 @@
+/**
+ * @file News.js
+ * @description Mongoose schema for blog posts and market intelligence articles with sections and gallery.
+ */
 import mongoose from 'mongoose';
 import slugify from 'slugify';
 

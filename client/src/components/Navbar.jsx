@@ -1,3 +1,7 @@
+/**
+ * @file Navbar.jsx
+ * @description Sticky responsive website header with dynamic brand logo, CMS-driven nav links, language switcher, mobile drawer, and quote CTA.
+ */
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { BRAND } from '../config.js';

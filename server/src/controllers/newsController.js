@@ -1,3 +1,7 @@
+/**
+ * @file newsController.js
+ * @description Blog/News controller: CRUD handlers for trade articles and optional subscriber notification dispatch.
+ */
 import News from '../models/News.js';
 import { asyncHandler } from '../utils/sendEmail.js';
 import { notifySubscribers } from './subscriberController.js';

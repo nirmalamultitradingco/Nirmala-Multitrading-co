@@ -1,3 +1,7 @@
+/**
+ * @file CrmSetting.js
+ * @description Mongoose schema for Export CRM settings and Google Drive integration config.
+ */
 import mongoose from 'mongoose';
 
 const crmSettingSchema = new mongoose.Schema(

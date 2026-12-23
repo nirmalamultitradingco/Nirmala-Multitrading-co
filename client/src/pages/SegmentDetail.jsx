@@ -1,3 +1,7 @@
+/**
+ * @file SegmentDetail.jsx
+ * @description Category / sub-category detail page displaying filtered sub-segments and products with live Admin sync.
+ */
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api, { asset } from '../api/axios.js';

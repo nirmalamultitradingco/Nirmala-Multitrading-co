@@ -1,3 +1,7 @@
+/**
+ * @file AdminLayout.jsx
+ * @description Admin CMS layout shell with collapsible sidebar, searchable menu groups, live count badges, quick-add menu, and Ctrl+K command palette.
+ */
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { NavLink, Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';

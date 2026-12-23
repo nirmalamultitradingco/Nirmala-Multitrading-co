@@ -1,3 +1,7 @@
+/**
+ * @file partnerRoutes.js
+ * @description Express routes for /api/partners and partner registration endpoints.
+ */
 import express from 'express';
 import {
   getPartners,

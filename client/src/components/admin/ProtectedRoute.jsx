@@ -1,3 +1,7 @@
+/**
+ * @file ProtectedRoute.jsx
+ * @description Route guard protecting /admin pages by verifying authenticated admin session.
+ */
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Loader from '../Loader.jsx';

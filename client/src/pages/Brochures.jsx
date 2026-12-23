@@ -1,3 +1,7 @@
+/**
+ * @file Brochures.jsx
+ * @description Public Export Brochures & Line Cards directory grouped by category with live Admin sync.
+ */
 import { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import api, { asset } from '../api/axios.js';

@@ -1,3 +1,7 @@
+/**
+ * @file CustomCursor.jsx
+ * @description Smooth GPU-accelerated custom gold ring/dot cursor for fine-pointer desktop devices (disabled automatically on touch/admin screens).
+ */
 import { useEffect, useRef } from 'react';
 
 export default function CustomCursor() {

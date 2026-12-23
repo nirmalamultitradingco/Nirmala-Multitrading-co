@@ -1,3 +1,7 @@
+/**
+ * @file Subscriber.js
+ * @description Mongoose schema for newsletter email subscribers and active/unsubscribed status.
+ */
 import mongoose from 'mongoose';
 
 const subscriberSchema = new mongoose.Schema(

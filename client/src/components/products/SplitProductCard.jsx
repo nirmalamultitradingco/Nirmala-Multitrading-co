@@ -1,3 +1,7 @@
+/**
+ * @file SplitProductCard.jsx
+ * @description Modern split-layout product card and BentoHighlightCard feature banner used on the Products and Categories pages.
+ */
 import { Link } from 'react-router-dom';
 import { asset } from '../../api/axios.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';

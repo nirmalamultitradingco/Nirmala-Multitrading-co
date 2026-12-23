@@ -1,3 +1,7 @@
+/**
+ * @file Product.js
+ * @description Mongoose schema for export products (specs, HS code, MOQ, packaging, origin, images, gallery, text index).
+ */
 import mongoose from 'mongoose';
 import slugify from 'slugify';
 

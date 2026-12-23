@@ -1,3 +1,7 @@
+/**
+ * @file GlobalServedMap.jsx
+ * @description Interactive global export corridors map showing shipping/air routes, ports, compliance details, and transit times.
+ */
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useSiteContent } from '../context/SiteContentContext.jsx';

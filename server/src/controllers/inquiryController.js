@@ -1,3 +1,7 @@
+/**
+ * @file inquiryController.js
+ * @description Inquiries controller: saves public RFQs to MongoDB, sends notification email, and supports admin management.
+ */
 import Inquiry from '../models/Inquiry.js';
 import Product from '../models/Product.js';
 import Segment from '../models/Segment.js';

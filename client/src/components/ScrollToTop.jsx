@@ -1,3 +1,7 @@
+/**
+ * @file ScrollToTop.jsx
+ * @description Floating scroll-to-top button that appears after scrolling down long pages.
+ */
 import { useState, useEffect } from 'react';
 
 export default function ScrollToTop() {

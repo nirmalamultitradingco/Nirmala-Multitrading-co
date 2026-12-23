@@ -1,3 +1,7 @@
+/**
+ * @file CrmLogin.jsx
+ * @description Private Export CRM portal login page.
+ */
 import { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';

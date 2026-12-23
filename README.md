@@ -1,4 +1,4 @@
-# Harvest Bridge — Food Export Platform
+# Nirmala Multitrading Company - India's Premium food and beverages exporter
 
 A full-stack website for a food export merchant who lists products (their own and partner companies') and collects buyer inquiries. Everything on the public site is managed from an admin panel — there is no public sign-up.
 
@@ -6,7 +6,7 @@ A full-stack website for a food export merchant who lists products (their own an
 - **Backend:** Node.js + Express + MongoDB (Mongoose), JWT auth, Multer uploads, Nodemailer
 - **Inquiries:** saved to the database *and* emailed to your sales inbox
 
-The seed brand is "Harvest Bridge" — change it in one file (`client/src/config.js`) to rebrand.
+The brand is "Nirmala Multitrading Company" — configure it in one file (`client/src/config.js`) or from the Admin Panel CMS.
 
 ---
 
@@ -108,7 +108,7 @@ npm run dev
 - Public site: <http://localhost:5173>
 - Admin panel: <http://localhost:5173/admin/login>
 
-Sign in with the `ADMIN_EMAIL` / `ADMIN_PASSWORD` from your `server/.env` (defaults: `admin@harvestbridge.com` / `admin12345`). **Change these before deploying.**
+Sign in with the `ADMIN_EMAIL` / `ADMIN_PASSWORD` from your `server/.env`. **Change these before deploying.**
 
 ---
 

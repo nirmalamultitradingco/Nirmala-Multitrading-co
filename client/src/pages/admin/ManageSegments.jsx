@@ -1,3 +1,7 @@
+/**
+ * @file ManageSegments.jsx
+ * @description Admin CRUD manager for main product categories (segments) with live website sync.
+ */
 import { useEffect, useState, useMemo } from 'react';
 import { broadcastSync } from '../../utils/liveSync.js';
 import { Link, useSearchParams } from 'react-router-dom';

@@ -1,3 +1,7 @@
+/**
+ * @file EngineerTradeSection.jsx
+ * @description Home page capability section highlighting bulk container consolidation, Sortex cleaning, and compliance.
+ */
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
 

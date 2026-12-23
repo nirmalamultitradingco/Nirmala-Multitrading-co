@@ -1,3 +1,7 @@
+/**
+ * @file CommandPalette.jsx
+ * @description Keyboard-driven (Ctrl+K / Cmd+K) quick navigation and action palette for the Admin Panel.
+ */
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 

@@ -1,3 +1,7 @@
+/**
+ * @file uploadController.js
+ * @description Media upload controller: saves uploaded files permanently to MongoDB Media collection and mirrors locally for fast serving.
+ */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

@@ -1,3 +1,7 @@
+/**
+ * @file crmUpload.js
+ * @description Multer upload middleware dedicated to Export CRM trade documents.
+ */
 import multer from 'multer';
 import path from 'path';
 

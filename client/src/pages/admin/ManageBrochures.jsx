@@ -1,3 +1,7 @@
+/**
+ * @file ManageBrochures.jsx
+ * @description Admin CRUD manager for downloadable PDF brochures with live website sync.
+ */
 import { useEffect, useState, useMemo } from 'react';
 import { broadcastSync } from '../../utils/liveSync.js';
 import { Link, useSearchParams } from 'react-router-dom';

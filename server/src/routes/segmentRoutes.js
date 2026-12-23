@@ -1,3 +1,7 @@
+/**
+ * @file segmentRoutes.js
+ * @description Express routes for /api/segments (public read, admin write).
+ */
 import express from 'express';
 import {
   getSegments,

@@ -1,3 +1,7 @@
+/**
+ * @file subSegmentController.js
+ * @description SubSegments controller: CRUD handlers for second-level product sub-categories.
+ */
 import mongoose from 'mongoose';
 import SubSegment from '../models/SubSegment.js';
 import Segment from '../models/Segment.js';

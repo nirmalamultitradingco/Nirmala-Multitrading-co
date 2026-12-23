@@ -1,3 +1,7 @@
+/**
+ * @file About.jsx
+ * @description Public About Us page featuring hero, centered 'What Sets Us Apart' approach timeline with lightbox, Why Choose Us, custom sections, and testimonials.
+ */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BRAND } from '../config.js';

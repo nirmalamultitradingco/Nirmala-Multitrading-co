@@ -1,3 +1,7 @@
+/**
+ * @file server.js
+ * @description Main Express API entry point: configures CORS, JSON parsers, media/Range streaming, MongoDB connection middleware, API routes, SPA fallback, and process safety handlers.
+ */
 import 'dotenv/config';
 import express from 'express';
 import mongoose from 'mongoose';

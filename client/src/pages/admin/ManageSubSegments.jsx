@@ -1,3 +1,7 @@
+/**
+ * @file ManageSubSegments.jsx
+ * @description Admin CRUD manager for sub-categories (sub-segments) with live website sync.
+ */
 import { useEffect, useState, useMemo } from 'react';
 import { broadcastSync } from '../../utils/liveSync.js';
 import { useSearchParams } from 'react-router-dom';

@@ -1,3 +1,7 @@
+/**
+ * @file subscriberController.js
+ * @description Subscribers controller: subscribe/unsubscribe (including RFC 8058 one-click POST), SMTP status audit, HTML email builders, and throttled broadcasts.
+ */
 import Subscriber from '../models/Subscriber.js';
 import BroadcastLog from '../models/BroadcastLog.js';
 import { sendEmail, sendBulkEmails, getSmtpConfigInfo } from '../utils/sendEmail.js';

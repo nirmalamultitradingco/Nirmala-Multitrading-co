@@ -1,3 +1,7 @@
+/**
+ * @file productController.js
+ * @description Products controller: advanced filtering (segment, subSegment, partner, HSN/search), pagination, and admin CRUD.
+ */
 import mongoose from 'mongoose';
 import Product from '../models/Product.js';
 import Segment from '../models/Segment.js';

@@ -1,3 +1,7 @@
+/**
+ * @file Modal.jsx
+ * @description Accessible reusable modal dialog used across Admin Panel CRUD forms and confirmations.
+ */
 export default function Modal({ open, title, onClose, children, wide }) {
   if (!open) return null;
   return (

@@ -1,3 +1,7 @@
+/**
+ * @file crmController.js
+ * @description Export CRM controller: manages buyers, shipments, documents, and CRM settings.
+ */
 import Buyer from '../models/Buyer.js';
 import Shipment from '../models/Shipment.js';
 import ExportDocument, { DOCUMENT_TYPES } from '../models/ExportDocument.js';

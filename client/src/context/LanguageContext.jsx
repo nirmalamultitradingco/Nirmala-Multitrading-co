@@ -1,3 +1,7 @@
+/**
+ * @file LanguageContext.jsx
+ * @description Multi-language translation context (English, Spanish, Dutch, Arabic/RTL) with UI dictionary lookup and Google Translate integration.
+ */
 import { createContext, useContext, useEffect, useMemo, useState, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 

@@ -1,3 +1,7 @@
+/**
+ * @file inquiryRoutes.js
+ * @description Express routes for /api/inquiries (public submit, admin manage).
+ */
 import express from 'express';
 import {
   createInquiry,

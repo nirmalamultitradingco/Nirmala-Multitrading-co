@@ -1,3 +1,7 @@
+/**
+ * @file Layout.jsx
+ * @description Public website layout shell: renders splash loader, promo modal, custom cursor, Navbar, Suspense-wrapped route Outlet, Footer, ScrollToTop, and chatbot.
+ */
 import { Outlet, useLocation } from 'react-router-dom';
 import { useEffect, Suspense } from 'react';
 import Navbar from './Navbar.jsx';

@@ -1,3 +1,7 @@
+/**
+ * @file Segment.js
+ * @description Mongoose schema for main product categories (segments) with auto-generated unique slug.
+ */
 import mongoose from 'mongoose';
 import slugify from 'slugify';
 

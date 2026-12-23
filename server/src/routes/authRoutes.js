@@ -1,3 +1,7 @@
+/**
+ * @file authRoutes.js
+ * @description Express routes for /api/auth (login, session, profile, password).
+ */
 import express from 'express';
 import {
   login,

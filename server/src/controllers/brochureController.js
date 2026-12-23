@@ -1,3 +1,7 @@
+/**
+ * @file brochureController.js
+ * @description Brochures controller: public listing and admin upload/update/delete for PDF line cards.
+ */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';

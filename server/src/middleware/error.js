@@ -1,3 +1,7 @@
+/**
+ * @file error.js
+ * @description Central Express 404 notFound and JSON errorHandler middleware.
+ */
 export const notFound = (req, res, next) => {
   res.status(404).json({ message: `Route not found: ${req.originalUrl}` });
 };

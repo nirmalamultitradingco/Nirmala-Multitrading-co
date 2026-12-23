@@ -1,3 +1,7 @@
+/**
+ * @file BecomePartner.jsx
+ * @description Public supplier/partner onboarding registration form submitting to /api/partners/register.
+ */
 import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api/axios.js';

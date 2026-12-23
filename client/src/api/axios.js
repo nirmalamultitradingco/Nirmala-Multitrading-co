@@ -1,3 +1,7 @@
+/**
+ * @file axios.js
+ * @description Configured Axios HTTP client with JWT auth interceptor, normalized error handling, and asset() URL resolver for /uploads and /api/uploads media.
+ */
 import axios from 'axios';
 
 // Dynamically compute the API base URL from environment or fallback to relative '/api'

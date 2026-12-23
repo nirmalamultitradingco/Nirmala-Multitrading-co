@@ -1,3 +1,7 @@
+/**
+ * @file ProductCard.jsx
+ * @description Standard product listing card with lazy-loaded image, HS code/featured badges, origin, and smooth sheen hover effect.
+ */
 import { Link } from 'react-router-dom';
 import { asset } from '../api/axios.js';
 import { useLanguage } from '../context/LanguageContext.jsx';

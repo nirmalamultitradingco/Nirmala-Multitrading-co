@@ -1,3 +1,7 @@
+/**
+ * @file Inquiry.js
+ * @description Mongoose schema for international buyer RFQ inquiries.
+ */
 import mongoose from 'mongoose';
 
 const inquirySchema = new mongoose.Schema(

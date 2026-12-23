@@ -1,3 +1,7 @@
+/**
+ * @file Buyer.js
+ * @description Mongoose schema for Export CRM international buyer accounts.
+ */
 import mongoose from 'mongoose';
 
 const buyerSchema = new mongoose.Schema(

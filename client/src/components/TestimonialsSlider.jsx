@@ -1,3 +1,7 @@
+/**
+ * @file TestimonialsSlider.jsx
+ * @description Responsive client feedback and international buyer testimonials slider.
+ */
 import { useState, useEffect, useRef } from 'react';
 
 export default function TestimonialsSlider({ testimonials = null }) {

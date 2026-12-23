@@ -1,3 +1,7 @@
+/**
+ * @file seed.js
+ * @description Database seed script to initialize demo admin user and sample catalog records.
+ */
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import { connectDB } from '../config/db.js';

@@ -1,3 +1,7 @@
+/**
+ * @file FlashCardModal.jsx
+ * @description CMS-managed promotional popup modal shown to visitors after initial loader finishes.
+ */
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { asset } from '../api/axios.js';

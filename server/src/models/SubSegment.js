@@ -1,3 +1,7 @@
+/**
+ * @file SubSegment.js
+ * @description Mongoose schema for second-level product sub-categories linked to a parent Segment.
+ */
 import mongoose from 'mongoose';
 import slugify from 'slugify';
 

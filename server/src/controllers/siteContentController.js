@@ -1,3 +1,7 @@
+/**
+ * @file siteContentController.js
+ * @description SiteContent CMS controller: fetches/updates the singleton site configuration document with legacy stock video filtering.
+ */
 import SiteContent from '../models/SiteContent.js';
 import { asyncHandler } from '../utils/sendEmail.js';
 
@@ -156,9 +160,21 @@ const stripLegacyVideos = (doc) => {
   return obj;
 };
 
+// Short in-memory cache to cut MongoDB read load; invalidated instantly on every admin save.
+const SITE_CONTENT_CACHE_TTL_MS = 15000;
+let cachedSiteContent = null;
+let cachedSiteContentAt = 0;
+
 export const getSiteContent = asyncHandler(async (req, res) => {
+  const now = Date.now();
+  if (cachedSiteContent && now - cachedSiteContentAt < SITE_CONTENT_CACHE_TTL_MS) {
+    return res.json(cachedSiteContent);
+  }
   const content = await getOrCreate();
-  res.json(stripLegacyVideos(content));
+  const sanitized = stripLegacyVideos(content);
+  cachedSiteContent = sanitized;
+  cachedSiteContentAt = now;
+  res.json(sanitized);
 });
 
 export const updateSiteContent = asyncHandler(async (req, res) => {
@@ -240,6 +256,10 @@ export const updateSiteContent = asyncHandler(async (req, res) => {
     { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
   );
 
-  res.json(content);
+  const sanitized = stripLegacyVideos(content);
+  cachedSiteContent = sanitized;
+  cachedSiteContentAt = Date.now();
+
+  res.json(sanitized);
 });
 

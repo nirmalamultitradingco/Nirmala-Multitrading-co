@@ -1,3 +1,7 @@
+/**
+ * @file Inquiries.jsx
+ * @description Admin RFQ/inquiry manager with status updates (new/read/responded), search, filtering, and deletion.
+ */
 import { useEffect, useState, useMemo } from 'react';
 import api from '../../api/axios.js';
 

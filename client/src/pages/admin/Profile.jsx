@@ -1,3 +1,7 @@
+/**
+ * @file Profile.jsx
+ * @description Admin account profile editor for updating name, email, phone, and password.
+ */
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import api from '../../api/axios.js';

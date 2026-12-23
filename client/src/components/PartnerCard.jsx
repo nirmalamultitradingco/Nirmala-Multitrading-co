@@ -1,12 +1,12 @@
+/**
+ * @file PartnerCard.jsx
+ * @description Aligned partner summary card linking directly to the clean headerless/footerless partner products page (no external supplier website or contact details).
+ */
+import { Link } from 'react-router-dom';
 import { asset } from '../api/axios.js';
 
 export default function PartnerCard({ partner }) {
-  const safeWebsite =
-    partner?.website && partner.website.trim()
-      ? /^https?:\/\//i.test(partner.website.trim()) || partner.website.trim().startsWith('/')
-        ? partner.website.trim()
-        : `https://${partner.website.trim()}`
-      : '';
+  const productsHref = partner?.slug ? `/partners/${partner.slug}/products` : '/product-details';
 
   return (
     <article className="group flex h-full flex-col rounded-2xl border border-line/80 bg-white dark:bg-[#132019] p-6 shadow-card transition-all duration-300 hover:-translate-y-1 hover:border-gold/60 hover:shadow-[0_18px_36px_rgba(22,56,43,0.10)]">
@@ -62,20 +62,12 @@ export default function PartnerCard({ partner }) {
           Verified Partner
         </span>
 
-        {safeWebsite ? (
-          <a
-            href={safeWebsite}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center justify-center rounded-lg border border-forest/25 bg-forest/5 dark:border-gold/35 dark:bg-gold/10 px-3.5 py-1.5 text-xs font-bold text-forest dark:text-gold transition-all duration-200 hover:bg-forest hover:text-white hover:border-forest dark:hover:bg-gold dark:hover:text-[#0d1611] whitespace-nowrap shrink-0"
-          >
-            Visit website →
-          </a>
-        ) : (
-          <span className="inline-flex items-center justify-center rounded-lg border border-line/70 bg-[#fbf9f4] dark:bg-white/5 px-3.5 py-1.5 text-xs font-mono text-ink/40 dark:text-paper/40 whitespace-nowrap shrink-0">
-            NMC Network
-          </span>
-        )}
+        <Link
+          to={productsHref}
+          className="inline-flex items-center justify-center rounded-lg border border-forest/25 bg-forest/5 dark:border-gold/35 dark:bg-gold/10 px-3.5 py-1.5 text-xs font-bold text-forest dark:text-gold transition-all duration-200 hover:bg-forest hover:text-white hover:border-forest dark:hover:bg-gold dark:hover:text-[#0d1611] whitespace-nowrap shrink-0"
+        >
+          View Products →
+        </Link>
       </div>
     </article>
   );

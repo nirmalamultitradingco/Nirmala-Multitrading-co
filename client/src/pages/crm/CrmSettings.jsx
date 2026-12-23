@@ -1,3 +1,7 @@
+/**
+ * @file CrmSettings.jsx
+ * @description Export CRM configuration and integration settings page.
+ */
 import { useState, useEffect } from 'react';
 import { getDriveStatus, saveDriveSettings } from '../../api/crm.js';
 

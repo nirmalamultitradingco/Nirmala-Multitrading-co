@@ -1,3 +1,7 @@
+/**
+ * @file ManageSubscribers.jsx
+ * @description Admin newsletter subscriber manager, SMTP/deliverability status checker, manual broadcast composer, test emails, and logs.
+ */
 import { useEffect, useState } from 'react';
 import api from '../../api/axios.js';
 import Loader from '../../components/Loader.jsx';

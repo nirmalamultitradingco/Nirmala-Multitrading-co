@@ -1,3 +1,7 @@
+/**
+ * @file crmRoutes.js
+ * @description Express routes for protected /api/crm endpoints.
+ */
 import express from 'express';
 import { protect } from '../middleware/auth.js';
 import { crmUpload } from '../middleware/crmUpload.js';

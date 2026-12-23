@@ -1,3 +1,7 @@
+/**
+ * @file productRoutes.js
+ * @description Express routes for /api/products (public list/detail, admin write).
+ */
 import express from 'express';
 import {
   getProducts,
